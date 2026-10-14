@@ -63,7 +63,7 @@ git config --global user.email "seu@email.com"
 ```bash
 mkdir ACS
 cd ACS
-mkdir AcsMobile AcsWeb
+mkdir acsmobile AcsWeb
 ```
 
 ### 3. Clone cada projeto na sua respectiva pasta
@@ -74,7 +74,7 @@ mkdir AcsMobile AcsWeb
 
 ```bash
 # Mobile
-git clone URL-DO-REPO-MOBILE AcsMobile
+git clone URL-DO-REPO-MOBILE acsmobile
 
 # Web
 git clone URL-DO-REPO-WEB AcsWeb
@@ -85,7 +85,7 @@ git clone URL-DO-REPO-WEB AcsWeb
 Ao clonar, você cai na `main`. **Troque para a `dev` imediatamente:**
 
 ```bash
-cd AcsMobile        # (ou cd AcsWeb)
+cd acsmobile        # (ou cd AcsWeb)
 git checkout dev
 ```
 
@@ -105,14 +105,14 @@ Para evitar commits na branch errada, **configure seu terminal para mostrar o no
 
 O Git Bash já vem instalado junto com o Git for Windows e mostra a branch automaticamente.
 
-1. Abra a pasta do projeto no Explorador de Arquivos (ex: `ACS\AcsMobile`).
+1. Abra a pasta do projeto no Explorador de Arquivos (ex: `ACS\acsmobile`).
 2. Clique com o **botão direito** em um espaço vazio da pasta.
 3. Escolha **Open Git Bash here**.
     - No Windows 11, pode ser necessário clicar antes em **Mostrar mais opções**.
 4. A branch aparece entre parênteses, ao lado do caminho:
 
 ```
-usuario@pc MINGW64 /c/ACS/AcsMobile (dev)
+usuario@pc MINGW64 /c/ACS/acsmobile (dev)
 $
 ```
 
@@ -163,7 +163,7 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 **5. Feche e abra o terminal de novo.** O prompt passa a mostrar a branch e o estado do repositório:
 
 ```
-C:\ACS\AcsMobile [dev ≡]>
+C:\ACS\acsmobile [dev ≡]>
 ```
 
 ### Opção 4: Prompt manual no PowerShell (sem instalar nada)
@@ -181,7 +181,7 @@ function prompt {
 Salve, feche e abra o terminal de novo. Resultado:
 
 ```
-C:\ACS\AcsMobile [dev]>
+C:\ACS\acsmobile [dev]>
 ```
 
 ### Sem configurar nada: comandos e atalhos
@@ -276,10 +276,10 @@ Veja a seção [Pull Request e revisão](#pull-request-e-revisão) abaixo.
 
 ### Tags de projeto
 
-| Tag | Projeto |
-|-----|---------|
-| `[MOBILE]` | AcsMobile |
-| `[WEB]` | AcsWeb |
+| Tag | Projeto   |
+|-----|-----------|
+| `[MOBILE]` | acsmobile |
+| `[WEB]` | AcsWeb    |
 
 ### Exemplos
 
