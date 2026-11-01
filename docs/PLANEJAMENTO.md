@@ -610,7 +610,7 @@ RLS ligado em todas as tabelas; o que não estiver liberado fica negado.
 | `clientes` | Lê todos. Criar, resetar, bloquear e excluir só via Edge Functions | Lê só o próprio registro (via `meu_status`) |
 | `sessoes_diagnostico` | Lê todas; gera e cancela via RPC | **Nada direto**: só via RPCs (`resgatar_codigo`, `iniciar_diagnostico`, `finalizar_diagnostico`) |
 | `resultados_teste` | Lê todos | **Só grava**, e só na própria sessão em execução, se estiver ativo e sem troca de senha pendente |
-| `configuracoes` | Lê | Lê |
+| `configuracoes` | Lê | Lê, inclusive sem login (a tela "Esqueci a senha" mostra o telefone do suporte antes do login) |
 
 **Acesso às tabelas (GRANT):** o projeto foi criado com "Automatically expose new tables" **desligado**. Por isso cada migração precisa liberar explicitamente o acesso das tabelas que o app e o painel usam (`grant ... to authenticated`). São duas camadas: o GRANT diz quem pode chegar à tabela; o RLS diz quais linhas cada usuário vê ou grava. O "Enable automatic RLS" está **ligado**, então toda tabela nova já nasce com RLS.
 

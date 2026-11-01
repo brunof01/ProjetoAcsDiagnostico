@@ -59,28 +59,60 @@ Rodam na **raiz do repositório**. A CLI vem pelo `npx`, sem instalar nada: na p
 > [!CAUTION]
 > Toda mudança no banco é uma **migração nova** em `supabase/migrations/`, entregue por Pull Request. Não crie nem altere tabelas, RLS ou funções direto no painel do Supabase, e nunca edite uma migração que já foi mergeada.
 
-### Configurar (uma vez por máquina)
+### 2.1 Configurar (uma vez por máquina, só o responsável)
+
+Ligar o repositório ao projeto exige a **senha do banco**, que fica só com o responsável pelo projeto. Os colegas não precisam deste passo para criar migrações.
 
 | Comando | Quando usar |
 |---|---|
 | `npx supabase login` | Primeira vez na máquina. Abre o navegador para entrar na conta do Supabase |
-| `npx supabase link --project-ref <id-do-projeto>` | Primeira vez no repositório, ou para trocar entre os projetos de desenvolvimento e demonstração. Pede a **senha do banco**, que fica só no seu terminal. O id está na URL do painel do Supabase (`supabase.com/dashboard/project/<id>`) |
+| `npx supabase link --project-ref <id-do-projeto>` | Primeira vez no repositório, ou para trocar entre os projetos de desenvolvimento e demonstração. Pede a senha do banco, que fica só no seu terminal. O id está na URL do painel do Supabase (`supabase.com/dashboard/project/<id>`) |
 
-### Criar uma migração
+### 2.2 Fluxo de uma migração
+
+**Quem está fazendo a tarefa (qualquer pessoa da equipe):**
+
+1. Atualize a `dev` e crie a branch da tarefa (`git checkout dev`, `git pull origin dev`, `git checkout -b ACS-XX`).
+2. Crie o arquivo: `npx supabase migration new <nome>`. Ele aparece em `supabase/migrations/<data-hora>_<nome>.sql`, vazio. Use um nome curto em `snake_case` que diga o que muda, como `cria_sessoes_diagnostico`.
+3. Escreva o SQL no arquivo. Toda tabela nova precisa de `enable row level security`, de policies e de **GRANT explícito** (`revoke` de `anon` e `authenticated`, `grant` do que for liberado, `grant all` para `service_role`). Modelo: `supabase/migrations/*_estrutura_inicial.sql`.
+4. Commit com a tag `[BACKEND]` e Pull Request para a `dev`. Na descrição do PR, escreva **"tem migração de banco"** e o que ela muda.
+
+**O responsável pelo projeto, depois do merge na `dev`:**
+
+5. Atualize a `dev` local: `git checkout dev` e `git pull origin dev`.
+6. Confira o que está pendente: `npx supabase migration list --linked`. As migrações novas aparecem só na coluna local.
+7. Simule: `npx supabase db push --linked --dry-run`. A lista deve ter **só** as migrações novas do PR.
+8. Aplique: `npx supabase db push --linked`.
+9. Confira no painel do Supabase (Table Editor ou SQL Editor) que a mudança está lá e avise a equipe.
+
+### 2.3 Comandos
 
 | Comando | Quando usar |
 |---|---|
-| `npx supabase migration new <nome>` | Para qualquer mudança no banco: tabela, coluna, índice, RLS, GRANT, função. Cria `supabase/migrations/<data-hora>_<nome>.sql` vazio para você escrever o SQL. Use um nome curto em `snake_case`, como `cria_sessoes_diagnostico` |
+| `npx supabase migration new <nome>` | Para qualquer mudança de estrutura no banco: tabela, coluna, índice, RLS, GRANT, função |
+| `npx supabase migration list --linked` | Ver quais migrações existem no repositório e quais já foram aplicadas no projeto ligado. Use antes de aplicar e antes de mexer numa migração |
+| `npx supabase db push --linked --dry-run` | **Sempre antes de aplicar.** Mostra quais migrações seriam aplicadas, sem mudar nada |
+| `npx supabase db push --linked` | Aplica no projeto ligado as migrações que ainda não rodaram. **Só o responsável pelo projeto roda**, depois do merge na `dev` |
 
-Toda tabela nova precisa de `enable row level security`, de policies e de **GRANT explícito** para `authenticated` e `service_role`. A primeira migração (`supabase/migrations/*_estrutura_inicial.sql`) é o modelo.
+O `--linked` diz à CLI para usar o projeto da nuvem. Hoje ele já é o padrão, mas a próxima versão principal da CLI vai passar a usar um banco local por padrão.
 
-### Conferir e aplicar
+### 2.4 A migração já foi aplicada e precisa mudar
 
-| Comando | Quando usar |
+**Não edite o arquivo.** O Supabase guarda no banco a lista de versões aplicadas (o número no começo do nome do arquivo), e o `db push` só roda versões novas. Um arquivo aplicado e editado depois é ignorado, e o repositório passa a descrever um banco diferente do real.
+
+1. Confira se ela já foi aplicada: `npx supabase migration list --linked` (aparece nas colunas local e remote).
+2. Crie uma migração nova com a correção: `npx supabase migration new <nome-da-correcao>`. Para mudar uma policy, use `drop policy` e `create policy`; para coluna, `alter table`.
+3. Siga o fluxo normal (2.2). No `--dry-run`, só a migração nova deve aparecer.
+
+Se a migração ainda **não** foi aplicada em nenhum projeto nem mergeada, ainda dá para editar o próprio arquivo.
+
+### 2.5 Estrutura × dados
+
+| Mudança | Como fazer |
 |---|---|
-| `npx supabase migration list` | Ver quais migrações existem no repositório e quais já foram aplicadas no projeto ligado. Use antes de aplicar e quando houver dúvida se o banco está em dia |
-| `npx supabase db push --dry-run` | **Sempre antes de aplicar.** Mostra quais migrações seriam aplicadas, sem mudar nada |
-| `npx supabase db push` | Aplica no projeto ligado as migrações que ainda não rodaram. **Só o responsável pelo projeto roda**, depois do merge na `dev` |
+| Estrutura: tabela, coluna, índice, RLS, policy, GRANT, função, job | Migração (2.2) |
+| Dados de configuração: nome do provedor e telefone em `configuracoes`, papel `operador` no `app_metadata`, operador de teste | SQL Editor do painel do Supabase, pelo responsável |
+| Dados de teste dos colegas | Não apague; combine com a equipe |
 
 ### Não use sem alinhar com a equipe
 

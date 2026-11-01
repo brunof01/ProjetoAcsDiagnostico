@@ -250,7 +250,7 @@ Todos usam o **mesmo projeto Supabase de desenvolvimento**. Por isso:
 
 - Cada migração é um arquivo novo, criado com `npx supabase migration new <nome>` (na raiz), que coloca data e hora no nome. **Nunca edite uma migração que já foi mergeada**; crie outra.
 - Toda tabela nova precisa de **RLS ligado** e de **GRANT explícito** (o projeto não libera tabelas novas automaticamente). Os detalhes estão na seção 7 do [planejamento](docs/PLANEJAMENTO.md), e a primeira migração (`supabase/migrations/*_estrutura_inicial.sql`) serve de modelo.
-- Depois do merge, **o responsável pelo projeto aplica a migração** no Supabase com `npx supabase db push --dry-run` (confere) e `npx supabase db push` (aplica). Os comandos e quando usar cada um estão no [`docs/COMANDOS.md`](docs/COMANDOS.md#2-supabase-banco).
+- Depois do merge, **o responsável pelo projeto aplica a migração** no Supabase com `npx supabase db push --linked --dry-run` (confere) e `npx supabase db push --linked` (aplica). Migração já aplicada não se edita: a correção vira uma migração nova. Os comandos e quando usar cada um estão no [`docs/COMANDOS.md`](docs/COMANDOS.md#2-supabase-banco).
 - Ver dados e usuários no painel do Supabase pode. Apagar dados de teste dos colegas, não.
 
 ---
