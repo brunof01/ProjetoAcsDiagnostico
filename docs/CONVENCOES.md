@@ -5,6 +5,7 @@
 ## Índice
 
 1. [Contrato de dados](#1-contrato-de-dados)
+2. [Comentários no código](#2-comentários-no-código)
 
 ---
 
@@ -106,3 +107,36 @@ Todo tipo de teste aceita `nao_suportado` (D39). O painel trata esse status como
 
 4. Commit com a tag `[CONTRATO]`. No PR, diga o que mudou e se o app e o painel já foram ajustados.
 5. Um tipo de teste novo exige: o schema em `schemas/dados/`, a entrada no `enum` de `tipo` e no `allOf` do envelope, e exemplos.
+
+---
+
+## 2. Comentários no código
+
+Vale para todo o código e configuração do repositório (Dart, Kotlin, TypeScript, SQL, JSON Schema, `.gitignore`...). A explicação do projeto fica em `docs/`; o código diz só o que não dá para entender pelo nome.
+
+**Use comentário para:**
+- **Identificar o arquivo:** uma linha no topo dizendo o que ele faz, quando isso não for óbvio pelo nome e pela pasta.
+
+  ```sql
+  -- Estrutura inicial: tabelas operadores, clientes e configuracoes, com RLS e GRANTs explícitos.
+  ```
+
+- **Explicar um nome que não se explica sozinho:** uma tabela, função, campo ou configuração cujo nome não deixa claro o que representa ou por que existe.
+
+  ```sql
+  comment on table public.configuracoes is 'Dados do provedor exibidos no app. Sempre uma única linha (id = 1).';
+  ```
+
+  ```json
+  "sdk_int": { "type": "integer", "description": "API level do Android." }
+  ```
+
+**Não use comentário para:**
+- Dividir o arquivo em seções (`-- ---- Tabelas ----`, `// ===== Helpers =====`).
+- Citar decisões ou seções do planejamento (`(D13)`, `ver seção 7.2`). Se o motivo importa, ele vai em `docs/`.
+- Repetir o que o nome ou o código já dizem (`-- cria a tabela clientes`, `// incrementa o contador`).
+- Explicações longas, histórico de mudanças ou código comentado. O histórico fica no git.
+
+**Também valem como comentário:** `description` em JSON Schema, `comment on` no SQL e docstrings (`///` no Dart, `/** */` no TypeScript). Seguem as mesmas regras.
+
+**Exceção:** comentários gerados por ferramentas (Flutter, Supabase CLI, Vite) ficam como vieram.

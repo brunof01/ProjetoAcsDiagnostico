@@ -47,5 +47,4 @@ app.*.map.json
 # Widget Preview related
 .widget_preview/
 
-# Chaves do Supabase (o repositório tem env.example.json)
 env.json

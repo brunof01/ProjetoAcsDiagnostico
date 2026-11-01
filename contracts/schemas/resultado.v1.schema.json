@@ -2,7 +2,6 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://contracts.acsdiag.local/schemas/resultado.v1.schema.json",
   "title": "Resultado de teste (v1)",
-  "description": "Envelope de cada linha de resultados_teste. O app valida antes de enviar; o painel valida ao exibir. Com status ok, os campos obrigatórios do tipo precisam estar em dados; com parcial ou nao_suportado, dados pode vir incompleto ou ausente (D39).",
   "type": "object",
   "required": ["schema_versao", "tipo", "status", "iniciado_em", "concluido_em"],
   "additionalProperties": false,

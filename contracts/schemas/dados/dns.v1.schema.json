@@ -2,7 +2,6 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://contracts.acsdiag.local/schemas/dados/dns.v1.schema.json",
   "title": "dados do teste dns (v1)",
-  "description": "Tempo de resolução de nomes pelo DNS configurado no aparelho (normalmente o do provedor).",
   "type": "object",
   "properties": {
     "consultas": {

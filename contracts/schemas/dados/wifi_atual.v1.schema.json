@@ -2,7 +2,6 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://contracts.acsdiag.local/schemas/dados/wifi_atual.v1.schema.json",
   "title": "dados do teste wifi_atual (v1)",
-  "description": "Rede Wi-Fi em que o aparelho está. ip_local e gateway vêm sem permissão. ssid e bssid exigem a permissão de localização (D29). rssi_dbm, frequencia_mhz, faixa, canal, link_mbps e suporta_5ghz vêm do código nativo Android (WifiDetalhesService) e são opcionais (D39).",
   "type": "object",
   "properties": {
     "ip_local": { "$ref": "#/$defs/ip" },

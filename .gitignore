@@ -1,25 +1,19 @@
-# Chaves e variáveis de ambiente (nunca vão para o GitHub)
 .env
 .env.local
 .env.*.local
 !.env.example
 env.json
 
-# Dependências e builds (Node)
 node_modules/
 dist/
 
-# Logs
 *.log
 npm-debug.log*
 
-# Sistema operacional
 .DS_Store
 Thumbs.db
 
-# IDE na raiz (o Android Studio abre só apps/mobile)
 /.idea/
 
-# Saída de ferramentas locais (graphify)
 graphify-out/
 .gitattributes

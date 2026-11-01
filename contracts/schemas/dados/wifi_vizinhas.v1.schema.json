@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://contracts.acsdiag.local/schemas/dados/wifi_vizinhas.v1.schema.json",
   "title": "dados do teste wifi_vizinhas (v1)",
-  "description": "Redes vizinhas por canal (wifi_scan, só Android). LGPD: guarda apenas canal, faixa e intensidade; nome (SSID) e identificador (BSSID) das redes de terceiros são proibidos, por isso nenhum campo extra é aceito em nenhum nível.",
+  "description": "Só canal, faixa e intensidade de cada rede; nome e identificador das redes vizinhas são proibidos (LGPD).",
   "type": "object",
   "additionalProperties": false,
   "properties": {

@@ -1,6 +1,4 @@
-// Valida os exemplos de contracts/examples contra os schemas de contracts/schemas.
-// examples/validos/*.json precisam passar; examples/invalidos/*.json precisam falhar.
-// Uso: npm run validar (dentro de contracts/)
+// Confere os exemplos contra os schemas: examples/validos precisam passar e examples/invalidos precisam falhar.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -20,7 +18,7 @@ function arquivosJson(pasta) {
 
 const lerJson = (caminho) => JSON.parse(readFileSync(caminho, "utf8"));
 
-// strictRequired desligado: os "required" dentro de if/then citam campos definidos na raiz do envelope.
+// strictRequired desligado: os required dentro dos if/then citam campos definidos na raiz do envelope.
 const ajv = new Ajv2020({ allErrors: true, strict: true, strictTypes: false, strictRequired: false });
 addFormats(ajv);
 for (const arquivo of arquivosJson(join(raiz, "schemas"))) ajv.addSchema(lerJson(arquivo));

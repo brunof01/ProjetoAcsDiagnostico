@@ -2,7 +2,6 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://contracts.acsdiag.local/schemas/dados/latencia.v1.schema.json",
   "title": "dados do teste latencia (v1)",
-  "description": "Latência, perda e jitter até um alvo. Uma linha por alvo e método: gateway (roteador) e internet (8.8.8.8 e 1.1.1.1 por ICMP, Cloudflare por HTTP) (D26, D40). rtt_ms falta quando nenhum pacote voltou.",
   "type": "object",
   "properties": {
     "alvo": { "enum": ["gateway", "internet"] },
@@ -13,6 +12,7 @@
     "perda_pct": { "type": "number", "minimum": 0, "maximum": 100 },
     "rtt_ms": {
       "type": "object",
+      "description": "Ausente quando nenhum pacote voltou.",
       "required": ["min", "media", "max"],
       "properties": {
         "min": { "type": "number", "minimum": 0 },
