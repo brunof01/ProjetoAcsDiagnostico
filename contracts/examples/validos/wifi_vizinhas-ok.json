@@ -1,0 +1,15 @@
+{
+  "schema_versao": "1.0",
+  "tipo": "wifi_vizinhas",
+  "status": "ok",
+  "iniciado_em": "2026-10-30T19:30:02Z",
+  "concluido_em": "2026-10-30T19:30:05Z",
+  "dados": {
+    "redes": [
+      { "canal": 6, "faixa": "2.4", "rssi_dbm": -71 },
+      { "canal": 6, "faixa": "2.4", "rssi_dbm": -80 },
+      { "canal": 11, "faixa": "2.4" },
+      { "canal": 36, "faixa": "5", "rssi_dbm": -66 }
+    ]
+  }
+}

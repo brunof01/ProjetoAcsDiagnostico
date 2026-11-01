@@ -1,0 +1,7 @@
+{
+  "tipo": "conexao",
+  "status": "ok",
+  "iniciado_em": "2026-10-30T19:30:00Z",
+  "concluido_em": "2026-10-30T19:30:01Z",
+  "dados": { "tipo_conexao": "wifi" }
+}

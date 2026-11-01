@@ -1,0 +1,20 @@
+{
+  "schema_versao": "1.0",
+  "tipo": "wifi_atual",
+  "status": "ok",
+  "iniciado_em": "2026-10-30T19:30:01Z",
+  "concluido_em": "2026-10-30T19:30:02Z",
+  "dados": {
+    "ip_local": "192.168.0.23",
+    "gateway": "192.168.0.1",
+    "permissao_localizacao": "concedida",
+    "ssid": "Casa_5G",
+    "bssid": "a4:2b:b0:12:34:56",
+    "rssi_dbm": -58,
+    "frequencia_mhz": 5180,
+    "faixa": "5",
+    "canal": 36,
+    "link_mbps": 433,
+    "suporta_5ghz": true
+  }
+}

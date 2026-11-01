@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.acsdiag.local/schemas/dados/ip_publico.v1.schema.json",
+  "title": "dados do teste ip_publico (v1)",
+  "type": "object",
+  "properties": {
+    "ip": { "anyOf": [{ "type": "string", "format": "ipv4" }, { "type": "string", "format": "ipv6" }] },
+    "versao_ip": { "enum": [4, 6] },
+    "fonte": { "const": "cloudflare_trace" },
+    "colo": { "type": "string", "description": "Data center da Cloudflare que respondeu (ex.: GRU)." },
+    "pais": { "type": "string", "minLength": 2, "maxLength": 2, "description": "Código ISO 3166-1 alfa-2 (ex.: BR)." }
+  },
+  "$defs": {
+    "completo": { "required": ["ip", "versao_ip", "fonte"] }
+  }
+}

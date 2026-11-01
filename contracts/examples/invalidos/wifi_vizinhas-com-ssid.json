@@ -1,0 +1,12 @@
+{
+  "schema_versao": "1.0",
+  "tipo": "wifi_vizinhas",
+  "status": "ok",
+  "iniciado_em": "2026-10-30T19:30:02Z",
+  "concluido_em": "2026-10-30T19:30:05Z",
+  "dados": {
+    "redes": [
+      { "canal": 6, "faixa": "2.4", "rssi_dbm": -71, "ssid": "Rede do Vizinho" }
+    ]
+  }
+}

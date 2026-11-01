@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.acsdiag.local/schemas/dados/aparelho.v1.schema.json",
+  "title": "dados do teste aparelho (v1)",
+  "type": "object",
+  "properties": {
+    "fabricante": { "type": "string" },
+    "modelo": { "type": "string" },
+    "sistema": { "enum": ["android", "ios"] },
+    "versao_sistema": { "type": "string" },
+    "sdk_int": { "type": "integer", "minimum": 1, "description": "API level do Android." },
+    "versao_app": { "type": "string" }
+  },
+  "$defs": {
+    "completo": { "required": ["fabricante", "modelo", "sistema", "versao_sistema", "versao_app"] }
+  }
+}

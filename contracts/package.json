@@ -1,0 +1,14 @@
+{
+  "name": "acs-contracts",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Contrato de dados (JSON Schema) dos resultados de teste enviados pelo app",
+  "type": "module",
+  "scripts": {
+    "validar": "node scripts/validar.mjs"
+  },
+  "devDependencies": {
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1"
+  }
+}
