@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.acsdiag.local/schemas/resultado.v1.schema.json",
+  "title": "Resultado de teste (v1)",
+  "description": "Envelope de cada linha de resultados_teste. O app valida antes de enviar; o painel valida ao exibir. Com status ok, os campos obrigatórios do tipo precisam estar em dados; com parcial ou nao_suportado, dados pode vir incompleto ou ausente (D39).",
+  "type": "object",
+  "required": ["schema_versao", "tipo", "status", "iniciado_em", "concluido_em"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_versao": { "const": "1.0" },
+    "tipo": {
+      "enum": ["aparelho", "conexao", "wifi_atual", "wifi_vizinhas", "latencia", "dns", "ip_publico", "velocidade"]
+    },
+    "status": {
+      "description": "ok: teste completo. parcial: parte dos dados veio. erro: o teste falhou (ver erro). nao_suportado: o aparelho ou o sistema não oferece esse dado.",
+      "enum": ["ok", "parcial", "erro", "nao_suportado"]
+    },
+    "iniciado_em": { "type": "string", "format": "date-time" },
+    "concluido_em": { "type": "string", "format": "date-time" },
+    "dados": { "type": "object" },
+    "erro": {
+      "type": "object",
+      "required": ["codigo"],
+      "additionalProperties": false,
+      "properties": {
+        "codigo": { "type": "string", "minLength": 1 },
+        "mensagem": { "type": "string" }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "status": { "enum": ["ok", "parcial"] } }, "required": ["status"] },
+      "then": { "required": ["dados"] }
+    },
+    {
+      "if": { "properties": { "status": { "const": "erro" } }, "required": ["status"] },
+      "then": { "required": ["erro"] }
+    },
+    {
+      "if": { "properties": { "tipo": { "const": "aparelho" } }, "required": ["tipo"] },
+      "then": {
+        "properties": { "dados": { "$ref": "dados/aparelho.v1.schema.json" } },
+        "if": { "properties": { "status": { "const": "ok" } }, "required": ["status"] },
+        "then": { "properties": { "dados": { "$ref": "dados/aparelho.v1.schema.json#/$defs/completo" } } }
+      }
+    },
+    {
+      "if": { "properties": { "tipo": { "const": "conexao" } }, "required": ["tipo"] },
+      "then": {
+        "properties": { "dados": { "$ref": "dados/conexao.v1.schema.json" } },
+        "if": { "properties": { "status": { "const": "ok" } }, "required": ["status"] },
+        "then": { "properties": { "dados": { "$ref": "dados/conexao.v1.schema.json#/$defs/completo" } } }
+      }
+    },
+    {
+      "if": { "properties": { "tipo": { "const": "wifi_atual" } }, "required": ["tipo"] },
+      "then": {
+        "properties": { "dados": { "$ref": "dados/wifi_atual.v1.schema.json" } },
+        "if": { "properties": { "status": { "const": "ok" } }, "required": ["status"] },
+        "then": { "properties": { "dados": { "$ref": "dados/wifi_atual.v1.schema.json#/$defs/completo" } } }
+      }
+    },
+    {
+      "if": { "properties": { "tipo": { "const": "wifi_vizinhas" } }, "required": ["tipo"] },
+      "then": {
+        "properties": { "dados": { "$ref": "dados/wifi_vizinhas.v1.schema.json" } },
+        "if": { "properties": { "status": { "const": "ok" } }, "required": ["status"] },
+        "then": { "properties": { "dados": { "$ref": "dados/wifi_vizinhas.v1.schema.json#/$defs/completo" } } }
+      }
+    },
+    {
+      "if": { "properties": { "tipo": { "const": "latencia" } }, "required": ["tipo"] },
+      "then": {
+        "properties": { "dados": { "$ref": "dados/latencia.v1.schema.json" } },
+        "if": { "properties": { "status": { "const": "ok" } }, "required": ["status"] },
+        "then": { "properties": { "dados": { "$ref": "dados/latencia.v1.schema.json#/$defs/completo" } } }
+      }
+    },
+    {
+      "if": { "properties": { "tipo": { "const": "dns" } }, "required": ["tipo"] },
+      "then": {
+        "properties": { "dados": { "$ref": "dados/dns.v1.schema.json" } },
+        "if": { "properties": { "status": { "const": "ok" } }, "required": ["status"] },
+        "then": { "properties": { "dados": { "$ref": "dados/dns.v1.schema.json#/$defs/completo" } } }
+      }
+    },
+    {
+      "if": { "properties": { "tipo": { "const": "ip_publico" } }, "required": ["tipo"] },
+      "then": {
+        "properties": { "dados": { "$ref": "dados/ip_publico.v1.schema.json" } },
+        "if": { "properties": { "status": { "const": "ok" } }, "required": ["status"] },
+        "then": { "properties": { "dados": { "$ref": "dados/ip_publico.v1.schema.json#/$defs/completo" } } }
+      }
+    },
+    {
+      "if": { "properties": { "tipo": { "const": "velocidade" } }, "required": ["tipo"] },
+      "then": {
+        "properties": { "dados": { "$ref": "dados/velocidade.v1.schema.json" } },
+        "if": { "properties": { "status": { "const": "ok" } }, "required": ["status"] },
+        "then": { "properties": { "dados": { "$ref": "dados/velocidade.v1.schema.json#/$defs/completo" } } }
+      }
+    }
+  ]
+}

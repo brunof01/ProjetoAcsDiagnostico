@@ -1,0 +1,12 @@
+{
+  "schema_versao": "1.0",
+  "tipo": "velocidade",
+  "status": "parcial",
+  "iniciado_em": "2026-10-30T19:30:24Z",
+  "concluido_em": "2026-10-30T19:30:40Z",
+  "dados": {
+    "servidor": "speed.cloudflare.com",
+    "download_mbps": 280.4
+  },
+  "erro": { "codigo": "upload_falhou" }
+}

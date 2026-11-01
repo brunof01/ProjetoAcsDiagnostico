@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.acsdiag.local/schemas/dados/conexao.v1.schema.json",
+  "title": "dados do teste conexao (v1)",
+  "description": "Tipo de conexão ativa no momento do diagnóstico. Coletado com connectivity_plus.",
+  "type": "object",
+  "properties": {
+    "tipo_conexao": { "enum": ["wifi", "movel", "ethernet", "nenhuma", "outra"] },
+    "vpn_ativa": { "type": "boolean" }
+  },
+  "$defs": {
+    "completo": { "required": ["tipo_conexao"] }
+  }
+}

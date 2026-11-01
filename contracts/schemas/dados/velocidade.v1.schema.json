@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.acsdiag.local/schemas/dados/velocidade.v1.schema.json",
+  "title": "dados do teste velocidade (v1)",
+  "description": "Teste de velocidade contra speed.cloudflare.com (D27). Medido no aparelho, não no link do provedor.",
+  "type": "object",
+  "properties": {
+    "servidor": { "type": "string", "minLength": 1 },
+    "download_mbps": { "type": "number", "minimum": 0 },
+    "upload_mbps": { "type": "number", "minimum": 0 },
+    "latencia_ms": { "type": "number", "minimum": 0 },
+    "jitter_ms": { "type": "number", "minimum": 0 },
+    "bytes_baixados": { "type": "integer", "minimum": 0 },
+    "bytes_enviados": { "type": "integer", "minimum": 0 },
+    "conexoes_paralelas": { "type": "integer", "minimum": 1 },
+    "rede_movel_confirmada": { "type": "boolean", "description": "true quando o cliente aceitou rodar em rede móvel (D28)." }
+  },
+  "$defs": {
+    "completo": { "required": ["servidor", "download_mbps", "upload_mbps"] }
+  }
+}

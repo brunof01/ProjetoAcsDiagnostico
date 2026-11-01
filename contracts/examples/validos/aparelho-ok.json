@@ -1,0 +1,15 @@
+{
+  "schema_versao": "1.0",
+  "tipo": "aparelho",
+  "status": "ok",
+  "iniciado_em": "2026-10-30T19:30:00Z",
+  "concluido_em": "2026-10-30T19:30:00Z",
+  "dados": {
+    "fabricante": "Samsung",
+    "modelo": "SM-A546E",
+    "sistema": "android",
+    "versao_sistema": "14",
+    "sdk_int": 34,
+    "versao_app": "1.0.0+1"
+  }
+}

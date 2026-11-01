@@ -1,0 +1,15 @@
+{
+  "schema_versao": "1.0",
+  "tipo": "dns",
+  "status": "ok",
+  "iniciado_em": "2026-10-30T19:30:22Z",
+  "concluido_em": "2026-10-30T19:30:23Z",
+  "dados": {
+    "consultas": [
+      { "dominio": "google.com", "sucesso": true, "tempo_ms": 18.4 },
+      { "dominio": "cloudflare.com", "sucesso": true, "tempo_ms": 22.9 },
+      { "dominio": "gov.br", "sucesso": false }
+    ],
+    "tempo_medio_ms": 20.6
+  }
+}

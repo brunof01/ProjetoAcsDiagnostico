@@ -1,0 +1,12 @@
+{
+  "schema_versao": "1.0",
+  "tipo": "wifi_atual",
+  "status": "ok",
+  "iniciado_em": "2026-10-30T19:30:01Z",
+  "concluido_em": "2026-10-30T19:30:02Z",
+  "dados": {
+    "ip_local": "192.168.0.23",
+    "gateway": "192.168.0.1",
+    "permissao_localizacao": "negada"
+  }
+}

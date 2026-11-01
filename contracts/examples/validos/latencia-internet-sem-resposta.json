@@ -1,0 +1,15 @@
+{
+  "schema_versao": "1.0",
+  "tipo": "latencia",
+  "status": "ok",
+  "iniciado_em": "2026-10-30T19:30:12Z",
+  "concluido_em": "2026-10-30T19:30:22Z",
+  "dados": {
+    "alvo": "internet",
+    "host": "8.8.8.8",
+    "metodo": "icmp",
+    "enviados": 20,
+    "recebidos": 0,
+    "perda_pct": 100
+  }
+}

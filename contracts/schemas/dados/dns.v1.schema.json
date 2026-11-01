@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.acsdiag.local/schemas/dados/dns.v1.schema.json",
+  "title": "dados do teste dns (v1)",
+  "description": "Tempo de resolução de nomes pelo DNS configurado no aparelho (normalmente o do provedor).",
+  "type": "object",
+  "properties": {
+    "consultas": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["dominio", "sucesso"],
+        "properties": {
+          "dominio": { "type": "string", "minLength": 1 },
+          "sucesso": { "type": "boolean" },
+          "tempo_ms": { "type": "number", "minimum": 0 }
+        }
+      }
+    },
+    "tempo_medio_ms": { "type": "number", "minimum": 0 }
+  },
+  "$defs": {
+    "completo": { "required": ["consultas", "tempo_medio_ms"] }
+  }
+}
