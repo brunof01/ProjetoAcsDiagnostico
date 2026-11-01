@@ -6,15 +6,53 @@
 
 ## Índice
 
-1. [Supabase (banco)](#1-supabase-banco)
-2. [Contrato](#2-contrato)
-3. [App (Flutter)](#3-app-flutter)
-4. [Painel web](#4-painel-web)
-5. [Git](#5-git)
+1. [Dependências](#1-dependências)
+2. [Supabase (banco)](#2-supabase-banco)
+3. [Contrato](#3-contrato)
+4. [App (Flutter)](#4-app-flutter)
+5. [Painel web](#5-painel-web)
+6. [Git](#6-git)
 
 ---
 
-## 1. Supabase (banco)
+## 1. Dependências
+
+### 1.1 Na máquina (instalar uma vez)
+
+| Ferramenta | Versão | Para quê | Como conferir |
+|---|---|---|---|
+| Git for Windows (inclui o Git Bash) | Atual | Controle de versão | `git --version` |
+| Node.js | **22.12 ou mais nova** (LTS) | Painel web, contrato e Supabase CLI (via `npx`) | `node --version` |
+| Flutter SDK | Canal `stable` (o projeto usa Dart `^3.13.5`) | App | `flutter --version` |
+| Android Studio | Atual, com o plugin Flutter | Abrir e rodar o app | `flutter doctor` |
+| Celular Android com depuração USB | — | Testar o app pelo cabo | `flutter devices` |
+| VS Code | Atual | Painel web, Supabase e documentação | — |
+
+**Não é preciso instalar:**
+- **Supabase CLI:** roda pelo `npx supabase ...`, que baixa a versão certa sozinho.
+- **Docker:** só seria necessário para um banco local; a equipe usa o projeto de desenvolvimento na nuvem.
+- **Xcode / macOS:** o iOS fica fora por enquanto.
+
+No Windows, a forma mais simples de instalar ou atualizar o Node é `winget install OpenJS.NodeJS.LTS`. Depois, feche e abra o terminal.
+
+### 1.2 No projeto (instalar em cada pasta)
+
+As dependências ficam declaradas no próprio projeto e são instaladas com um comando em cada pasta. Rode de novo sempre que um `git pull` mudar o arquivo de dependências.
+
+| Pasta | Arquivo de dependências | Comando | Principais dependências |
+|---|---|---|---|
+| `apps/mobile` | `pubspec.yaml` | `flutter pub get` | `flutter`, `cupertino_icons`; para desenvolvimento, `flutter_test` e `flutter_lints` |
+| `apps/web` | `package.json` | `npm install` | `react` e `react-dom` 19; para desenvolvimento, `vite` 8, `typescript` 7, `@vitejs/plugin-react`, `oxlint` e os tipos `@types/*` |
+| `contracts` | `package.json` | `npm install` | Só para desenvolvimento: `ajv` 8 e `ajv-formats` 3 (validação dos schemas) |
+| `supabase` | — | Nada a instalar | A CLI vem pelo `npx` |
+
+As pastas geradas pela instalação (`node_modules/`, `.dart_tool/`, `build/`) ficam fora do git. Se algo parecer quebrado, apague a pasta e instale de novo.
+
+**Dependência nova:** adicione com `npm install <pacote>` (painel ou contrato) ou `flutter pub add <pacote>` (app). Isso atualiza o arquivo de dependências e o lockfile (`package-lock.json`, `pubspec.lock`), e os dois entram no commit. No app, confira antes no pub.dev a data da última versão e a compatibilidade com Android e iOS (seção 4.6 do planejamento).
+
+---
+
+## 2. Supabase (banco)
 
 Rodam na **raiz do repositório**. A CLI vem pelo `npx`, sem instalar nada: na primeira vez ela é baixada automaticamente.
 
@@ -54,7 +92,7 @@ Toda tabela nova precisa de `enable row level security`, de policies e de **GRAN
 
 ---
 
-## 2. Contrato
+## 3. Contrato
 
 Rodam dentro de `contracts/`.
 
@@ -67,7 +105,7 @@ As regras do contrato estão em [`CONVENCOES.md`](CONVENCOES.md).
 
 ---
 
-## 3. App (Flutter)
+## 4. App (Flutter)
 
 Rodam dentro de `apps/mobile` (terminal do Android Studio).
 
@@ -85,7 +123,7 @@ Rodam dentro de `apps/mobile` (terminal do Android Studio).
 
 ---
 
-## 4. Painel web
+## 5. Painel web
 
 Rodam dentro de `apps/web` (terminal do VS Code).
 
@@ -100,7 +138,7 @@ Rodam dentro de `apps/web` (terminal do VS Code).
 
 ---
 
-## 5. Git
+## 6. Git
 
 O fluxo completo, com as regras e a abertura do Pull Request, está no [`README.md`](../README.md#fluxo-de-trabalho-diário).
 
