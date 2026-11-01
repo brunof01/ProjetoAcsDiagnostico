@@ -1,6 +1,16 @@
-# ACS: Guia de Desenvolvimento Local
+# ACS: Diagnóstico de Conectividade
 
-Bem-vindo(a) ao projeto **ACS**! Este guia explica, passo a passo, como configurar seu ambiente e como trabalhar no código **sem quebrar nada**. Leia com atenção antes de começar.
+Sistema para ajudar o **suporte técnico de provedores de internet** a diagnosticar problemas de rede dos clientes. São duas partes que trabalham juntas:
+
+- **App Android (Flutter):** o cliente entra com CPF e senha, faz um **teste rápido** de velocidade ou um **diagnóstico com código** de 6 dígitos, que envia os resultados ao suporte.
+- **Painel web (React):** o operador cadastra clientes, gera o código do atendimento e acompanha os resultados **chegando ao vivo**.
+
+O backend é o **Supabase** (banco, login, regras de acesso e tempo real). Não há servidor próprio.
+
+> [!IMPORTANT]
+> As decisões, a arquitetura e o roadmap do projeto estão em **[`docs/PLANEJAMENTO.md`](docs/PLANEJAMENTO.md)**. Ele é a fonte da verdade: leia antes de começar e, se algo neste guia conflitar com ele, o planejamento vale.
+
+Este guia explica, passo a passo, como configurar seu ambiente e como trabalhar no código **sem quebrar nada**.
 
 ---
 
@@ -8,13 +18,18 @@ Bem-vindo(a) ao projeto **ACS**! Este guia explica, passo a passo, como configur
 
 1. [Regras de ouro](#regras-de-ouro)
 2. [Estrutura de pastas](#estrutura-de-pastas)
-3. [Configuração inicial (só uma vez)](#configuração-inicial-só-uma-vez)
-4. [Ver a branch atual no terminal (Windows)](#ver-a-branch-atual-no-terminal-windows)
-5. [Fluxo de trabalho diário](#fluxo-de-trabalho-diário)
-6. [Padrão de commits](#padrão-de-commits)
-7. [Pull Request e revisão](#pull-request-e-revisão)
-8. [Problemas comuns](#problemas-comuns)
-9. [Cola rápida (cheat sheet)](#cola-rápida-cheat-sheet)
+3. [Pré-requisitos](#pré-requisitos)
+4. [Configuração inicial (só uma vez)](#configuração-inicial-só-uma-vez)
+5. [Rodar o painel web (VS Code)](#rodar-o-painel-web-vs-code)
+6. [Rodar o app (Android Studio)](#rodar-o-app-android-studio)
+7. [Banco de dados (Supabase)](#banco-de-dados-supabase)
+8. [Ver a branch atual no terminal (Windows)](#ver-a-branch-atual-no-terminal-windows)
+9. [Fluxo de trabalho diário](#fluxo-de-trabalho-diário)
+10. [Padrão de commits](#padrão-de-commits)
+11. [Pull Request e revisão](#pull-request-e-revisão)
+12. [Usando o Claude Code](#usando-o-claude-code)
+13. [Problemas comuns](#problemas-comuns)
+14. [Cola rápida (cheat sheet)](#cola-rápida-cheat-sheet)
 
 ---
 
@@ -32,18 +47,54 @@ Bem-vindo(a) ao projeto **ACS**! Este guia explica, passo a passo, como configur
 | 4 | Commits sempre no **padrão definido** (veja [aqui](#padrão-de-commits)) | Histórico limpo e fácil de entender |
 | 5 | Push **somente na sua branch** | Protege `main` e `dev` |
 | 6 | Todo código entra via **Pull Request** e **aguarda revisão** | Qualidade e segurança |
+| 7 | **Nunca** commitar chaves ou senhas (`.env.local`, `env.json`) | Esses arquivos ficam só na sua máquina |
+| 8 | Mudanças no banco **só por migração** em `supabase/migrations/`, via PR | Todos usam o mesmo banco de desenvolvimento |
 
 ---
 
 ## Estrutura de pastas
 
-Todos os projetos ficam dentro de uma pasta **`ACS`**:
+O projeto é um **monorepo**: app, painel, banco e documentação ficam no mesmo repositório.
 
 ```
 ACS/
-├── acsmobile/   → projeto mobile
-└── AcsWeb/      → projeto web
+├── README.md               → este guia
+├── CLAUDE.md               → regras do projeto para o Claude Code
+├── apps/
+│   ├── mobile/             → app Flutter (abrir no Android Studio)
+│   │   └── env.example.json
+│   └── web/                → painel React + Vite + TypeScript (abrir no VS Code)
+│       └── .env.example
+├── supabase/
+│   ├── migrations/         → mudanças no banco (tabelas, regras de acesso, funções)
+│   └── functions/          → Edge Functions (criar cliente, resetar senha...)
+├── contracts/              → formato do JSON que o app envia em cada teste
+└── docs/
+    └── PLANEJAMENTO.md     → decisões, arquitetura e roadmap
 ```
+
+| Pasta | Onde abrir |
+|-------|-----------|
+| `apps/mobile` | **Android Studio** (abra só essa pasta) |
+| Todo o resto | **VS Code**, aberto na raiz (`ACS/`) |
+
+> [!NOTE]
+> O projeto está na **Etapa 0** (estrutura inicial). Algumas pastas e arquivos citados aqui serão criados nessa etapa.
+
+---
+
+## Pré-requisitos
+
+| Ferramenta | Para quê | Como conferir |
+|-----------|----------|---------------|
+| **Git for Windows** (inclui o Git Bash) | Controle de versão | `git --version` |
+| **VS Code** | Painel web, Supabase e documentação | — |
+| **Node.js** (versão LTS) | Rodar o painel web | `node --version` |
+| **Android Studio** + **Flutter SDK** | Rodar o app | `flutter doctor` |
+| Celular **Android** com depuração USB ativada | Testar o app | Aparece em `flutter devices` |
+
+> [!TIP]
+> Rode `flutter doctor` e resolva o que aparecer com ❌ antes de continuar. Não é preciso ter nada de iOS instalado.
 
 ---
 
@@ -58,39 +109,143 @@ git config --global user.name "Seu Nome"
 git config --global user.email "seu@email.com"
 ```
 
-### 2. Crie as pastas
+### 2. Clone o repositório
 
 ```bash
-mkdir ACS
+git clone https://github.com/brunof01/ProjetoAcsDiagnosticoMobile.git ACS
 cd ACS
-mkdir acsmobile AcsWeb
 ```
-
-### 3. Clone cada projeto na sua respectiva pasta
 
 > [!NOTE]
-> Substitua `URL-DO-REPO-MOBILE` e `URL-DO-REPO-WEB` pelas URLs reais dos repositórios
-> (botão verde **Code** no GitHub).
+> O repositório é privado: você precisa ter sido convidado como colaborador. Se o nome do repositório mudar, o GitHub redireciona o endereço antigo.
+
+### 3. Entre na branch `dev`
+
+Depois de clonar, **vá para a `dev`** e confira:
 
 ```bash
-# Mobile
-git clone URL-DO-REPO-MOBILE acsmobile
-
-# Web
-git clone URL-DO-REPO-WEB AcsWeb
+git checkout dev
+git branch --show-current
 ```
 
-### 4. Entre na branch `dev`
+### 4. Configure as chaves do Supabase
 
-Ao clonar, você cai na `main`. **Troque para a `dev` imediatamente:**
+Os dois projetos precisam de dois valores do Supabase: a **URL do projeto** e a **publishable key**. **Peça esses valores ao responsável pelo projeto.**
+
+> [!CAUTION]
+> Os arquivos com os valores reais (`.env.local` e `env.json`) **nunca vão para o GitHub**. Eles já estão no `.gitignore`.
+> A **secret key** do Supabase **nunca** é usada em nenhum arquivo do projeto. Se alguém pedir para colocá-la em algum lugar, não coloque.
+
+**Painel web:** copie o arquivo de exemplo e preencha os valores.
 
 ```bash
-cd acsmobile        # (ou cd AcsWeb)
-git checkout dev
+cd apps/web
+cp .env.example .env.local
+```
+
+```
+VITE_SUPABASE_URL=https://SEU_ID.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+```
+
+**App:** copie o arquivo de exemplo e preencha os valores.
+
+```bash
+cd apps/mobile
+cp env.example.json env.json
+```
+
+```json
+{
+  "SUPABASE_URL": "https://SEU_ID.supabase.co",
+  "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_..."
+}
 ```
 
 > [!TIP]
-> Confira em qual branch você está a qualquer momento com `git branch --show-current`.
+> No PowerShell, troque `cp` por `Copy-Item`.
+
+### 5. Acesso aos serviços
+
+Peça ao responsável para ser **convidado** nos serviços de que você precisar. Ninguém compartilha senha de conta.
+
+| Serviço | Quando precisa |
+|---------|----------------|
+| **GitHub** (colaborador do repositório) | Sempre |
+| **Supabase** (membro da organização) | Para ver o banco, os usuários e os logs |
+| **Cloudflare** (membro da conta) | Só para mexer na publicação do painel |
+
+---
+
+## Rodar o painel web (VS Code)
+
+1. Abra a pasta **raiz** (`ACS/`) no VS Code.
+2. No terminal:
+
+```bash
+cd apps/web
+npm install        # só na primeira vez ou quando o package.json mudar
+npm run dev
+```
+
+3. Abra o endereço que aparecer no terminal (normalmente `http://localhost:5173`).
+4. Entre com um usuário **operador** de teste (peça ao responsável).
+
+> [!NOTE]
+> O painel roda na sua máquina, mas conversa com o Supabase na nuvem. A versão publicada fica na Cloudflare e é atualizada a partir da `main`.
+
+---
+
+## Rodar o app (Android Studio)
+
+### Primeira vez
+
+1. No Android Studio: **File → Open** e escolha **só a pasta `apps/mobile`**.
+2. Rode no terminal do Android Studio:
+
+```bash
+flutter pub get
+```
+
+3. Configure o botão **Run** para ler as chaves:
+   - **Run → Edit Configurations...**
+   - Selecione a configuração do `main.dart`.
+   - Em **Additional run args**, coloque: `--dart-define-from-file=env.json`
+   - Clique em **OK**.
+
+### No dia a dia
+
+1. Conecte o celular pelo cabo USB (com a **depuração USB** ativada).
+2. Escolha o celular na lista de dispositivos, no topo do Android Studio.
+3. Clique em **Run** (▶).
+
+O app é instalado no celular e conversa direto com o Supabase pela internet do celular. O PC só é necessário para instalar e ver os logs.
+
+### Gerar o APK para testadores
+
+```bash
+flutter build apk --release --dart-define-from-file=env.json
+```
+
+O arquivo fica em `apps/mobile/build/app/outputs/flutter-apk/app-release.apk`. Envie por WhatsApp, Drive ou link. A pessoa baixa e permite "instalar apps desta fonte".
+
+> [!IMPORTANT]
+> Para medir velocidade, use sempre a **versão release** (APK acima). A versão de debug (botão Run) é mais lenta e distorce o teste de velocidade.
+
+---
+
+## Banco de dados (Supabase)
+
+Todos usam o **mesmo projeto Supabase de desenvolvimento**. Por isso:
+
+> [!CAUTION]
+> **Não crie nem altere tabelas, colunas, regras de acesso (RLS) ou funções direto no painel do Supabase.**
+> Toda mudança no banco é um arquivo SQL novo em `supabase/migrations/`, entregue por Pull Request como qualquer código.
+
+- Cada migração é um arquivo novo, com data e hora no nome. **Nunca edite uma migração que já foi mergeada**; crie outra.
+- Toda tabela nova precisa de **RLS ligado** e de **GRANT explícito** (o projeto não libera tabelas novas automaticamente). Os detalhes estão na seção 7 do [planejamento](docs/PLANEJAMENTO.md).
+- Depois do merge, **o responsável pelo projeto aplica a migração** no Supabase.
+- Ver dados e usuários no painel do Supabase pode. Apagar dados de teste dos colegas, não.
 
 ---
 
@@ -105,30 +260,38 @@ Para evitar commits na branch errada, **configure seu terminal para mostrar o no
 
 O Git Bash já vem instalado junto com o Git for Windows e mostra a branch automaticamente.
 
-1. Abra a pasta do projeto no Explorador de Arquivos (ex: `ACS\acsmobile`).
+1. Abra a pasta do projeto no Explorador de Arquivos (ex: `ACS`).
 2. Clique com o **botão direito** em um espaço vazio da pasta.
 3. Escolha **Open Git Bash here**.
     - No Windows 11, pode ser necessário clicar antes em **Mostrar mais opções**.
 4. A branch aparece entre parênteses, ao lado do caminho:
 
 ```
-usuario@pc MINGW64 /c/ACS/acsmobile (dev)
+usuario@pc MINGW64 /c/ACS (dev)
 $
 ```
 
-### Opção 2: Git Bash dentro do VS Code
+### Opção 2: Git Bash dentro do VS Code ou do Android Studio
 
 Assim você tem o terminal com a branch visível sem sair do editor.
 
-1. No VS Code, pressione `Ctrl + Shift + P`.
+**VS Code**
+
+1. Pressione `Ctrl + Shift + P`.
 2. Digite e selecione **Terminal: Select Default Profile**.
 3. Escolha **Git Bash**.
 4. Abra um terminal novo com `Ctrl + '` (ou menu **Terminal → New Terminal**).
 
 Também é possível trocar na hora: no painel do terminal, clique na **setinha ao lado do `+`** e escolha **Git Bash**.
 
+**Android Studio**
+
+1. **File → Settings → Tools → Terminal**.
+2. Em **Shell path**, coloque `C:\Program Files\Git\bin\bash.exe` (ajuste se o Git estiver instalado em outro lugar).
+3. Clique em **OK** e abra uma aba nova do terminal.
+
 > [!NOTE]
-> Se **Git Bash** não aparecer na lista, o Git for Windows não está instalado ou o VS Code foi
+> Se **Git Bash** não aparecer na lista do VS Code, o Git for Windows não está instalado ou o VS Code foi
 > aberto antes da instalação. Instale o Git, feche e abra o VS Code novamente.
 
 ### Opção 3: PowerShell com posh-git
@@ -163,7 +326,7 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 **5. Feche e abra o terminal de novo.** O prompt passa a mostrar a branch e o estado do repositório:
 
 ```
-C:\ACS\acsmobile [dev ≡]>
+C:\ACS [dev ≡]>
 ```
 
 ### Opção 4: Prompt manual no PowerShell (sem instalar nada)
@@ -181,7 +344,7 @@ function prompt {
 Salve, feche e abra o terminal de novo. Resultado:
 
 ```
-C:\ACS\acsmobile [dev]>
+C:\ACS [dev]>
 ```
 
 ### Sem configurar nada: comandos e atalhos
@@ -191,6 +354,7 @@ C:\ACS\acsmobile [dev]>
 | `git branch --show-current` | Mostra só o nome da branch atual |
 | `git status` | Mostra a branch e os arquivos alterados |
 | Canto inferior esquerdo do VS Code | Exibe a branch atual o tempo todo |
+| Canto inferior direito do Android Studio | Exibe a branch atual o tempo todo |
 
 > [!WARNING]
 > O **CMD** (Prompt de Comando clássico) não mostra a branch. Use Git Bash ou PowerShell.
@@ -240,6 +404,9 @@ git status      # arquivos alterados
 git diff        # o que mudou em cada arquivo
 ```
 
+> [!WARNING]
+> Antes do commit, confira no `git status` se **não** aparecem `.env.local` nem `env.json`. Se aparecerem, pare e avise a equipe.
+
 ### Passo 4: Faça o commit
 
 ```bash
@@ -262,7 +429,7 @@ git push -u origin ACS-01
 Veja a seção [Pull Request e revisão](#pull-request-e-revisão) abaixo.
 
 > [!IMPORTANT]
-> Ao criar o PR, a base vem como `main` por padrão. **Troque para `dev`.**
+> Ao criar o PR, confira se a base é a `dev`. Se vier `main`, **troque para `dev`.**
 
 ---
 
@@ -271,15 +438,21 @@ Veja a seção [Pull Request e revisão](#pull-request-e-revisão) abaixo.
 ### Formato
 
 ```
-<ID-DO-CARTÃO> [<PROJETO>] <descrição do que foi feito>
+<ID-DO-CARTÃO> [<ÁREA>] <descrição do que foi feito>
 ```
 
-### Tags de projeto
+### Tags de área
 
-| Tag | Projeto   |
-|-----|-----------|
-| `[MOBILE]` | acsmobile |
-| `[WEB]` | AcsWeb    |
+| Tag | Pasta |
+|-----|-------|
+| `[MOBILE]` | `apps/mobile` |
+| `[WEB]` | `apps/web` |
+| `[BACKEND]` | `supabase/` (migrações e Edge Functions) |
+| `[CONTRATO]` | `contracts/` |
+| `[DOCS]` | `docs/`, `README.md`, `CLAUDE.md` |
+
+> [!TIP]
+> Se a tarefa mexe em mais de uma área, prefira **um commit por área**. Exemplo: um commit `[CONTRATO]` com o formato novo e outro `[MOBILE]` usando esse formato.
 
 ### Exemplos
 
@@ -287,8 +460,10 @@ Veja a seção [Pull Request e revisão](#pull-request-e-revisão) abaixo.
 
 ```
 ACS-01 [MOBILE] Criado tela de login
-ACS-07 [WEB] Corrigido erro no cadastro de usuário
-ACS-12 [MOBILE] Ajustado layout da tela inicial
+ACS-07 [WEB] Corrigido erro no cadastro de cliente
+ACS-09 [BACKEND] Criado tabela de sessões de diagnóstico
+ACS-10 [CONTRATO] Adicionado campo de canal no teste de Wi-Fi
+ACS-12 [DOCS] Atualizado guia de configuração
 ```
 
 **Errado**
@@ -296,7 +471,7 @@ ACS-12 [MOBILE] Ajustado layout da tela inicial
 ```
 arrumei umas coisas
 tela de login
-ACS-01 criado tela      ← faltou a tag [MOBILE] ou [WEB]
+ACS-01 criado tela      ← faltou a tag de área
 ```
 
 > [!TIP]
@@ -307,18 +482,18 @@ ACS-01 criado tela      ← faltou a tag [MOBILE] ou [WEB]
 ## Pull Request e revisão
 
 > [!CAUTION]
-> **O GitHub vem com a branch `base` como `main` por padrão. TROQUE PARA `dev` ANTES DE CRIAR O PR.**
 > Todo Pull Request de tarefa deve ter **base: `dev`**. Um PR apontando para a `main` é um PR errado.
+> **Se o GitHub abrir o PR com a base `main`, TROQUE PARA `dev` ANTES DE CRIAR.**
 
 1. Acesse o repositório no **GitHub**.
 2. Clique na aba **Pull requests** → **New pull request**
    (ou use o botão **Compare & pull request** que aparece após o push).
-3. **Troque a branch base de `main` para `dev`.** Na tela do PR, clique no seletor **base:** (o primeiro, à esquerda da seta) e escolha `dev`. Depois confira os dois campos:
+3. **Confira a branch base.** Na tela do PR, o seletor **base:** (o primeiro, à esquerda da seta) deve estar em `dev`. Confira os dois campos:
 
-   | Campo | Valor correto | Valor padrão do GitHub (errado) |
-      |-------|---------------|----------------------------------|
-   | **base** | `dev` | `main` |
-   | **compare** | sua branch (ex: `ACS-01`) | |
+   | Campo | Valor correto |
+   |-------|---------------|
+   | **base** | `dev` |
+   | **compare** | sua branch (ex: `ACS-01`) |
 
    Visualmente, o topo da tela deve ficar assim:
 
@@ -328,9 +503,11 @@ ACS-01 criado tela      ← faltou a tag [MOBILE] ou [WEB]
 
    > [!WARNING]
    > Se aparecer `base: main`, **pare e altere para `dev`** antes de continuar.
-   > Isso vale também quando você usa o botão **Compare & pull request**: ele costuma abrir com `main`.
+   > Isso vale também quando você usa o botão **Compare & pull request**.
 
 4. Escreva um **título** (pode ser o mesmo do commit) e uma **descrição** do que foi feito.
+   - Se o PR tiver **migração de banco**, escreva isso na descrição.
+   - Se mudar o **contrato** (`contracts/`), diga o que mudou e se app e painel já foram ajustados.
 5. Clique em **Create pull request**.
 6. **Aguarde a revisão.** Não faça o merge por conta própria.
 
@@ -357,6 +534,18 @@ git pull origin dev
 
 ---
 
+## Usando o Claude Code
+
+O projeto tem um **`CLAUDE.md`** na raiz com as regras que o Claude Code segue automaticamente.
+
+- Rode o `claude` **sempre na raiz do repositório** (`ACS/`), mesmo quando estiver trabalhando só no app ou só no painel. Assim ele enxerga o planejamento, o contrato e as regras.
+- Antes de pedir qualquer código, **crie a sua branch `ACS-XX`** (Passos 1 e 2 do fluxo). O Claude Code segue as mesmas regras de git que você.
+- Para tarefas maiores, use o **plan mode** e aprove o plano antes da implementação.
+- **Revise o diff** antes de commitar. O código é responsabilidade de quem abre o PR.
+- Evite duas sessões editando o mesmo repositório ao mesmo tempo.
+
+---
+
 ## Problemas comuns
 
 <details>
@@ -364,6 +553,13 @@ git pull origin dev
 
 **Não faça push!** Avise a equipe e peça ajuda antes de qualquer outra coisa.
 Se ainda não deu push, dá para mover o commit para uma branch nova sem perder nada.
+
+</details>
+
+<details>
+<summary><b>Commitei o <code>.env.local</code> ou o <code>env.json</code></b></summary>
+
+**Não faça push** e avise a equipe. Se já tiver feito push, avise também: o responsável avalia se é preciso trocar as chaves.
 
 </details>
 
@@ -407,6 +603,34 @@ O GitHub não aceita mais senha. Use um **Personal Access Token**, o **GitHub CL
 
 </details>
 
+<details>
+<summary><b>O painel abre em branco ou dá erro de conexão</b></summary>
+
+- Confira se o arquivo `apps/web/.env.local` existe e tem os dois valores.
+- Depois de mudar o `.env.local`, pare o `npm run dev` (`Ctrl + C`) e rode de novo.
+- O projeto Supabase pode estar **pausado** (acontece após 7 dias sem uso). Avise o responsável para reativar.
+
+</details>
+
+<details>
+<summary><b>O app não conecta ou não faz login</b></summary>
+
+- Confira se o arquivo `apps/mobile/env.json` existe e tem os dois valores.
+- Confira se o **Run** tem `--dart-define-from-file=env.json` em **Additional run args**.
+- O projeto Supabase pode estar **pausado**. Avise o responsável.
+
+</details>
+
+<details>
+<summary><b>O Android Studio não encontra o celular</b></summary>
+
+- Ative as **Opções do desenvolvedor** e a **Depuração USB** no celular.
+- Em alguns aparelhos (ex.: Xiaomi), também é preciso ativar **Instalar via USB** e **Depuração USB (configurações de segurança)**.
+- Aceite o aviso **"Permitir depuração USB?"** que aparece no celular.
+- Rode `flutter devices` para conferir.
+
+</details>
+
 ---
 
 ## Cola rápida (cheat sheet)
@@ -419,7 +643,8 @@ git pull origin dev
 # 2. Criar a branch da tarefa
 git checkout -b ACS-01
 
-# 3. Commitar
+# 3. Conferir (sem .env.local nem env.json!) e commitar
+git status
 git add .
 git commit -m "ACS-01 [MOBILE] Criado tela de login"
 
@@ -427,8 +652,17 @@ git commit -m "ACS-01 [MOBILE] Criado tela de login"
 git push -u origin ACS-01
 
 # 5. No GitHub: Pull requests → New pull request
-#    ATENÇÃO: trocar a base de main para dev (base: dev <- compare: ACS-01)
+#    base: dev <- compare: ACS-01
 #    Depois, aguardar a revisão
+```
+
+```bash
+# Painel web (na raiz do repositório)
+cd apps/web && npm run dev
+
+# App (dentro de apps/mobile)
+flutter run --dart-define-from-file=env.json
+flutter build apk --release --dart-define-from-file=env.json
 ```
 
 ---
