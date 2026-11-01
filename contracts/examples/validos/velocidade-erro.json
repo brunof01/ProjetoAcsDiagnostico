@@ -1,0 +1,8 @@
+{
+  "schema_versao": "1.0",
+  "tipo": "velocidade",
+  "status": "erro",
+  "iniciado_em": "2026-10-30T19:30:24Z",
+  "concluido_em": "2026-10-30T19:30:34Z",
+  "erro": { "codigo": "timeout", "mensagem": "speed.cloudflare.com não respondeu em 10 s" }
+}

@@ -1,0 +1,18 @@
+{
+  "schema_versao": "1.0",
+  "tipo": "velocidade",
+  "status": "ok",
+  "iniciado_em": "2026-10-30T19:30:24Z",
+  "concluido_em": "2026-10-30T19:30:46Z",
+  "dados": {
+    "servidor": "speed.cloudflare.com",
+    "download_mbps": 280.4,
+    "upload_mbps": 95.1,
+    "latencia_ms": 12.3,
+    "jitter_ms": 1.8,
+    "bytes_baixados": 350500000,
+    "bytes_enviados": 118900000,
+    "conexoes_paralelas": 4,
+    "rede_movel_confirmada": false
+  }
+}

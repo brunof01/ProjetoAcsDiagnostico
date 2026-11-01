@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.acsdiag.local/schemas/dados/latencia.v1.schema.json",
+  "title": "dados do teste latencia (v1)",
+  "type": "object",
+  "properties": {
+    "alvo": { "enum": ["gateway", "internet"] },
+    "host": { "type": "string", "minLength": 1 },
+    "metodo": { "enum": ["icmp", "tcp", "http"] },
+    "enviados": { "type": "integer", "minimum": 1 },
+    "recebidos": { "type": "integer", "minimum": 0 },
+    "perda_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+    "rtt_ms": {
+      "type": "object",
+      "description": "Ausente quando nenhum pacote voltou.",
+      "required": ["min", "media", "max"],
+      "properties": {
+        "min": { "type": "number", "minimum": 0 },
+        "media": { "type": "number", "minimum": 0 },
+        "max": { "type": "number", "minimum": 0 },
+        "jitter": { "type": "number", "minimum": 0 }
+      }
+    }
+  },
+  "$defs": {
+    "completo": { "required": ["alvo", "host", "metodo", "enviados", "recebidos", "perda_pct"] }
+  }
+}

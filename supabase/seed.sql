@@ -1,0 +1,1 @@
+-- Dados de teste do banco local (npx supabase db reset); não é aplicado no projeto da nuvem.

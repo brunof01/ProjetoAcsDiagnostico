@@ -1,0 +1,16 @@
+{
+  "schema_versao": "1.0",
+  "tipo": "latencia",
+  "status": "ok",
+  "iniciado_em": "2026-10-30T19:30:02Z",
+  "concluido_em": "2026-10-30T19:30:12Z",
+  "dados": {
+    "alvo": "gateway",
+    "host": "192.168.0.1",
+    "metodo": "icmp",
+    "enviados": 20,
+    "recebidos": 19,
+    "perda_pct": 5.0,
+    "rtt_ms": { "min": 2.1, "media": 4.8, "max": 31.0, "jitter": 3.2 }
+  }
+}
