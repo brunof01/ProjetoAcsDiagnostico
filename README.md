@@ -67,10 +67,16 @@ ACS/
 │       └── .env.example
 ├── supabase/
 │   ├── migrations/         → mudanças no banco (tabelas, regras de acesso, funções)
-│   └── functions/          → Edge Functions (criar cliente, resetar senha...)
+│   ├── functions/          → Edge Functions (criar cliente, resetar senha...)
+│   ├── seed.sql            → dados de teste (só banco local)
+│   └── config.toml         → configuração da Supabase CLI
 ├── contracts/              → formato do JSON que o app envia em cada teste
+│   ├── schemas/
+│   └── examples/
 └── docs/
-    └── PLANEJAMENTO.md     → decisões, arquitetura e roadmap
+    ├── PLANEJAMENTO.md     → decisões, arquitetura e roadmap
+    ├── CONVENCOES.md       → regras do contrato e dos comentários no código
+    └── COMANDOS.md         → dependências e comandos de cada parte, e quando usar
 ```
 
 | Pasta | Onde abrir |
@@ -78,8 +84,8 @@ ACS/
 | `apps/mobile` | **Android Studio** (abra só essa pasta) |
 | Todo o resto | **VS Code**, aberto na raiz (`ACS/`) |
 
-> [!NOTE]
-> O projeto está na **Etapa 0** (estrutura inicial). Algumas pastas e arquivos citados aqui serão criados nessa etapa.
+> [!TIP]
+> Dúvida sobre qual comando usar? Veja o **[`docs/COMANDOS.md`](docs/COMANDOS.md)**. As regras de formato do contrato e dos comentários estão no **[`docs/CONVENCOES.md`](docs/CONVENCOES.md)**.
 
 ---
 
@@ -89,7 +95,7 @@ ACS/
 |-----------|----------|---------------|
 | **Git for Windows** (inclui o Git Bash) | Controle de versão | `git --version` |
 | **VS Code** | Painel web, Supabase e documentação | — |
-| **Node.js** (versão LTS) | Rodar o painel web | `node --version` |
+| **Node.js** 22.12 ou mais nova (LTS) | Painel web, contrato e Supabase CLI | `node --version` |
 | **Android Studio** + **Flutter SDK** | Rodar o app | `flutter doctor` |
 | Celular **Android** com depuração USB ativada | Testar o app | Aparece em `flutter devices` |
 
@@ -207,11 +213,11 @@ npm run dev
 flutter pub get
 ```
 
-3. Configure o botão **Run** para ler as chaves:
-   - **Run → Edit Configurations...**
-   - Selecione a configuração do `main.dart`.
-   - Em **Additional run args**, coloque: `--dart-define-from-file=env.json`
-   - Clique em **OK**.
+3. Confira o botão **Run**: a configuração **main.dart** já vem pronta no repositório (`apps/mobile/.run/`) e lê as chaves do `env.json`.
+   - **Run → Edit Configurations...** → **main.dart**.
+   - Em **Additional run args** deve aparecer `--dart-define-from-file=env.json`.
+   - Se a configuração não aparecer, crie uma do tipo **Flutter** apontando para `lib/main.dart` e coloque esse argumento.
+4. Ao rodar, a tela inicial mostra `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY` como **configurada**. Se aparecer "não configurada", confira o `env.json` e o argumento acima.
 
 ### No dia a dia
 
@@ -242,9 +248,9 @@ Todos usam o **mesmo projeto Supabase de desenvolvimento**. Por isso:
 > **Não crie nem altere tabelas, colunas, regras de acesso (RLS) ou funções direto no painel do Supabase.**
 > Toda mudança no banco é um arquivo SQL novo em `supabase/migrations/`, entregue por Pull Request como qualquer código.
 
-- Cada migração é um arquivo novo, com data e hora no nome. **Nunca edite uma migração que já foi mergeada**; crie outra.
-- Toda tabela nova precisa de **RLS ligado** e de **GRANT explícito** (o projeto não libera tabelas novas automaticamente). Os detalhes estão na seção 7 do [planejamento](docs/PLANEJAMENTO.md).
-- Depois do merge, **o responsável pelo projeto aplica a migração** no Supabase.
+- Cada migração é um arquivo novo, criado com `npx supabase migration new <nome>` (na raiz), que coloca data e hora no nome. **Nunca edite uma migração que já foi mergeada**; crie outra.
+- Toda tabela nova precisa de **RLS ligado** e de **GRANT explícito** (o projeto não libera tabelas novas automaticamente). Os detalhes estão na seção 7 do [planejamento](docs/PLANEJAMENTO.md), e a primeira migração (`supabase/migrations/*_estrutura_inicial.sql`) serve de modelo.
+- Depois do merge, **o responsável pelo projeto aplica a migração** no Supabase com `npx supabase db push --dry-run` (confere) e `npx supabase db push` (aplica). Os comandos e quando usar cada um estão no [`docs/COMANDOS.md`](docs/COMANDOS.md#2-supabase-banco).
 - Ver dados e usuários no painel do Supabase pode. Apagar dados de teste dos colegas, não.
 
 ---

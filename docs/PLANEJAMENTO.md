@@ -897,33 +897,33 @@ O `docs/PLANEJAMENTO.md` no repositório é a versão oficial. O artifact e o do
 - [x] Configurar Auth: confirmação de e-mail, cadastro público e login anônimo desligados; senha mínima 8; exigir senha atual na troca
 - [ ] Conferir o limite de login por IP (Rate Limits)
 - [x] Testar se o domínio do e-mail interno é aceito (aceito em 01/11/2026)
-- [ ] Criar a pasta `supabase/` com a primeira migração (tabelas + RLS + GRANTs explícitos + papel `operador` no `app_metadata`)
+- [x] Criar a pasta `supabase/` com a primeira migração (tabelas + RLS + GRANTs explícitos + papel `operador` no `app_metadata`)
 - [ ] Criar o operador de teste (e-mail fictício `@operadores.acsdiag.local`)
 
 **Web**
 
-- [ ] Criar o projeto React + Vite + TypeScript em `apps/web`
+- [x] Criar o projeto React + Vite + TypeScript em `apps/web`
 - [ ] Conectar a Cloudflare ao repositório e publicar uma página inicial
 
 **Mobile**
 
-- [ ] Projeto Flutter já existente, movido para `apps/mobile` (compilado só para Android; pasta `ios/` mantida)
-- [ ] Reabrir no Android Studio pela pasta `apps/mobile` e rodar `flutter pub get`
-- [ ] Criar `core/plataforma.dart` e a interface `WifiDetalhesService`, ainda vazias
+- [x] Projeto Flutter já existente, movido para `apps/mobile` (compilado só para Android; pasta `ios/` mantida)
+- [x] Reabrir no Android Studio pela pasta `apps/mobile` e rodar `flutter pub get`
+- [x] Criar `core/plataforma.dart` e a interface `WifiDetalhesService`, ainda vazias
 - [ ] Rodar no celular pelo cabo e gerar um primeiro APK release
 
 **Comum**
 
 - [x] Criar o repositório no GitHub (`ProjetoAcsDiagnosticoMobile`)
-- [ ] **Primeira tarefa:** converter em monorepo (seção 8.1): mover o Flutter para `apps/mobile` com `git mv`, remover a plataforma `web/` do Flutter, separar os `.gitignore`
+- [x] **Primeira tarefa:** converter em monorepo (seção 8.1): mover o Flutter para `apps/mobile` com `git mv`, remover a plataforma `web/` do Flutter, separar os `.gitignore`
 - [ ] Renomear o repositório para `ProjetoAcsDiagnostico` (recomendado) e atualizar a URL no README
-- [ ] Estrutura do monorepo, `.gitignore`, `.env.example` e `env.example.json`
-- [ ] Criar a branch `dev` a partir da `main`
+- [x] Estrutura do monorepo, `.gitignore`, `.env.example` e `env.example.json`
+- [x] Criar a branch `dev` a partir da `main`
 - [ ] Subir por PR o `README.md` novo (rascunho pronto em 01/11/2026), o `docs/PLANEJAMENTO.md` e o `CLAUDE.md`
 - [ ] Convidar os colegas: GitHub (colaboradores), Supabase (membros da organização) e, depois, Cloudflare
 - [ ] Proteger `main` e `dev` contra push direto, se o plano do GitHub permitir (seção 12.4)
 - [ ] Opcional: definir `dev` como branch padrão no GitHub
-- [ ] Definir o contrato v1 (schemas e exemplos dos tipos de teste), com o status `nao_suportado` e os campos de Wi-Fi opcionais
+- [x] Definir o contrato v1 (schemas e exemplos dos tipos de teste), com o status `nao_suportado` e os campos de Wi-Fi opcionais
 
 ### Etapa 1 — Autenticação e cadastro de clientes (≈ 2 semanas)
 
