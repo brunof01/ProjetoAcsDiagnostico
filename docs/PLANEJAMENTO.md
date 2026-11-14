@@ -1,6 +1,6 @@
 # Planejamento — Diagnóstico de Conectividade de Host
 
-> Documento de planejamento (sem código de aplicação). Versão 2.5 — 01/11/2026, com as decisões D1 a D41, o Supabase de desenvolvimento configurado (seção 11) e o fluxo de trabalho em equipe (seção 12).
+> Documento de planejamento (sem código de aplicação). Versão 2.6 — 12/11/2026, com as decisões D1 a D42, o Supabase de desenvolvimento configurado (seção 11) e o fluxo de trabalho em equipe (seção 12).
 > **Este arquivo é versionado em `docs/PLANEJAMENTO.md` e é a fonte da verdade do projeto.** Mudanças entram por Pull Request, como qualquer código.
 > Limites de planos gratuitos foram consultados em outubro/2026 e **mudam com frequência**: confira sempre a página oficial antes de usar.
 
@@ -65,6 +65,7 @@ O suporte técnico de um provedor de internet enxerga o roteador do cliente (via
 | D39 | Preparação para iOS | Sem compilar no iOS, mas com o código organizado para ele (seção 4.5) |
 | D40 | Alvo da latência até a internet | 8.8.8.8 (Google) + 1.1.1.1 (Cloudflare) |
 | D41 | Repositório existente | Transformar `ProjetoAcsDiagnosticoMobile` no monorepo, movendo o Flutter para `apps/mobile` (seção 8.1) |
+| D42 | Componentes do painel | Mantine: formulários, tabelas, janelas e avisos prontos, sem Tailwind e sem copiar componentes para o repositório |
 
 ---
 
@@ -167,7 +168,7 @@ Cada usuário tem um **papel** (`cliente` ou `operador`) gravado no `app_metadat
 - Cadastro público **desligado** ("Allow new users to sign up"): só o painel cria contas, via Edge Function.
 - Login anônimo **desligado**.
 - Senha mínima de **8 caracteres** (D11), sem exigência de tipos de caractere.
-- **Require current password when updating** ligado: quem tiver só a sessão do cliente não troca a senha sem saber a atual. A Edge Function `trocar-senha` usa a API de administração e não é afetada.
+- **Require current password when updating** ligado: quem tiver só a sessão do cliente não troca a senha sem saber a atual. A Edge Function `trocar-senha` usa a API de administração e não é afetada; por isso ela só aceita a troca enquanto houver troca pendente (`deve_trocar_senha`), ou seja, no primeiro acesso ou depois de um reset.
 - Limite de tentativas de login por IP **reduzido** (D12). O padrão do Supabase é 150 requisições a cada 5 minutos por IP; sugestão: 30.
 
 ### 2.2 Cadastro e primeiro acesso
@@ -210,15 +211,16 @@ sequenceDiagram
 | **Senha temporária** (D8, D9) | 8 caracteres sem ambíguos (sem 0/O, 1/l/I), ex.: `K7M4P9QX`. Vale 72 h. Expirada, o app mostra "senha expirada, entre em contato com o provedor" e o operador gera outra. |
 | **Exibição** (D15) | Aparece uma única vez no painel, com botão copiar. O sistema não guarda a senha legível. |
 | **Troca obrigatória** (D10) | A marca `deve_trocar_senha` fica na tabela `clientes`, não no token. Assim o banco recusa diagnósticos **na hora**, mesmo que o app ainda tenha um token antigo (que só expira em até 1 h). |
-| **Nova senha** (D11) | Mínimo 8 caracteres; diferente da temporária e do CPF. Conferido na Edge Function `trocar-senha`. |
+| **Nova senha** (D11) | De 8 a 72 caracteres (72 é o limite do Auth); diferente da temporária e do CPF. Conferido na Edge Function `trocar-senha`. A troca de senha encerra todas as sessões do cliente no Auth (comportamento do próprio Supabase), por isso o app entra de novo com a senha nova logo depois da troca. |
 | **Esqueci a senha** (D19) | O app mostra "Entre em contato com seu provedor" e o telefone do provedor, que fica na tabela `configuracoes`. |
 | **Sessão no app** (D19) | O cliente continua logado até tocar em "Sair". |
+| **Login recusado** | O app e o painel mostram a mesma mensagem para qualquer recusa ("CPF ou senha incorretos"), inclusive conta bloqueada: o Supabase Auth acusa a conta bloqueada antes de conferir a senha, e uma mensagem própria revelaria quais CPFs são clientes. Os avisos de acesso bloqueado e de senha expirada só aparecem depois de um login com a senha certa (via `meu_status`). |
 
 ### 2.4 Ações na ficha do cliente (D16, D38)
 
 | Ação | O que acontece por trás |
 |---|---|
-| **Resetar senha** | Gera nova senha temporária, religa a marca de troca obrigatória e encerra as sessões do app do cliente. |
+| **Resetar senha** | Gera nova senha temporária, religa a marca de troca obrigatória e encerra as sessões do app do cliente. Como o token que o app já tem vale por até 1 h, a `trocar-senha` confere no Auth se a sessão ainda existe antes de aceitar a troca: um aparelho desconectado pelo reset não consegue criar uma senha nova. |
 | **Bloquear / desbloquear** | Bloqueia login e renovação de sessão no Supabase Auth e marca `ativo = não`. O histórico é mantido. |
 | **Editar nome** | Atualiza o nome. O **CPF não é editável**: se foi digitado errado, exclui e cadastra de novo. |
 | **Excluir cliente** | Apaga a conta e todos os diagnósticos dele (direito de exclusão da LGPD). Pede confirmação na própria tela. |
@@ -446,19 +448,20 @@ Não há servidor próprio. O backend é composto por:
 | **Auth** | Login de clientes (CPF → e-mail interno) e operadores; papel no `app_metadata` |
 | **Tabelas + RLS** | `operadores`, `clientes`, `sessoes_diagnostico`, `resultados_teste`, `configuracoes` (seção 7) |
 | **Funções no banco (RPC)** | `gerar_codigo`, `resgatar_codigo`, `iniciar_diagnostico`, `finalizar_diagnostico`, `meu_status` |
+| **Funções internas** | `encerrar_sessoes` (desconecta o cliente) e `senha_confere` (compara a senha sem fazer login), liberadas só para o `service_role`, ou seja, só as Edge Functions chamam |
 | **Edge Functions** | `criar-cliente`, `resetar-senha`, `trocar-senha`, `bloquear-cliente`, `excluir-cliente` |
 | **Jobs agendados (`pg_cron`)** | Expirar códigos e sessões paradas; apagar diagnósticos com mais de 90 dias |
 | **Realtime** | Tabela `resultados_teste` (e mudanças de status da sessão) ligadas no Realtime |
 
 ### 5.2 Painel web: React + Vite + TypeScript (D4)
 
-Gera um site estático (HTML, JS, CSS), sem servidor próprio. Bibliotecas sugeridas: uma de componentes (ex.: shadcn/ui ou Mantine) e uma de gráficos simples (ex.: Recharts).
+Gera um site estático (HTML, JS, CSS), sem servidor próprio. Os componentes de tela vêm do Mantine (D42); para os gráficos da Etapa 4, uma biblioteca simples (ex.: Recharts).
 
 **Telas (D33):**
 
 | Tela | Conteúdo |
 |---|---|
-| **Login** | E-mail e senha do operador |
+| **Login** | E-mail e senha do operador. Qualquer recusa, inclusive de uma conta de cliente, mostra a mesma mensagem ("E-mail ou senha incorretos"), para não revelar quais contas existem |
 | **Início** | Diagnósticos em andamento e de hoje; busca de cliente por CPF ou nome |
 | **Clientes** | Lista com CPF mascarado (`***.456.789-**`) e nome; botão "Cadastrar cliente" |
 | **Ficha do cliente** | Nome, CPF mascarado, situação (ativo, bloqueado, aguardando troca de senha); ações (resetar senha, bloquear, editar nome, excluir); botão **Gerar código**; histórico de diagnósticos |
@@ -607,7 +610,7 @@ RLS ligado em todas as tabelas; o que não estiver liberado fica negado.
 | Tabela | Operador | Cliente (app) |
 |---|---|---|
 | `operadores` | Lê | Nada |
-| `clientes` | Lê todos. Criar, resetar, bloquear e excluir só via Edge Functions | Lê só o próprio registro (via `meu_status`) |
+| `clientes` | Lê todos e edita só o nome (GRANT só na coluna `nome`). Criar, resetar, bloquear e excluir só via Edge Functions | Lê só o próprio registro (via `meu_status`) |
 | `sessoes_diagnostico` | Lê todas; gera e cancela via RPC | **Nada direto**: só via RPCs (`resgatar_codigo`, `iniciar_diagnostico`, `finalizar_diagnostico`) |
 | `resultados_teste` | Lê todos | **Só grava**, e só na própria sessão em execução, se estiver ativo e sem troca de senha pendente |
 | `configuracoes` | Lê | Lê, inclusive sem login (a tela "Esqueci a senha" mostra o telefone do suporte antes do login) |
@@ -843,17 +846,15 @@ O projeto tem mais de um desenvolvedor. O guia completo para a equipe está no `
 
 ### 12.2 Padrão de commits
 
-Formato: `ACS-XX [ÁREA] descrição do que foi feito`.
+Formato: `ACS-XX [ÁREA] descrição do que foi feito`, com até 3 commits por tarefa, um para cada área que ela mexeu.
 
-| Tag | Pasta |
+| Tag | O que entra |
 |---|---|
-| `[MOBILE]` | `apps/mobile` |
-| `[WEB]` | `apps/web` |
-| `[BACKEND]` | `supabase/` |
-| `[CONTRATO]` | `contracts/` |
-| `[DOCS]` | `docs/`, `README.md`, `CLAUDE.md` |
+| `[BACK]` | `supabase/functions/` e `supabase/config.toml` |
+| `[FRONT]` | `apps/web` e `apps/mobile` |
+| `[DB]` | `supabase/migrations/`, `supabase/seed.sql` e `contracts/` |
 
-Tarefa que mexe em várias áreas: de preferência, um commit por área.
+A documentação vai no commit da área que ela descreve; doc que não é de nenhuma área (regras de equipe, visão geral) vai no commit da área principal da tarefa.
 
 ### 12.3 Banco compartilhado
 
@@ -898,7 +899,7 @@ O `docs/PLANEJAMENTO.md` no repositório é a versão oficial. O artifact e o do
 - [ ] Conferir o limite de login por IP (Rate Limits)
 - [x] Testar se o domínio do e-mail interno é aceito (aceito em 01/11/2026)
 - [x] Criar a pasta `supabase/` com a primeira migração (tabelas + RLS + GRANTs explícitos + papel `operador` no `app_metadata`)
-- [ ] Criar o operador de teste (e-mail fictício `@operadores.acsdiag.local`)
+- [x] Criar o operador de teste (e-mail fictício `@operadores.acsdiag.local`)
 
 **Web**
 
@@ -919,7 +920,7 @@ O `docs/PLANEJAMENTO.md` no repositório é a versão oficial. O artifact e o do
 - [ ] Renomear o repositório para `ProjetoAcsDiagnostico` (recomendado) e atualizar a URL no README
 - [x] Estrutura do monorepo, `.gitignore`, `.env.example` e `env.example.json`
 - [x] Criar a branch `dev` a partir da `main`
-- [ ] Subir por PR o `README.md` novo (rascunho pronto em 01/11/2026), o `docs/PLANEJAMENTO.md` e o `CLAUDE.md`
+- [x] Subir por PR o `README.md` novo (rascunho pronto em 01/11/2026), o `docs/PLANEJAMENTO.md` e o `CLAUDE.md`
 - [ ] Convidar os colegas: GitHub (colaboradores), Supabase (membros da organização) e, depois, Cloudflare
 - [ ] Proteger `main` e `dev` contra push direto, se o plano do GitHub permitir (seção 12.4)
 - [ ] Opcional: definir `dev` como branch padrão no GitHub
@@ -929,24 +930,24 @@ O `docs/PLANEJAMENTO.md` no repositório é a versão oficial. O artifact e o do
 
 **Backend**
 
-- [ ] Tabelas `operadores`, `clientes`, `configuracoes` com RLS
-- [ ] Edge Functions `criar-cliente`, `resetar-senha`, `trocar-senha`, `bloquear-cliente`, `excluir-cliente`
-- [ ] Validação de CPF e geração da senha temporária (8 caracteres sem ambíguos, 72 h)
-- [ ] RPC `meu_status` (troca pendente, termo pendente, senha expirada, bloqueado)
+- [x] Tabelas `operadores`, `clientes`, `configuracoes` com RLS
+- [x] Edge Functions `criar-cliente`, `resetar-senha`, `trocar-senha`, `bloquear-cliente`, `excluir-cliente`
+- [x] Validação de CPF e geração da senha temporária (8 caracteres sem ambíguos, 72 h)
+- [x] RPC `meu_status` (troca pendente, termo pendente, senha expirada, bloqueado)
 
 **Web**
 
-- [ ] Login do operador
-- [ ] Lista e busca de clientes (CPF mascarado)
-- [ ] Cadastro (CPF + nome) com a senha temporária exibida uma vez e botão copiar
-- [ ] Ficha do cliente com resetar senha, bloquear/desbloquear, editar nome e excluir (com confirmação na tela)
+- [x] Login do operador
+- [x] Lista e busca de clientes (CPF mascarado)
+- [x] Cadastro (CPF + nome) com a senha temporária exibida uma vez e botão copiar
+- [x] Ficha do cliente com resetar senha, bloquear/desbloquear, editar nome e excluir (com confirmação na tela)
 
 **Mobile**
 
-- [ ] Tela de login (CPF com máscara + senha)
-- [ ] Primeiro acesso: termo de uso + criação da nova senha
-- [ ] "Esqueci a senha" com o telefone do provedor
-- [ ] Manter logado; botão Sair
+- [x] Tela de login (CPF com máscara + senha)
+- [x] Primeiro acesso: termo de uso + criação da nova senha
+- [x] "Esqueci a senha" com o telefone do provedor
+- [x] Manter logado; botão Sair
 
 ### Etapa 2 — Código e sessão de diagnóstico (≈ 1–2 semanas)
 
