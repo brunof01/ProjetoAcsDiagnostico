@@ -105,7 +105,7 @@ Todo tipo de teste aceita `nao_suportado` (D39). O painel trata esse status como
    npm run validar
    ```
 
-4. Commit com a tag `[CONTRATO]`. No PR, diga o que mudou e se o app e o painel já foram ajustados.
+4. Commit com a tag `[DB]`. No PR, diga o que mudou e se o app e o painel já foram ajustados.
 5. Um tipo de teste novo exige: o schema em `schemas/dados/`, a entrada no `enum` de `tipo` e no `allOf` do envelope, e exemplos.
 
 ---

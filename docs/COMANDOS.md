@@ -7,11 +7,12 @@
 ## Índice
 
 1. [Dependências](#1-dependências)
-2. [Supabase (banco)](#2-supabase-banco)
-3. [Contrato](#3-contrato)
-4. [App (Flutter)](#4-app-flutter)
-5. [Painel web](#5-painel-web)
-6. [Git](#6-git)
+2. [Migrações (banco)](#2-migrações-banco)
+3. [Edge Functions](#3-edge-functions)
+4. [Contrato](#4-contrato)
+5. [App (Flutter)](#5-app-flutter)
+6. [Painel web](#6-painel-web)
+7. [Git](#7-git)
 
 ---
 
@@ -30,6 +31,7 @@
 
 **Não é preciso instalar:**
 - **Supabase CLI:** roda pelo `npx supabase ...`, que baixa a versão certa sozinho.
+- **Deno:** roda pelo `npx deno ...`, só para conferir os tipos das Edge Functions (seção 3).
 - **Docker:** só seria necessário para um banco local; a equipe usa o projeto de desenvolvimento na nuvem.
 - **Xcode / macOS:** o iOS fica fora por enquanto.
 
@@ -41,8 +43,8 @@ As dependências ficam declaradas no próprio projeto e são instaladas com um c
 
 | Pasta | Arquivo de dependências | Comando | Principais dependências |
 |---|---|---|---|
-| `apps/mobile` | `pubspec.yaml` | `flutter pub get` | `flutter`, `cupertino_icons`; para desenvolvimento, `flutter_test` e `flutter_lints` |
-| `apps/web` | `package.json` | `npm install` | `react` e `react-dom` 19; para desenvolvimento, `vite` 8, `typescript` 7, `@vitejs/plugin-react`, `oxlint` e os tipos `@types/*` |
+| `apps/mobile` | `pubspec.yaml` | `flutter pub get` | `flutter`, `cupertino_icons` e `supabase_flutter` 2 (login, sessão salva no aparelho e chamadas ao Supabase); para desenvolvimento, `flutter_test` e `flutter_lints` |
+| `apps/web` | `package.json` | `npm install` | `react` e `react-dom` 19, `@mantine/core`, `@mantine/hooks` e `@mantine/notifications` 9 (componentes de tela), `@supabase/supabase-js` 2 e `react-router` 8; para desenvolvimento, `vite` 8, `typescript` 7, `@vitejs/plugin-react`, `oxlint` e os tipos `@types/*` |
 | `contracts` | `package.json` | `npm install` | Só para desenvolvimento: `ajv` 8 e `ajv-formats` 3 (validação dos schemas) |
 | `supabase` | — | Nada a instalar | A CLI vem pelo `npx` |
 
@@ -52,57 +54,58 @@ As pastas geradas pela instalação (`node_modules/`, `.dart_tool/`, `build/`) f
 
 ---
 
-## 2. Supabase (banco)
+## 2. Migrações (banco)
 
-Rodam na **raiz do repositório**. A CLI vem pelo `npx`, sem instalar nada: na primeira vez ela é baixada automaticamente.
+Rodam na **raiz do repositório**. A CLI vem pelo `npx`, sem instalar nada: na primeira vez ela é baixada automaticamente. O `--remote` diz à CLI para usar o projeto da nuvem ligado ao repositório (2.2); ele substitui o `--linked`, que sai na próxima versão principal da CLI.
 
 > [!CAUTION]
-> Toda mudança no banco é uma **migração nova** em `supabase/migrations/`, entregue por Pull Request. Não crie nem altere tabelas, RLS ou funções direto no painel do Supabase, e nunca edite uma migração que já foi mergeada.
+> Toda mudança no banco é uma **migração nova** em `supabase/migrations/`, entregue por Pull Request. Não crie nem altere tabelas, RLS ou funções direto no painel do Supabase, e nunca edite uma migração que já foi aplicada ou mergeada (2.4).
 
-### 2.1 Configurar (uma vez por máquina, só o responsável)
+### 2.1 Consulta rápida
 
-Ligar o repositório ao projeto exige a **senha do banco**, que fica só com o responsável pelo projeto. Os colegas não precisam deste passo para criar migrações.
+```bash
+npx supabase migration new <nome>          # cria a migração vazia em supabase/migrations/
+
+# Aplicar no Supabase (só o responsável pelo projeto), nesta ordem:
+npx supabase migration list --remote       # 1. as migrações novas aparecem só na coluna local
+npx supabase db push --remote --dry-run    # 2. simula, sem mudar nada: a lista deve ter só as novas
+npx supabase db push --remote              # 3. aplica (confirme com y)
+npx supabase migration list --remote       # 4. a migração nova aparece em local e remote
+```
+
+No painel do Supabase, as migrações aplicadas ficam em **Database → Migrations**, e as funções do banco em **Database → Functions**.
+
+### 2.2 Configurar (uma vez por máquina, só o responsável)
+
+Ligar o repositório ao projeto exige a **senha do banco**, que fica só com o responsável pelo projeto. Os colegas não precisam deste passo para criar migrações. O mesmo login e ligação servem para publicar as Edge Functions (seção 3).
 
 | Comando | Quando usar |
 |---|---|
 | `npx supabase login` | Primeira vez na máquina. Abre o navegador para entrar na conta do Supabase |
 | `npx supabase link --project-ref <id-do-projeto>` | Primeira vez no repositório, ou para trocar entre os projetos de desenvolvimento e demonstração. Pede a senha do banco, que fica só no seu terminal. O id está na URL do painel do Supabase (`supabase.com/dashboard/project/<id>`) |
 
-### 2.2 Fluxo de uma migração
+### 2.3 Fluxo de uma migração
 
 **Quem está fazendo a tarefa (qualquer pessoa da equipe):**
 
 1. Atualize a `dev` e crie a branch da tarefa (`git checkout dev`, `git pull origin dev`, `git checkout -b ACS-XX`).
 2. Crie o arquivo: `npx supabase migration new <nome>`. Ele aparece em `supabase/migrations/<data-hora>_<nome>.sql`, vazio. Use um nome curto em `snake_case` que diga o que muda, como `cria_sessoes_diagnostico`.
 3. Escreva o SQL no arquivo. Toda tabela nova precisa de `enable row level security`, de policies e de **GRANT explícito** (`revoke` de `anon` e `authenticated`, `grant` do que for liberado, `grant all` para `service_role`). Modelo: `supabase/migrations/*_estrutura_inicial.sql`.
-4. Commit com a tag `[BACKEND]` e Pull Request para a `dev`. Na descrição do PR, escreva **"tem migração de banco"** e o que ela muda.
+4. Commit com a tag `[DB]` e Pull Request para a `dev`. Na descrição do PR, escreva **"tem migração de banco"** e o que ela muda.
 
 **O responsável pelo projeto, depois do merge na `dev`:**
 
 5. Atualize a `dev` local: `git checkout dev` e `git pull origin dev`.
-6. Confira o que está pendente: `npx supabase migration list --linked`. As migrações novas aparecem só na coluna local.
-7. Simule: `npx supabase db push --linked --dry-run`. A lista deve ter **só** as migrações novas do PR.
-8. Aplique: `npx supabase db push --linked`.
-9. Confira no painel do Supabase (Table Editor ou SQL Editor) que a mudança está lá e avise a equipe.
-
-### 2.3 Comandos
-
-| Comando | Quando usar |
-|---|---|
-| `npx supabase migration new <nome>` | Para qualquer mudança de estrutura no banco: tabela, coluna, índice, RLS, GRANT, função |
-| `npx supabase migration list --linked` | Ver quais migrações existem no repositório e quais já foram aplicadas no projeto ligado. Use antes de aplicar e antes de mexer numa migração |
-| `npx supabase db push --linked --dry-run` | **Sempre antes de aplicar.** Mostra quais migrações seriam aplicadas, sem mudar nada |
-| `npx supabase db push --linked` | Aplica no projeto ligado as migrações que ainda não rodaram. **Só o responsável pelo projeto roda**, depois do merge na `dev` |
-
-O `--linked` diz à CLI para usar o projeto da nuvem. Hoje ele já é o padrão, mas a próxima versão principal da CLI vai passar a usar um banco local por padrão.
+6. Aplique seguindo a ordem da consulta rápida (2.1).
+7. Confira no painel do Supabase (Database → Migrations, Table Editor ou SQL Editor) que a mudança está lá e avise a equipe.
 
 ### 2.4 A migração já foi aplicada e precisa mudar
 
 **Não edite o arquivo.** O Supabase guarda no banco a lista de versões aplicadas (o número no começo do nome do arquivo), e o `db push` só roda versões novas. Um arquivo aplicado e editado depois é ignorado, e o repositório passa a descrever um banco diferente do real.
 
-1. Confira se ela já foi aplicada: `npx supabase migration list --linked` (aparece nas colunas local e remote).
+1. Confira se ela já foi aplicada: `npx supabase migration list --remote` (aparece nas colunas local e remote).
 2. Crie uma migração nova com a correção: `npx supabase migration new <nome-da-correcao>`. Para mudar uma policy, use `drop policy` e `create policy`; para coluna, `alter table`.
-3. Siga o fluxo normal (2.2). No `--dry-run`, só a migração nova deve aparecer.
+3. Siga o fluxo normal (2.3). No `--dry-run`, só a migração nova deve aparecer.
 
 Se a migração ainda **não** foi aplicada em nenhum projeto nem mergeada, ainda dá para editar o próprio arquivo.
 
@@ -110,21 +113,43 @@ Se a migração ainda **não** foi aplicada em nenhum projeto nem mergeada, aind
 
 | Mudança | Como fazer |
 |---|---|
-| Estrutura: tabela, coluna, índice, RLS, policy, GRANT, função, job | Migração (2.2) |
+| Estrutura: tabela, coluna, índice, RLS, policy, GRANT, função, job | Migração (2.3) |
 | Dados de configuração: nome do provedor e telefone em `configuracoes`, papel `operador` no `app_metadata`, operador de teste | SQL Editor do painel do Supabase, pelo responsável |
 | Dados de teste dos colegas | Não apague; combine com a equipe |
 
-### Não use sem alinhar com a equipe
+### 2.6 Não use sem alinhar com a equipe
 
 | Comando | Por quê |
 |---|---|
-| `npx supabase db reset --linked` | Apaga **todos os dados** do projeto da nuvem e recria o banco do zero |
+| `npx supabase db reset --remote` | Apaga **todos os dados** do projeto da nuvem e recria o banco do zero |
 | `npx supabase migration repair` | Altera o registro de quais migrações foram aplicadas; serve só para corrigir um histórico quebrado |
 | `npx supabase db pull` | Gera uma migração a partir do que está no banco. Só faz sentido se alguém mudou o banco pelo painel, o que não deveria acontecer |
 
 ---
 
-## 3. Contrato
+## 3. Edge Functions
+
+Rodam na **raiz do repositório**. Cada função fica em `supabase/functions/<nome>/index.ts`, e o código comum a todas fica em `supabase/functions/_shared/`. As funções recebem a URL e as chaves do Supabase automaticamente; nenhuma chave vai em arquivo.
+
+**Função nova:** crie a pasta com o `index.ts` e acrescente no fim do `supabase/config.toml`:
+
+```toml
+[functions.<nome>]
+verify_jwt = true
+```
+
+O `verify_jwt = true` faz o Supabase recusar pedidos sem login antes de a função rodar. Não use `npx supabase functions new`: ele gera arquivos que o projeto não usa (`.npmrc`, `deno.json`) e o bloco com `verify_jwt = false`.
+
+| Comando | Quando usar |
+|---|---|
+| `npx --yes deno check --no-lock --no-config supabase/functions/<nome>/index.ts` | Antes do commit: confere os tipos, sem precisar instalar o Deno |
+| `npx supabase functions deploy --use-api` | Publica todas as funções no projeto ligado (2.2), sem Docker. **Só o responsável pelo projeto roda**, depois do merge na `dev`, junto com as migrações (2.3) |
+| `npx supabase functions deploy <nome> --use-api` | Publica só uma função |
+| `npx supabase functions list` | Confere quais funções estão publicadas e a versão de cada uma |
+
+---
+
+## 4. Contrato
 
 Rodam dentro de `contracts/`.
 
@@ -137,7 +162,7 @@ As regras do contrato estão em [`CONVENCOES.md`](CONVENCOES.md).
 
 ---
 
-## 4. App (Flutter)
+## 5. App (Flutter)
 
 Rodam dentro de `apps/mobile` (terminal do Android Studio).
 
@@ -155,7 +180,7 @@ Rodam dentro de `apps/mobile` (terminal do Android Studio).
 
 ---
 
-## 5. Painel web
+## 6. Painel web
 
 Rodam dentro de `apps/web` (terminal do VS Code).
 
@@ -170,7 +195,7 @@ Rodam dentro de `apps/web` (terminal do VS Code).
 
 ---
 
-## 6. Git
+## 7. Git
 
 O fluxo completo, com as regras e a abertura do Pull Request, está no [`README.md`](../README.md#fluxo-de-trabalho-diário).
 
@@ -180,6 +205,6 @@ O fluxo completo, com as regras e a abertura do Pull Request, está no [`README.
 | `git checkout -b ACS-XX` | Criar a branch da tarefa, com o ID do cartão, a partir da `dev` atualizada |
 | `git branch --show-current` | Conferir a branch antes de commitar ou dar push |
 | `git status` | Antes de cada commit: conferir que `.env.local` e `env.json` **não** aparecem |
-| `git add <pasta>` e `git commit -m "ACS-XX [ÁREA] descrição"` | Um commit por área (`[MOBILE]`, `[WEB]`, `[BACKEND]`, `[CONTRATO]`, `[DOCS]`) |
+| `git add <pastas da área>` e `git commit -m "ACS-XX [ÁREA] descrição"` | Até 3 commits por tarefa, um por área: `[BACK]` (`supabase/functions supabase/config.toml`), `[FRONT]` (`apps/web apps/mobile`) e `[DB]` (`supabase/migrations supabase/seed.sql contracts`). Cada doc vai no commit da área que descreve ([`README.md`](../README.md#padrão-de-commits)) |
 | `git push -u origin ACS-XX` | Enviar a **sua** branch. Nunca `main` nem `dev` |
 | `git log --oneline dev..HEAD` | Ver os commits da sua branch que ainda não estão na `dev` |
