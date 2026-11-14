@@ -250,7 +250,7 @@ Todos usam o **mesmo projeto Supabase de desenvolvimento**. Por isso:
 
 - Cada migração é um arquivo novo, criado com `npx supabase migration new <nome>` (na raiz), que coloca data e hora no nome. **Nunca edite uma migração que já foi mergeada**; crie outra.
 - Toda tabela nova precisa de **RLS ligado** e de **GRANT explícito** (o projeto não libera tabelas novas automaticamente). Os detalhes estão na seção 7 do [planejamento](docs/PLANEJAMENTO.md), e a primeira migração (`supabase/migrations/*_estrutura_inicial.sql`) serve de modelo.
-- Depois do merge, **o responsável pelo projeto aplica a migração** no Supabase com `npx supabase db push --linked --dry-run` (confere) e `npx supabase db push --linked` (aplica). Migração já aplicada não se edita: a correção vira uma migração nova. Os comandos e quando usar cada um estão no [`docs/COMANDOS.md`](docs/COMANDOS.md#2-supabase-banco).
+- Depois do merge, **o responsável pelo projeto aplica a migração** no Supabase com `npx supabase db push --remote --dry-run` (confere) e `npx supabase db push --remote` (aplica). Migração já aplicada não se edita: a correção vira uma migração nova. Os comandos e quando usar cada um estão no [`docs/COMANDOS.md`](docs/COMANDOS.md#21-consulta-rápida).
 - Ver dados e usuários no painel do Supabase pode. Apagar dados de teste dos colegas, não.
 
 ---
@@ -415,10 +415,17 @@ git diff        # o que mudou em cada arquivo
 
 ### Passo 4: Faça o commit
 
+Um commit para cada área que a tarefa mexeu (até 3; veja o [padrão de commits](#padrão-de-commits)). Adicione só as pastas daquela área e os docs que falam dela:
+
 ```bash
-git add .
-git commit -m "ACS-01 [MOBILE] Criado tela de login"
+git add apps/web apps/mobile
+git commit -m "ACS-01 [FRONT] Criado tela de login"
 ```
+
+Se a tarefa também mexeu nas outras áreas, repita: `git add supabase/functions supabase/config.toml` com `[BACK]` e `git add supabase/migrations contracts` com `[DB]`.
+
+> [!TIP]
+> Se um mesmo arquivo de doc tem trechos de áreas diferentes, coloque cada trecho no commit da sua área com `git add -p <arquivo>` ou, no VS Code, selecionando as linhas e usando **Stage Selected Ranges**.
 
 ### Passo 5: Envie sua branch (NUNCA a main!)
 
@@ -447,29 +454,29 @@ Veja a seção [Pull Request e revisão](#pull-request-e-revisão) abaixo.
 <ID-DO-CARTÃO> [<ÁREA>] <descrição do que foi feito>
 ```
 
-### Tags de área
+### Áreas
 
-| Tag | Pasta |
-|-----|-------|
-| `[MOBILE]` | `apps/mobile` |
-| `[WEB]` | `apps/web` |
-| `[BACKEND]` | `supabase/` (migrações e Edge Functions) |
-| `[CONTRATO]` | `contracts/` |
-| `[DOCS]` | `docs/`, `README.md`, `CLAUDE.md` |
+Cada tarefa tem **até 3 commits**, um para cada área que ela mexeu:
+
+| Tag | O que entra |
+|-----|-------------|
+| `[BACK]` | Edge Functions: `supabase/functions/` e `supabase/config.toml` |
+| `[FRONT]` | Painel e app: `apps/web` e `apps/mobile` |
+| `[DB]` | Banco e formato dos dados: `supabase/migrations/`, `supabase/seed.sql` e `contracts/` |
 
 > [!TIP]
-> Se a tarefa mexe em mais de uma área, prefira **um commit por área**. Exemplo: um commit `[CONTRATO]` com o formato novo e outro `[MOBILE]` usando esse formato.
+> **A documentação vai no commit da área que ela descreve.** Exemplo: os comandos das Edge Functions entram no `[BACK]`, as dependências do painel no `[FRONT]` e as regras de migração no `[DB]`. Mudança de doc que não é de nenhuma área (regras de equipe, visão geral) vai no commit da área principal da tarefa.
 
 ### Exemplos
 
 **Certo**
 
 ```
-ACS-01 [MOBILE] Criado tela de login
-ACS-07 [WEB] Corrigido erro no cadastro de cliente
-ACS-09 [BACKEND] Criado tabela de sessões de diagnóstico
-ACS-10 [CONTRATO] Adicionado campo de canal no teste de Wi-Fi
-ACS-12 [DOCS] Atualizado guia de configuração
+ACS-01 [FRONT] Criado tela de login
+ACS-07 [FRONT] Corrigido erro no cadastro de cliente
+ACS-09 [DB] Criado tabela de sessões de diagnóstico
+ACS-09 [BACK] Criado função de gerar código
+ACS-10 [DB] Adicionado campo de canal no teste de Wi-Fi
 ```
 
 **Errado**
@@ -522,8 +529,8 @@ ACS-01 criado tela      ← faltou a tag de área
 Não precisa criar outro PR. Faça os ajustes na **mesma branch** e envie de novo:
 
 ```bash
-git add .
-git commit -m "ACS-01 [MOBILE] Ajustes solicitados na revisão"
+git add apps/web apps/mobile
+git commit -m "ACS-01 [FRONT] Ajustes solicitados na revisão"
 git push
 ```
 
@@ -649,10 +656,10 @@ git pull origin dev
 # 2. Criar a branch da tarefa
 git checkout -b ACS-01
 
-# 3. Conferir (sem .env.local nem env.json!) e commitar
+# 3. Conferir (sem .env.local nem env.json!) e commitar, um commit por área
 git status
-git add .
-git commit -m "ACS-01 [MOBILE] Criado tela de login"
+git add apps/web apps/mobile
+git commit -m "ACS-01 [FRONT] Criado tela de login"
 
 # 4. Enviar a SUA branch (nunca a main!)
 git push -u origin ACS-01
