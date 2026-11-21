@@ -1,6 +1,7 @@
-// Sessão de diagnóstico como o painel lê do banco, textos dos status e chamadas para gerar e cancelar o código.
+// Sessão de diagnóstico como o painel lê do banco, textos dos status e chamadas para gerar, cancelar e acompanhar ao vivo o código.
 
 import { supabase } from './supabase'
+import { useTempoReal } from './useTempoReal'
 
 export type StatusSessao =
   | 'aguardando'
@@ -63,6 +64,10 @@ export async function gerarCodigo(clienteId: string): Promise<void> {
 export async function cancelarSessao(sessaoId: string): Promise<void> {
   const { error } = await supabase.rpc('cancelar_sessao', { sessao_id: sessaoId })
   if (error) throw new Error('Não foi possível cancelar o código. Tente de novo em instantes.')
+}
+
+export function useSessoesAoVivo(clienteId: string, aoMudar: () => void) {
+  useTempoReal('sessoes_diagnostico', `cliente_id=eq.${clienteId}`, aoMudar)
 }
 
 export function descreverAparelho(aparelho: Aparelho): string {

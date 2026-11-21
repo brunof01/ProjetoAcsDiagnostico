@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/env.dart';
+import 'core/supabase.dart';
 import 'telas/entrada.dart';
 
 Future<void> main() async {
   final configurado = Env.supabaseUrlPreenchida && Env.supabasePublishableKeyPreenchida;
   if (configurado) {
-    await Supabase.initialize(url: Env.supabaseUrl, publishableKey: Env.supabasePublishableKey);
+    await conectarSupabase();
   }
   runApp(AcsApp(configurado: configurado));
 }

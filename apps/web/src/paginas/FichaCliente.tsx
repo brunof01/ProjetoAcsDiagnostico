@@ -7,11 +7,17 @@ import { Link, useNavigate, useParams } from 'react-router'
 import CodigoDiagnostico from '../componentes/CodigoDiagnostico'
 import Confirmacao from '../componentes/Confirmacao'
 import SenhaTemporaria from '../componentes/SenhaTemporaria'
-import { COLUNAS_CLIENTE, situacaoDe, type Cliente } from '../lib/clientes'
+import {
+  alterarNome,
+  buscarCliente,
+  definirBloqueio,
+  excluirCliente,
+  resetarSenha,
+  situacaoDe,
+  useClienteAoVivo,
+  type Cliente,
+} from '../lib/clientes'
 import { mascararCpf } from '../lib/cpf'
-import { chamarFuncao } from '../lib/funcoes'
-import { supabase } from '../lib/supabase'
-import { useTempoReal } from '../lib/useTempoReal'
 
 type Acao = 'nome' | 'senha' | 'bloqueio' | 'exclusao'
 
@@ -20,23 +26,24 @@ export default function FichaCliente() {
   const navegar = useNavigate()
   const [cliente, setCliente] = useState<Cliente | null>(null)
   const [carregando, setCarregando] = useState(true)
-  const [falhou, setFalhou] = useState(false)
+  const [erro, setErro] = useState<string | null>(null)
   const [versao, setVersao] = useState(0)
   const [acao, setAcao] = useState<Acao | null>(null)
   const [senha, setSenha] = useState<string | null>(null)
 
   useEffect(() => {
     let atual = true
-    supabase
-      .from('clientes')
-      .select(COLUNAS_CLIENTE)
-      .eq('id', id)
-      .maybeSingle()
-      .then(({ data, error }) => {
+    buscarCliente(id)
+      .then((encontrado) => {
         if (!atual) return
-        setFalhou(Boolean(error))
-        setCliente(data as Cliente | null)
-        setCarregando(false)
+        setErro(null)
+        setCliente(encontrado)
+      })
+      .catch((falha: Error) => {
+        if (atual) setErro(falha.message)
+      })
+      .finally(() => {
+        if (atual) setCarregando(false)
       })
     return () => {
       atual = false
@@ -46,24 +53,24 @@ export default function FichaCliente() {
   const fechar = () => setAcao(null)
   const recarregar = () => setVersao((atual) => atual + 1)
 
-  useTempoReal('clientes', `id=eq.${id}`, recarregar)
+  useClienteAoVivo(id, recarregar)
 
-  async function resetarSenha() {
-    const resposta = await chamarFuncao<{ senha_temporaria: string }>('resetar-senha', { cliente_id: id })
+  async function resetar() {
+    const senhaNova = await resetarSenha(id)
     fechar()
-    setSenha(resposta.senha_temporaria)
+    setSenha(senhaNova)
     recarregar()
   }
 
   async function alternarBloqueio(bloquear: boolean) {
-    await chamarFuncao('bloquear-cliente', { cliente_id: id, bloquear })
+    await definirBloqueio(id, bloquear)
     fechar()
     notifications.show({ color: 'teal', message: bloquear ? 'Cliente bloqueado.' : 'Cliente desbloqueado.' })
     recarregar()
   }
 
   async function excluir() {
-    await chamarFuncao('excluir-cliente', { cliente_id: id })
+    await excluirCliente(id)
     notifications.show({ color: 'teal', message: 'Cliente excluído.' })
     navegar('/clientes', { replace: true })
   }
@@ -81,13 +88,11 @@ export default function FichaCliente() {
       </Center>
     )
   }
-  if (falhou || !cliente) {
+  if (erro || !cliente) {
     return (
       <Stack>
         {voltar}
-        <Alert color={falhou ? 'red' : 'yellow'}>
-          {falhou ? 'Não foi possível carregar o cliente.' : 'Cliente não encontrado. Ele pode ter sido excluído.'}
-        </Alert>
+        <Alert color={erro ? 'red' : 'yellow'}>{erro ?? 'Cliente não encontrado. Ele pode ter sido excluído.'}</Alert>
       </Stack>
     )
   }
@@ -146,7 +151,7 @@ export default function FichaCliente() {
         texto="Uma nova senha temporária será gerada e o cliente será desconectado do app. Ele vai entrar com a nova senha e criar uma definitiva."
         rotulo="Resetar senha"
         aoFechar={fechar}
-        aoConfirmar={resetarSenha}
+        aoConfirmar={resetar}
       />
 
       <Confirmacao
@@ -198,19 +203,15 @@ function EditarNome({ cliente, aoFechar, aoSalvar }: PropsEditarNome) {
     evento.preventDefault()
     setErro(null)
     setSalvando(true)
-    const { error } = await supabase
-      .from('clientes')
-      .update({ nome: nomeNovo })
-      .eq('id', cliente.id)
-      .select('id')
-      .single()
-    setSalvando(false)
-    if (error) {
-      setErro('Não foi possível salvar o nome. Tente de novo em instantes.')
-      return
+    try {
+      await alterarNome(cliente.id, nomeNovo)
+      notifications.show({ color: 'teal', message: 'Nome atualizado.' })
+      aoSalvar()
+    } catch (falha) {
+      setErro((falha as Error).message)
+    } finally {
+      setSalvando(false)
     }
-    notifications.show({ color: 'teal', message: 'Nome atualizado.' })
-    aoSalvar()
   }
 
   return (

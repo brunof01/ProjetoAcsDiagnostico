@@ -65,3 +65,4 @@ npx supabase db push --remote --dry-run
 4. **Seguir o contrato em `contracts/`** para todo resultado de teste. Mudou o contrato: atualize schemas e exemplos e rode `npm run validar`. Regras em `docs/CONVENCOES.md`, seção 1.
 5. **Código específico do Android fica atrás de interfaces:** dados nativos de Wi-Fi via `WifiDetalhesService` (`apps/mobile/lib/platform/`), verificação de sistema só em `apps/mobile/lib/core/plataforma.dart`. Todo teste aceita `nao_suportado`.
 6. **Comentários mínimos:** só uma linha identificando o arquivo e explicações de nomes pouco claros. Detalhes em `docs/CONVENCOES.md`, seção 2.
+7. **Chamadas ao Supabase só em `apps/web/src/lib/` e `apps/mobile/lib/core/`:** telas e componentes usam as funções dessas pastas e não importam o Supabase nem citam tabelas, RPCs ou Edge Functions. Detalhes em `docs/CONVENCOES.md`, seção 3.
