@@ -6,6 +6,7 @@
 
 1. [Contrato de dados](#1-contrato-de-dados)
 2. [Comentários no código](#2-comentários-no-código)
+3. [Chamadas ao Supabase](#3-chamadas-ao-supabase)
 
 ---
 
@@ -140,3 +141,24 @@ Vale para todo o código e configuração do repositório (Dart, Kotlin, TypeScr
 **Também valem como comentário:** `description` em JSON Schema, `comment on` no SQL e docstrings (`///` no Dart, `/** */` no TypeScript). Seguem as mesmas regras.
 
 **Exceção:** comentários gerados por ferramentas (Flutter, Supabase CLI, Vite) ficam como vieram.
+
+---
+
+## 3. Chamadas ao Supabase
+
+Só duas pastas falam com o Supabase (banco, login, Edge Functions e Realtime).
+
+**Painel, em `apps/web/src/lib/`:**
+- `supabase.ts`: conexão
+- `conta.ts`: login, saída e operador logado
+- `clientes.ts`: leitura, busca e ações sobre os clientes
+- `sessoes.ts`: código e sessão de diagnóstico
+- `funcoes.ts`: chamada às Edge Functions
+- `useTempoReal.ts`: escuta do Realtime
+
+**App, em `apps/mobile/lib/core/`:**
+- `supabase.dart`: conexão
+- `conta.dart`: login, situação e troca de senha do cliente
+- `diagnostico.dart`: resgate do código, início e fim do diagnóstico
+
+Telas e componentes (`paginas/` e `componentes/` no painel, `telas/` no app) chamam as funções dessas pastas e **não** importam o Supabase nem citam nomes de tabelas, colunas, RPCs, Edge Functions ou filtros. As funções devolvem os dados prontos para a tela e, quando algo falha, lançam o erro já com a mensagem para o usuário.

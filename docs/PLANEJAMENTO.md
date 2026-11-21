@@ -506,11 +506,11 @@ A Cloudflare aparece em **dois papéis sem relação entre si**: a outra ponta d
 1. Criar a conta e **conectar o repositório do GitHub** (funciona com repositório privado).
 2. Informar a pasta do painel (`apps/web`), o comando de build (`npm run build`) e a pasta gerada (`dist`).
 3. Cadastrar duas variáveis: endereço do Supabase e chave pública dele.
-4. A cada `push` na branch principal, a Cloudflare compila e publica sozinha num endereço gratuito do tipo `acs-diagnostico.pages.dev`.
+4. A cada `push` na `main` que mexa em `apps/web`, a Cloudflare compila e publica sozinha em `projetoacsdiagnostico.pages.dev` (configuração em 11.3).
 
-- **Não usa GitHub Actions** nem gasta minutos do GitHub: o build roda nos servidores da Cloudflare. No plano grátis do Pages são 500 builds por mês.
+- **Não usa GitHub Actions** nem gasta minutos do GitHub: o build roda nos servidores da Cloudflare. No plano grátis do Pages são 500 builds por mês; conta um build por push que gera publicação, e as visitas ao painel não contam.
 - **A página é pública, os dados não:** quem abrir o link vê só a tela de login. Os dados só aparecem para operadores logados, e o Supabase (RLS) bloqueia qualquer acesso sem login.
-- A Cloudflare recomenda **Workers com arquivos estáticos** para projetos novos; o **Pages** continua funcionando e é o caminho mais direto. Qualquer um dos dois serve para este painel.
+- **Pages, não Workers:** a Cloudflare recomenda Workers com arquivos estáticos para projetos novos, mas o Worker exige um arquivo de configuração no repositório. O Pages não exige nada e já serve as rotas do painel (`/clientes/<id>`) sem ajuste.
 - Arquivos estáticos são grátis e ilimitados nos dois.
 
 ### 6.3 Supabase (plano grátis)
@@ -632,7 +632,7 @@ RLS ligado em todas as tabelas; o que não estiver liberado fica negado.
 
 ### 8.1 Monorepo (D3, D41)
 
-**Repositório:** [`brunof01/ProjetoAcsDiagnosticoMobile`](https://github.com/brunof01/ProjetoAcsDiagnosticoMobile). Ele foi criado como um projeto Flutter com tudo na raiz; na Etapa 0 vira o monorepo:
+**Repositório:** [`brunof01/ProjetoAcsDiagnostico`](https://github.com/brunof01/ProjetoAcsDiagnostico). Ele foi criado como um projeto Flutter com tudo na raiz; na Etapa 0 vira o monorepo:
 
 | Hoje (raiz) | Depois |
 |---|---|
@@ -643,7 +643,7 @@ RLS ligado em todas as tabelas; o que não estiver liberado fica negado.
 | `.gitignore` | Um na raiz (chaves, saídas de ferramentas, arquivos do sistema) e o do Flutter em `apps/mobile/` |
 | `README.md`, `docs/` | Ficam na raiz |
 
-**Nome:** recomendado renomear para `ProjetoAcsDiagnostico`, já que o repositório passa a ter o app, o painel e o banco. O GitHub redireciona o endereço antigo, e cada colega pode atualizar o remoto com `git remote set-url origin <novo endereço>`.
+**Nome:** renomeado para `ProjetoAcsDiagnostico` em novembro/2026, já que o repositório passou a ter o app, o painel e o banco. O GitHub redireciona o endereço antigo, e cada colega atualiza o remoto com `git remote set-url origin https://github.com/brunof01/ProjetoAcsDiagnostico.git`.
 
 
 ```text
@@ -674,7 +674,7 @@ No dia a dia: o **Android Studio** abre só a pasta `apps/mobile`; o **VS Code**
 ```text
 apps/mobile/lib/
 ├── main.dart
-├── core/                    # configuração, cliente Supabase, permissões, erros, plataforma
+├── core/                    # configuração, todas as chamadas ao Supabase, permissões, erros, plataforma
 ├── contract/                # modelos dos resultados (seguindo contracts/)
 ├── features/
 │   ├── auth/                # login, troca de senha, termo, "esqueci a senha"
@@ -692,7 +692,7 @@ apps/mobile/ios/...          # gerado pelo Flutter; mantido sem uso por enquanto
 
 ```text
 apps/web/src/
-├── lib/                     # cliente Supabase, utilitários (máscara e validação de CPF)
+├── lib/                     # todas as chamadas ao Supabase, utilitários (máscara e validação de CPF)
 ├── contract/                # tipos TypeScript dos resultados
 ├── features/
 │   ├── auth/                # login do operador
@@ -824,9 +824,23 @@ Registro do que já foi configurado e de como cada parte encontra as chaves.
 - A **publishable key** é pública por natureza (vai no APK e no JavaScript do painel). O arquivo de ambiente serve para trocar entre os projetos de desenvolvimento e demonstração sem mudar o código.
 - A **secret key** nunca vai em arquivo, repositório ou chat. Se vazar, gerar outra em Project Settings → API Keys.
 
-### 11.3 Cloudflare (pendente)
+### 11.3 Cloudflare — painel publicado (configurado em 21/11/2026)
 
-Conta a criar quando o painel React existir no repositório. Configuração prevista: Workers & Pages → Create → Pages → Connect to Git; root `apps/web`, preset React (Vite), build `npm run build`, saída `dist`; variáveis `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY`.
+| Item | Valor |
+|---|---|
+| Tipo de projeto | **Pages** (Workers & Pages → Create application → Pages → Import an existing Git repository) |
+| Repositório | `brunof01/ProjetoAcsDiagnostico`, com o app da Cloudflare instalado no GitHub só para esse repositório |
+| Endereço | `https://projetoacsdiagnostico.pages.dev` |
+| Root directory | `apps/web` |
+| Build | Preset React (Vite), comando `npm run build`, saída `dist` |
+| Variáveis | `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` (as mesmas do `.env.local`) |
+| Production branch | `main`, com publicação automática |
+| Preview branches | **None**: push nas outras branches não gera build |
+| Build watch paths | Include `apps/web/*`: merge que não mexe no painel não gera build |
+
+- Os builds e o histórico de publicações ficam em **Deployments**. Cada publicação tem um endereço próprio, guardado por 30 dias, e dá para voltar a uma versão anterior com **Rollback to this deployment**.
+- Trocar uma variável não gera build: depois de salvar, é preciso refazer o último deploy em **Deployments**.
+- Para ter um endereço de teste da `dev`, trocar as preview branches para **Custom branches** com `dev`.
 
 ---
 
@@ -906,7 +920,7 @@ O `docs/PLANEJAMENTO.md` no repositório é a versão oficial. O artifact e o do
 **Web**
 
 - [x] Criar o projeto React + Vite + TypeScript em `apps/web`
-- [ ] Conectar a Cloudflare ao repositório e publicar uma página inicial
+- [x] Conectar a Cloudflare ao repositório e publicar o painel (seção 11.3)
 
 **Mobile**
 
@@ -919,7 +933,7 @@ O `docs/PLANEJAMENTO.md` no repositório é a versão oficial. O artifact e o do
 
 - [x] Criar o repositório no GitHub (`ProjetoAcsDiagnosticoMobile`)
 - [x] **Primeira tarefa:** converter em monorepo (seção 8.1): mover o Flutter para `apps/mobile` com `git mv`, remover a plataforma `web/` do Flutter, separar os `.gitignore`
-- [ ] Renomear o repositório para `ProjetoAcsDiagnostico` (recomendado) e atualizar a URL no README
+- [x] Renomear o repositório para `ProjetoAcsDiagnostico` e atualizar a URL no README
 - [x] Estrutura do monorepo, `.gitignore`, `.env.example` e `env.example.json`
 - [x] Criar a branch `dev` a partir da `main`
 - [x] Subir por PR o `README.md` novo (rascunho pronto em 01/11/2026), o `docs/PLANEJAMENTO.md` e o `CLAUDE.md`
@@ -1012,6 +1026,7 @@ O `docs/PLANEJAMENTO.md` no repositório é a versão oficial. O artifact e o do
 
 - [ ] Job de limpeza dos diagnósticos com mais de 90 dias
 - [ ] Revisão das regras de acesso (tentar acessar dados sem login e com outro cliente)
+- [ ] Possibilidade, não obrigatória: o banco entregar o CPF já mascarado ao painel. Hoje a máscara é só na tela, e o CPF completo chega ao navegador do operador (visível no F12); a busca por CPF continuaria sendo feita no banco
 
 **Web**
 
@@ -1051,7 +1066,7 @@ Detalhes que não bloqueiam o início, mas precisam de uma definição durante o
 2. **Limites das regras de interpretação:** validar os valores da seção 5.3.
 3. **Nome do app e do painel** (identidade visual).
 4. **Texto do termo de uso** e da política de privacidade.
-5. **Pages ou Workers** na Cloudflare: os dois servem; o Pages é o mais direto.
+5. ~~**Pages ou Workers** na Cloudflare~~ **Resolvido em 21/11/2026:** Pages, sem arquivo de configuração no repositório (seções 6.2 e 11.3).
 
 ---
 

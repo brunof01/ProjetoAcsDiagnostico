@@ -2,11 +2,10 @@
 
 import { AppShell, Button, Center, Group, Loader, Text } from '@mantine/core'
 import { Navigate, Outlet } from 'react-router'
-import { supabase } from '../lib/supabase'
-import { ehOperador, useSessao } from '../lib/useSessao'
+import { sair, useOperador } from '../lib/conta'
 
 export default function Layout() {
-  const { sessao, carregando } = useSessao()
+  const { operador, carregando } = useOperador()
 
   if (carregando) {
     return (
@@ -15,7 +14,7 @@ export default function Layout() {
       </Center>
     )
   }
-  if (!ehOperador(sessao)) return <Navigate to="/login" replace />
+  if (!operador) return <Navigate to="/login" replace />
 
   return (
     <AppShell header={{ height: 56 }} padding="md">
@@ -24,9 +23,9 @@ export default function Layout() {
           <Text fw={700}>ACS Diagnóstico</Text>
           <Group gap="sm">
             <Text size="sm" c="dimmed" visibleFrom="sm">
-              {sessao?.user.email}
+              {operador.email}
             </Text>
-            <Button variant="subtle" onClick={() => supabase.auth.signOut({ scope: 'local' })}>
+            <Button variant="subtle" onClick={() => sair()}>
               Sair
             </Button>
           </Group>

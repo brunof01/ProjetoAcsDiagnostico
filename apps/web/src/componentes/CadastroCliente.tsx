@@ -2,8 +2,8 @@
 
 import { Alert, Button, Modal, Stack, TextInput } from '@mantine/core'
 import { useState, type FormEvent } from 'react'
+import { cadastrarCliente } from '../lib/clientes'
 import { apenasDigitos, formatarCpf } from '../lib/cpf'
-import { chamarFuncao } from '../lib/funcoes'
 import SenhaTemporaria from './SenhaTemporaria'
 
 type Props = { aberto: boolean; aoFechar: () => void; aoCadastrar: () => void }
@@ -28,11 +28,7 @@ export default function CadastroCliente({ aberto, aoFechar, aoCadastrar }: Props
     setErro(null)
     setEnviando(true)
     try {
-      const resposta = await chamarFuncao<{ senha_temporaria: string }>('criar-cliente', {
-        cpf: apenasDigitos(cpf),
-        nome,
-      })
-      setSenha(resposta.senha_temporaria)
+      setSenha(await cadastrarCliente(cpf, nome))
       aoCadastrar()
     } catch (falha) {
       setErro((falha as Error).message)

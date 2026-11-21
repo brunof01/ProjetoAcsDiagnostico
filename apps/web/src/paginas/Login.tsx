@@ -1,41 +1,30 @@
-// Login do operador. Qualquer recusa, inclusive de conta que não é de operador, mostra a mesma mensagem.
+// Tela de login do operador.
 
 import { Alert, Button, Container, Paper, PasswordInput, Stack, Text, TextInput, Title } from '@mantine/core'
 import { useState, type FormEvent } from 'react'
 import { Navigate } from 'react-router'
-import { supabase } from '../lib/supabase'
-import { ehOperador, useSessao } from '../lib/useSessao'
-
-const CREDENCIAIS_INVALIDAS = 'E-mail ou senha incorretos.'
+import { entrar, useOperador } from '../lib/conta'
 
 export default function Login() {
-  const { sessao, carregando } = useSessao()
+  const { operador, carregando } = useOperador()
   const [email, setEmail] = useState('')
   const [senha, setSenha] = useState('')
   const [erro, setErro] = useState<string | null>(null)
   const [enviando, setEnviando] = useState(false)
 
-  if (!carregando && ehOperador(sessao)) return <Navigate to="/clientes" replace />
+  if (!carregando && operador) return <Navigate to="/clientes" replace />
 
-  async function entrar(evento: FormEvent<HTMLFormElement>) {
+  async function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault()
     setErro(null)
     setEnviando(true)
-
-    const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password: senha })
-    if (error) {
-      setErro(
-        error.status === 429
-          ? 'Muitas tentativas. Aguarde alguns minutos e tente de novo.'
-          : error.status && error.status < 500
-            ? CREDENCIAIS_INVALIDAS
-            : 'Não foi possível entrar. Tente de novo em instantes.',
-      )
-    } else if (!ehOperador(data.session)) {
-      await supabase.auth.signOut({ scope: 'local' })
-      setErro(CREDENCIAIS_INVALIDAS)
+    try {
+      await entrar(email, senha)
+    } catch (falha) {
+      setErro((falha as Error).message)
+    } finally {
+      setEnviando(false)
     }
-    setEnviando(false)
   }
 
   return (
@@ -47,7 +36,7 @@ export default function Login() {
         Painel do operador
       </Text>
       <Paper withBorder shadow="sm" p="xl" mt="lg" radius="md">
-        <form onSubmit={entrar}>
+        <form onSubmit={enviar}>
           <Stack>
             <TextInput
               label="E-mail"

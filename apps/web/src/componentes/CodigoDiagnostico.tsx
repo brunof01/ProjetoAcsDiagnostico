@@ -9,9 +9,9 @@ import {
   cancelarSessao,
   descreverAparelho,
   gerarCodigo,
+  useSessoesAoVivo,
   type Sessao,
 } from '../lib/sessoes'
-import { useTempoReal } from '../lib/useTempoReal'
 import Confirmacao from './Confirmacao'
 
 type Acao = 'gerar' | 'cancelar'
@@ -34,7 +34,7 @@ export default function CodigoDiagnostico({ clienteId }: { clienteId: string }) 
     }
   }, [clienteId])
 
-  useTempoReal('sessoes_diagnostico', `cliente_id=eq.${clienteId}`, atualizar)
+  useSessoesAoVivo(clienteId, atualizar)
 
   async function executar(acao: Acao) {
     setConfirmar(null)
