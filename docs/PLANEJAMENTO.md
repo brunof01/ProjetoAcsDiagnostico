@@ -246,8 +246,10 @@ stateDiagram-v2
   aguardando --> invalidado: 5 tentativas erradas
   conectado --> em_execucao: cliente toca em Iniciar
   conectado --> expirado: 5 min sem iniciar
+  conectado --> cancelado: operador gerou outro código
   em_execucao --> concluido: app finaliza
   em_execucao --> interrompido: sem dados por 3 min
+  em_execucao --> cancelado: operador gerou outro código
   concluido --> [*]
   expirado --> [*]
   cancelado --> [*]
@@ -263,8 +265,8 @@ stateDiagram-v2
 | **Geração** | Função no banco (RPC `gerar_codigo`) com número aleatório criptograficamente seguro, com zeros à esquerda (`004217`). |
 | **Validade** | 10 minutos. Um job agendado (`pg_cron`) marca os vencidos como `expirado`. |
 | **Uso único** | O resgate muda o status de `aguardando` para `conectado` numa operação só, sem chance de uso duplo. |
-| **Tentativas** | Cada código errado soma 1 na sessão; na 5ª, o código é invalidado e o operador gera outro. |
-| **Uma sessão por vez** | Gerar um novo código cancela o anterior do mesmo cliente. |
+| **Tentativas** | Cada código errado soma 1 na sessão; na 5ª, o código é invalidado e o operador gera outro. O resgate errado responde vazio em vez de erro, porque um erro desfaria a contagem junto. |
+| **Uma sessão por vez** | Gerar um novo código cancela a sessão ativa anterior do mesmo cliente, mesmo já conectada ou em execução, para o operador sempre conseguir recomeçar (se o app travar, por exemplo). Um índice único no banco garante no máximo uma sessão ativa por cliente. |
 | **Resposta ao app** | Só o `sessao_id` e a lista de testes. Erros sempre genéricos: "Código inválido ou expirado". |
 
 **Por que o risco de adivinhação é baixo:** como o código só funciona para o cliente dono dele, um atacante teria que estar logado com o CPF e a senha do próprio cliente. Acertar o código não dá acesso a nada além de enviar dados para aquele atendimento.
@@ -447,11 +449,11 @@ Não há servidor próprio. O backend é composto por:
 |---|---|
 | **Auth** | Login de clientes (CPF → e-mail interno) e operadores; papel no `app_metadata` |
 | **Tabelas + RLS** | `operadores`, `clientes`, `sessoes_diagnostico`, `resultados_teste`, `configuracoes` (seção 7) |
-| **Funções no banco (RPC)** | `gerar_codigo`, `resgatar_codigo`, `iniciar_diagnostico`, `finalizar_diagnostico`, `meu_status` |
-| **Funções internas** | `encerrar_sessoes` (desconecta o cliente) e `senha_confere` (compara a senha sem fazer login), liberadas só para o `service_role`, ou seja, só as Edge Functions chamam |
+| **Funções no banco (RPC)** | `gerar_codigo`, `cancelar_sessao`, `resgatar_codigo`, `iniciar_diagnostico`, `finalizar_diagnostico`, `meu_status` |
+| **Funções internas** | `encerrar_sessoes` (desconecta o cliente) e `senha_confere` (compara a senha sem fazer login), liberadas só para o `service_role`, ou seja, só as Edge Functions chamam. `cliente_pode_diagnosticar` (cliente ativo e sem troca de senha pendente) e `expirar_sessoes` (job), que ninguém chama de fora |
 | **Edge Functions** | `criar-cliente`, `resetar-senha`, `trocar-senha`, `bloquear-cliente`, `excluir-cliente` |
 | **Jobs agendados (`pg_cron`)** | Expirar códigos e sessões paradas; apagar diagnósticos com mais de 90 dias |
-| **Realtime** | Tabela `resultados_teste` (e mudanças de status da sessão) ligadas no Realtime |
+| **Realtime** | `sessoes_diagnostico` (status ao vivo), `clientes` (lista e ficha atualizam sozinhas) e, na Etapa 3, `resultados_teste` |
 
 ### 5.2 Painel web: React + Vite + TypeScript (D4)
 
@@ -621,7 +623,7 @@ RLS ligado em todas as tabelas; o que não estiver liberado fica negado.
 
 ### 7.3 Jobs agendados (`pg_cron`)
 
-- A cada minuto: expirar códigos vencidos e marcar como `interrompido` as sessões sem dados há 3 minutos.
+- A cada minuto (`expirar_sessoes`): código sem uso há 10 min e sessão conectada sem iniciar há 5 min viram `expirado`; sessão em execução sem dados há 3 min vira `interrompido`. Até a tabela `resultados_teste` existir (Etapa 3), os 3 min contam a partir do Iniciar.
 - Uma vez por dia: apagar sessões e resultados com mais de **90 dias** (D37).
 
 ---
@@ -953,22 +955,23 @@ O `docs/PLANEJAMENTO.md` no repositório é a versão oficial. O artifact e o do
 
 **Backend**
 
-- [ ] Tabela `sessoes_diagnostico` com RLS
-- [ ] RPCs `gerar_codigo`, `resgatar_codigo`, `iniciar_diagnostico`, `finalizar_diagnostico`
-- [ ] Regras: 10 min, uso único, 5 tentativas, novo código cancela o anterior
-- [ ] Jobs `pg_cron` para expirar e interromper sessões
-- [ ] Ligar o Realtime para as mudanças de status
+- [x] Tabela `sessoes_diagnostico` com RLS
+- [x] RPCs `gerar_codigo`, `resgatar_codigo`, `iniciar_diagnostico`, `finalizar_diagnostico`
+- [x] Regras: 10 min, uso único, 5 tentativas, novo código cancela o anterior
+- [x] Jobs `pg_cron` para expirar e interromper sessões
+- [x] Ligar o Realtime para as mudanças de status
 
 **Web**
 
-- [ ] Botão "Gerar código" na ficha do cliente
-- [ ] Código grande com contagem regressiva e status ao vivo
+- [x] Botão "Gerar código" na ficha do cliente
+- [x] Código grande com contagem regressiva e status ao vivo
+- [x] Lista e ficha de clientes atualizando sozinhas (Realtime; se ele cair, atualização a cada 3 s)
 
 **Mobile**
 
-- [ ] Tela "Diagnóstico com código"
-- [ ] Tela de início do diagnóstico com o botão Iniciar
-- [ ] Mensagens de erro genéricas
+- [x] Tela "Diagnóstico com código"
+- [x] Tela de início do diagnóstico com o botão Iniciar
+- [x] Mensagens de erro genéricas
 
 ### Etapa 3 — Testes e coleta de dados (≈ 4–5 semanas)
 

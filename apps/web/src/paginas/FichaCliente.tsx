@@ -4,12 +4,14 @@ import { Alert, Anchor, Badge, Button, Center, Group, Loader, Modal, Paper, Stac
 import { notifications } from '@mantine/notifications'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
+import CodigoDiagnostico from '../componentes/CodigoDiagnostico'
 import Confirmacao from '../componentes/Confirmacao'
 import SenhaTemporaria from '../componentes/SenhaTemporaria'
 import { COLUNAS_CLIENTE, situacaoDe, type Cliente } from '../lib/clientes'
 import { mascararCpf } from '../lib/cpf'
 import { chamarFuncao } from '../lib/funcoes'
 import { supabase } from '../lib/supabase'
+import { useTempoReal } from '../lib/useTempoReal'
 
 type Acao = 'nome' | 'senha' | 'bloqueio' | 'exclusao'
 
@@ -43,6 +45,8 @@ export default function FichaCliente() {
 
   const fechar = () => setAcao(null)
   const recarregar = () => setVersao((atual) => atual + 1)
+
+  useTempoReal('clientes', `id=eq.${id}`, recarregar)
 
   async function resetarSenha() {
     const resposta = await chamarFuncao<{ senha_temporaria: string }>('resetar-senha', { cliente_id: id })
@@ -122,6 +126,8 @@ export default function FichaCliente() {
           Excluir
         </Button>
       </Group>
+
+      {cliente.ativo && <CodigoDiagnostico clienteId={cliente.id} />}
 
       <Modal opened={acao === 'nome'} onClose={fechar} title="Editar nome">
         <EditarNome
