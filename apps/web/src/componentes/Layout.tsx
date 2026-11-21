@@ -3,6 +3,7 @@
 import { AppShell, Button, Center, Group, Loader, Text } from '@mantine/core'
 import { Navigate, Outlet } from 'react-router'
 import { sair, useOperador } from '../lib/conta'
+import SeletorTema from './SeletorTema'
 
 export default function Layout() {
   const { operador, carregando } = useOperador()
@@ -22,6 +23,7 @@ export default function Layout() {
         <Group h="100%" px="md" justify="space-between">
           <Text fw={700}>ACS Diagnóstico</Text>
           <Group gap="sm">
+            <SeletorTema />
             <Text size="sm" c="dimmed" visibleFrom="sm">
               {operador.email}
             </Text>
