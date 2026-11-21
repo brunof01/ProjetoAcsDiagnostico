@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/conta.dart';
+import '../tema.dart';
 import 'inicio.dart';
 import 'login.dart';
 import 'primeiro_acesso.dart';
@@ -43,7 +44,7 @@ class _ContaLogadaState extends State<_ContaLogada> {
         }
         if (resultado.hasError) {
           final erro = resultado.error;
-          return _Aviso(
+          return _TelaAviso(
             mensagem: erro is FalhaConta ? erro.mensagem : 'Não foi possível carregar a sua conta.',
             rotulo: 'Tentar de novo',
             aoTocar: _recarregar,
@@ -52,17 +53,17 @@ class _ContaLogadaState extends State<_ContaLogada> {
 
         final status = resultado.data;
         if (status == null) {
-          return const _Aviso(mensagem: 'Esta conta não pode usar o app.', rotulo: 'Voltar', aoTocar: sair);
+          return const _TelaAviso(mensagem: 'Esta conta não pode usar o app.', rotulo: 'Voltar', aoTocar: sair);
         }
         if (status.bloqueado) {
-          return const _Aviso(
+          return const _TelaAviso(
             mensagem: 'Seu acesso está bloqueado. Fale com o seu provedor.',
             rotulo: 'Voltar',
             aoTocar: sair,
           );
         }
         if (status.senhaExpirada) {
-          return const _Aviso(
+          return const _TelaAviso(
             mensagem: 'Sua senha temporária expirou. Fale com o seu provedor para receber uma nova.',
             rotulo: 'Voltar',
             aoTocar: sair,
@@ -75,8 +76,8 @@ class _ContaLogadaState extends State<_ContaLogada> {
   }
 }
 
-class _Aviso extends StatelessWidget {
-  const _Aviso({required this.mensagem, required this.rotulo, required this.aoTocar});
+class _TelaAviso extends StatelessWidget {
+  const _TelaAviso({required this.mensagem, required this.rotulo, required this.aoTocar});
 
   final String mensagem;
   final String rotulo;
@@ -87,13 +88,16 @@ class _Aviso extends StatelessWidget {
     return Scaffold(
       body: SafeArea(
         child: Center(
-          child: Padding(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(mensagem, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
+                Icon(Icons.error_outline_rounded, size: 48, color: CoresAcs.de(context).erro.cor),
                 const SizedBox(height: 24),
+                Text(mensagem, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
+                const SizedBox(height: 32),
                 FilledButton(onPressed: aoTocar, child: Text(rotulo)),
               ],
             ),

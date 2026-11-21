@@ -118,7 +118,7 @@ git config --global user.email "seu@email.com"
 ### 2. Clone o repositório
 
 ```bash
-git clone https://github.com/brunof01/ProjetoAcsDiagnosticoMobile.git ACS
+git clone https://github.com/brunof01/ProjetoAcsDiagnostico.git ACS
 cd ACS
 ```
 

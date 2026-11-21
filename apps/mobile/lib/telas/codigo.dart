@@ -1,8 +1,10 @@
 // Diagnóstico com código: o cliente digita o código de 6 dígitos que o atendente passou.
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
+import '../componentes/aviso.dart';
+import '../componentes/botao_carregando.dart';
+import '../componentes/campo_codigo.dart';
 import '../core/conta.dart';
 import '../core/diagnostico.dart';
 import 'inicio_diagnostico.dart';
@@ -52,38 +54,55 @@ class _TelaCodigoState extends State<TelaCodigo> {
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Diagnóstico com código')),
-      body: ListView(
-        padding: const EdgeInsets.all(24),
-        children: [
-          const Text('Digite o código de 6 dígitos que o atendente do seu provedor passou.'),
-          const SizedBox(height: 24),
-          TextField(
-            controller: _codigo,
-            autofocus: true,
-            keyboardType: TextInputType.number,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(6)],
-            textAlign: TextAlign.center,
-            style: tema.textTheme.headlineMedium?.copyWith(letterSpacing: 12),
-            decoration: const InputDecoration(border: OutlineInputBorder(), hintText: '000000'),
-            textInputAction: TextInputAction.done,
-            onChanged: (_) => setState(() {}),
-            onSubmitted: (_) {
-              if (_podeContinuar) _continuar();
-            },
-          ),
-          if (_erro != null) ...[
-            const SizedBox(height: 16),
-            Text(_erro!, style: TextStyle(color: tema.colorScheme.error)),
+      appBar: AppBar(),
+      body: SafeArea(
+        top: false,
+        child: Column(
+          children: [
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+                children: [
+                  Text('Conectar à sessão de suporte', style: tema.textTheme.headlineSmall),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Digite o código de 6 dígitos que o atendente do seu provedor passou.',
+                    style: tema.textTheme.bodyLarge?.copyWith(color: tema.colorScheme.onSurfaceVariant, height: 1.5),
+                  ),
+                  const SizedBox(height: 32),
+                  CampoCodigo(
+                    controlador: _codigo,
+                    erro: _erro != null,
+                    aoMudar: (_) => setState(() => _erro = null),
+                    aoConcluir: () {
+                      if (_podeContinuar) _continuar();
+                    },
+                  ),
+                  if (_erro != null) ...[
+                    const SizedBox(height: 16),
+                    Aviso(_erro!),
+                  ],
+                  const SizedBox(height: 24),
+                  const Aviso(
+                    'O atendente passa o código por telefone ou chat. Ele vale por 10 minutos.',
+                    tipo: TipoAviso.dica,
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+              child: SizedBox(
+                width: double.infinity,
+                child: BotaoCarregando(
+                  rotulo: 'Conectar',
+                  aoTocar: _podeContinuar ? _continuar : null,
+                  carregando: _enviando,
+                ),
+              ),
+            ),
           ],
-          const SizedBox(height: 24),
-          FilledButton(
-            onPressed: _podeContinuar ? _continuar : null,
-            child: _enviando
-                ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                : const Text('Continuar'),
-          ),
-        ],
+        ),
       ),
     );
   }

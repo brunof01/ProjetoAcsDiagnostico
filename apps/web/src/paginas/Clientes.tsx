@@ -5,43 +5,36 @@ import { useDebouncedValue } from '@mantine/hooks'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import CadastroCliente from '../componentes/CadastroCliente'
-import { COLUNAS_CLIENTE, situacaoDe, type Cliente } from '../lib/clientes'
-import { apenasDigitos, mascararCpf } from '../lib/cpf'
-import { supabase } from '../lib/supabase'
-import { useTempoReal } from '../lib/useTempoReal'
-
-const LIMITE = 100
-
-function buscarClientes(termo: string) {
-  const consulta = supabase.from('clientes').select(COLUNAS_CLIENTE).order('nome').limit(LIMITE)
-  const texto = termo.trim()
-  if (!texto) return consulta
-  return /^[\d.\-\s]+$/.test(texto)
-    ? consulta.like('cpf', `%${apenasDigitos(texto)}%`)
-    : consulta.ilike('nome', `%${texto}%`)
-}
+import { LIMITE_LISTA, buscarClientes, situacaoDe, useClientesAoVivo, type Cliente } from '../lib/clientes'
+import { mascararCpf } from '../lib/cpf'
 
 export default function Clientes() {
   const [busca, setBusca] = useState('')
   const [termo] = useDebouncedValue(busca, 300)
   const [clientes, setClientes] = useState<Cliente[] | null>(null)
-  const [falhou, setFalhou] = useState(false)
+  const [erro, setErro] = useState<string | null>(null)
   const [versao, setVersao] = useState(0)
   const [cadastroAberto, setCadastroAberto] = useState(false)
 
   useEffect(() => {
     let atual = true
-    buscarClientes(termo).then(({ data, error }) => {
-      if (!atual) return
-      setFalhou(Boolean(error))
-      setClientes((data ?? []) as Cliente[])
-    })
+    buscarClientes(termo)
+      .then((lista) => {
+        if (!atual) return
+        setErro(null)
+        setClientes(lista)
+      })
+      .catch((falha: Error) => {
+        if (!atual) return
+        setErro(falha.message)
+        setClientes([])
+      })
     return () => {
       atual = false
     }
   }, [termo, versao])
 
-  useTempoReal('clientes', undefined, () => setVersao((atual) => atual + 1))
+  useClientesAoVivo(() => setVersao((atual) => atual + 1))
 
   return (
     <Stack>
@@ -56,7 +49,7 @@ export default function Clientes() {
         onChange={(evento) => setBusca(evento.currentTarget.value)}
       />
 
-      {falhou && <Alert color="red">Não foi possível carregar os clientes. Tente recarregar a página.</Alert>}
+      {erro && <Alert color="red">{erro}</Alert>}
 
       {clientes === null ? (
         <Center py="xl">
@@ -98,9 +91,9 @@ export default function Clientes() {
         </Table.ScrollContainer>
       )}
 
-      {clientes?.length === LIMITE && (
+      {clientes?.length === LIMITE_LISTA && (
         <Text size="sm" c="dimmed">
-          Mostrando os {LIMITE} primeiros em ordem alfabética. Refine a busca para encontrar outros.
+          Mostrando os {LIMITE_LISTA} primeiros em ordem alfabética. Refine a busca para encontrar outros.
         </Text>
       )}
 

@@ -18,7 +18,7 @@ class _TelaEsqueciSenhaState extends State<TelaEsqueciSenha> {
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Esqueci a senha')),
+      appBar: AppBar(),
       body: FutureBuilder(
         future: _provedor,
         builder: (context, resultado) {
@@ -27,18 +27,35 @@ class _TelaEsqueciSenhaState extends State<TelaEsqueciSenha> {
           }
           final provedor = resultado.data;
           return ListView(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
             children: [
-              Text('Fale com o seu provedor', style: tema.textTheme.titleLarge),
-              const SizedBox(height: 12),
-              const Text(
+              Text('Fale com o seu provedor', style: tema.textTheme.headlineSmall),
+              const SizedBox(height: 8),
+              Text(
                 'Por segurança, só o provedor pode gerar uma nova senha temporária. '
                 'Com ela, você cria a sua senha no primeiro acesso.',
+                style: tema.textTheme.bodyLarge?.copyWith(color: tema.colorScheme.onSurfaceVariant, height: 1.5),
               ),
               if (provedor != null) ...[
                 const SizedBox(height: 24),
-                Text(provedor.nome, style: tema.textTheme.titleMedium),
-                if (provedor.telefone != null) SelectableText(provedor.telefone!, style: tema.textTheme.headlineSmall),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(provedor.nome, style: tema.textTheme.titleSmall),
+                        if (provedor.telefone != null) ...[
+                          const SizedBox(height: 4),
+                          SelectableText(
+                            provedor.telefone!,
+                            style: tema.textTheme.headlineSmall?.copyWith(color: tema.colorScheme.primary),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
               ],
             ],
           );

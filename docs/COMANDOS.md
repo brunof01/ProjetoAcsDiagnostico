@@ -43,7 +43,7 @@ As dependências ficam declaradas no próprio projeto e são instaladas com um c
 
 | Pasta | Arquivo de dependências | Comando | Principais dependências |
 |---|---|---|---|
-| `apps/mobile` | `pubspec.yaml` | `flutter pub get` | `flutter`, `cupertino_icons`, `supabase_flutter` 2 (login, sessão salva no aparelho e chamadas ao Supabase) e `device_info_plus` 13 (fabricante, modelo e versão do sistema do celular); para desenvolvimento, `flutter_test` e `flutter_lints` |
+| `apps/mobile` | `pubspec.yaml` | `flutter pub get` | `flutter`, `supabase_flutter` 2 (login, sessão salva no aparelho e chamadas ao Supabase), `device_info_plus` 13 (fabricante, modelo e versão do sistema do celular) e `shared_preferences` 2 (tema escolhido, guardado no aparelho); para desenvolvimento, `flutter_test` e `flutter_lints` |
 | `apps/web` | `package.json` | `npm install` | `react` e `react-dom` 19, `@mantine/core`, `@mantine/hooks` e `@mantine/notifications` 9 (componentes de tela), `@supabase/supabase-js` 2 e `react-router` 8; para desenvolvimento, `vite` 8, `typescript` 7, `@vitejs/plugin-react`, `oxlint` e os tipos `@types/*` |
 | `contracts` | `package.json` | `npm install` | Só para desenvolvimento: `ajv` 8 e `ajv-formats` 3 (validação dos schemas) |
 | `supabase` | — | Nada a instalar | A CLI vem pelo `npx` |
