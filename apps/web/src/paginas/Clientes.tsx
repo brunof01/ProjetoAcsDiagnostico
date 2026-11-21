@@ -8,6 +8,7 @@ import CadastroCliente from '../componentes/CadastroCliente'
 import { COLUNAS_CLIENTE, situacaoDe, type Cliente } from '../lib/clientes'
 import { apenasDigitos, mascararCpf } from '../lib/cpf'
 import { supabase } from '../lib/supabase'
+import { useTempoReal } from '../lib/useTempoReal'
 
 const LIMITE = 100
 
@@ -39,6 +40,8 @@ export default function Clientes() {
       atual = false
     }
   }, [termo, versao])
+
+  useTempoReal('clientes', undefined, () => setVersao((atual) => atual + 1))
 
   return (
     <Stack>

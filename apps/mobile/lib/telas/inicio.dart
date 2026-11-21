@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/conta.dart';
+import 'codigo.dart';
 
 class TelaInicio extends StatelessWidget {
   const TelaInicio({super.key, required this.nome});
@@ -37,7 +38,15 @@ class TelaInicio extends StatelessWidget {
         children: [
           Text('Olá, ${nome.split(' ').first}!', style: tema.textTheme.titleLarge),
           const SizedBox(height: 8),
-          const Text('Os testes de conexão chegam nas próximas versões do app.'),
+          const Text('Se o atendente do seu provedor passou um código, toque em Diagnóstico com código.'),
+          const SizedBox(height: 24),
+          FilledButton.icon(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const TelaCodigo()),
+            ),
+            icon: const Icon(Icons.pin),
+            label: const Text('Diagnóstico com código'),
+          ),
         ],
       ),
     );
