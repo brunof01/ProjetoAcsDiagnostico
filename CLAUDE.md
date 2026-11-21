@@ -6,7 +6,7 @@ Sistema para o suporte técnico de um provedor de internet diagnosticar a rede d
 - **Painel web (React + Vite + TypeScript):** o operador cadastra clientes, gera o código e acompanha os resultados ao vivo.
 - **Supabase:** banco, login, RLS, Realtime e Edge Functions. Não há servidor próprio.
 
-**`docs/PLANEJAMENTO.md` é a fonte da verdade** (decisões D1 a D42, arquitetura, banco, roadmap). Se algo aqui ou no código conflitar com ele, o planejamento vale; em caso de dúvida, pergunte antes de implementar.
+**`docs/PLANEJAMENTO.md` é a fonte da verdade** (decisões D1 a D44, arquitetura, banco, roadmap). Se algo aqui ou no código conflitar com ele, o planejamento vale; em caso de dúvida, pergunte antes de implementar.
 
 ## Estrutura
 

@@ -1,8 +1,9 @@
 // Tela de login do operador.
 
-import { Alert, Button, Container, Paper, PasswordInput, Stack, Text, TextInput, Title } from '@mantine/core'
+import { Alert, Button, Center, Container, Paper, PasswordInput, Stack, Text, TextInput, Title } from '@mantine/core'
 import { useState, type FormEvent } from 'react'
 import { Navigate } from 'react-router'
+import SeletorTema from '../componentes/SeletorTema'
 import { entrar, useOperador } from '../lib/conta'
 
 export default function Login() {
@@ -60,6 +61,9 @@ export default function Login() {
           </Stack>
         </form>
       </Paper>
+      <Center mt="md">
+        <SeletorTema />
+      </Center>
     </Container>
   )
 }

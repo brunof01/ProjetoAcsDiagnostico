@@ -1,6 +1,6 @@
 # Planejamento — Diagnóstico de Conectividade de Host
 
-> Documento de planejamento (sem código de aplicação). Versão 2.6 — 12/11/2026, com as decisões D1 a D42, o Supabase de desenvolvimento configurado (seção 11) e o fluxo de trabalho em equipe (seção 12).
+> Documento de planejamento (sem código de aplicação). Versão 2.7 — 21/11/2026, com as decisões D1 a D44, o Supabase de desenvolvimento configurado (seção 11) e o fluxo de trabalho em equipe (seção 12).
 > **Este arquivo é versionado em `docs/PLANEJAMENTO.md` e é a fonte da verdade do projeto.** Mudanças entram por Pull Request, como qualquer código.
 > Limites de planos gratuitos foram consultados em outubro/2026 e **mudam com frequência**: confira sempre a página oficial antes de usar.
 
@@ -66,6 +66,8 @@ O suporte técnico de um provedor de internet enxerga o roteador do cliente (via
 | D40 | Alvo da latência até a internet | 8.8.8.8 (Google) + 1.1.1.1 (Cloudflare) |
 | D41 | Repositório existente | Transformar `ProjetoAcsDiagnosticoMobile` no monorepo, movendo o Flutter para `apps/mobile` (seção 8.1) |
 | D42 | Componentes do painel | Mantine: formulários, tabelas, janelas e avisos prontos, sem Tailwind e sem copiar componentes para o repositório |
+| D43 | Visual do app | Parte do protótipo mobile (`brunof01/PrototipoAcs.github.io`), suavizado: cores neutras com um azul calmo só nas ações (`#2B64D3`; `#8AB4F8` no escuro), fonte do sistema (Roboto), cartões com borda fina e sem sombra; sem gradientes, halos, quadrados coloridos com ícone nem emojis. O painel será revisto com outros protótipos |
+| D44 | Tema claro e escuro | No app e no painel: começa igual ao tema do sistema; a pessoa escolhe Claro ou Escuro, e a escolha fica guardada no aparelho ou no navegador |
 
 ---
 
@@ -432,7 +434,7 @@ Essas medidas também ajudam no Android: aparelhos antigos ou fabricantes com re
 | `wifi_scan` | Redes vizinhas (**só Android**, isolado atrás de interface) |
 | `dart_ping` | Ping ICMP (no iOS, exigirá também o `dart_ping_ios`) |
 | `http` ou `dio` | Teste de velocidade, IP público |
-| `shared_preferences` | Últimos testes rápidos guardados no aparelho (D18) |
+| `shared_preferences` | Tema escolhido (D44) e últimos testes rápidos guardados no aparelho (D18) |
 | Código nativo (Kotlin) | Sinal, faixa, canal, velocidade de link, suporte a 5 GHz |
 
 > Antes de adotar, verifique no pub.dev a data da última versão, a compatibilidade com o Flutter atual e as issues abertas.
@@ -1064,7 +1066,7 @@ Detalhes que não bloqueiam o início, mas precisam de uma definição durante o
 
 1. ~~**Domínio do e-mail interno**~~ **Resolvido em 01/11/2026:** o Supabase aceitou `12345678900@clientes.acsdiag.local` na criação manual de usuário.
 2. **Limites das regras de interpretação:** validar os valores da seção 5.3.
-3. **Nome do app e do painel** (identidade visual).
+3. **Nome do app e do painel** (identidade visual). Visual do app definido em 21/11/2026 (D43); o do painel será revisto com outros protótipos. O nome em uso é "ACS Diagnóstico".
 4. **Texto do termo de uso** e da política de privacidade.
 5. ~~**Pages ou Workers** na Cloudflare~~ **Resolvido em 21/11/2026:** Pages, sem arquivo de configuração no repositório (seções 6.2 e 11.3).
 
