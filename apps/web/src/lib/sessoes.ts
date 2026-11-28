@@ -28,6 +28,15 @@ const COLUNAS_SESSAO = 'id, codigo, status, aparelho, expira_em, conectado_em'
 
 export const ATIVAS: StatusSessao[] = ['aguardando', 'conectado', 'em_execucao']
 
+const PRAZO_PARA_INICIAR_MS = 5 * 60 * 1000
+
+export function prazoDoCodigo(sessao: Sessao): string {
+  if (sessao.status === 'conectado' && sessao.conectado_em) {
+    return new Date(new Date(sessao.conectado_em).getTime() + PRAZO_PARA_INICIAR_MS).toISOString()
+  }
+  return sessao.expira_em
+}
+
 export const STATUS: Record<StatusSessao, { texto: string; cor: string }> = {
   aguardando: { texto: 'Aguardando o cliente digitar o código', cor: 'blue' },
   conectado: { texto: 'Cliente conectado, aguardando ele tocar em Iniciar', cor: 'teal' },
