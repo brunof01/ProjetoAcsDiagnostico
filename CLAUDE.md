@@ -6,7 +6,7 @@ Sistema para o suporte técnico de um provedor de internet diagnosticar a rede d
 - **Painel web (React + Vite + TypeScript):** o operador cadastra clientes, gera o código e acompanha os resultados ao vivo.
 - **Supabase:** banco, login, RLS, Realtime e Edge Functions. Não há servidor próprio.
 
-**`docs/PLANEJAMENTO.md` é a fonte da verdade** (decisões D1 a D44, arquitetura, banco, roadmap). Se algo aqui ou no código conflitar com ele, o planejamento vale; em caso de dúvida, pergunte antes de implementar.
+**`docs/PLANEJAMENTO.md` é a fonte da verdade** (decisões D1 a D47, arquitetura, banco, roadmap). Se algo aqui ou no código conflitar com ele, o planejamento vale; em caso de dúvida, pergunte antes de implementar.
 
 ## Estrutura
 
@@ -16,6 +16,7 @@ apps/web/        Painel React + Vite + TypeScript
 supabase/        migrations/, functions/, seed.sql, config.toml
 contracts/       JSON Schema dos resultados de teste + exemplos
 docs/            PLANEJAMENTO.md, CONVENCOES.md, COMANDOS.md
+.github/         workflows/verificacao.yml (analyze, testes, lint, build e contrato em todo PR para a dev)
 ```
 
 | Parte | IDE |
@@ -51,7 +52,7 @@ npx supabase db push --remote --dry-run
 
 - **Nunca commitar nem dar push na `main` ou na `dev`.** Confira com `git branch --show-current` antes de qualquer commit.
 - Todo trabalho acontece numa branch `ACS-XX` (ID do cartão), criada a partir da `dev` atualizada.
-- Push só da própria branch; Pull Request sempre com base `dev`.
+- Push só da própria branch; Pull Request sempre com base `dev`. O PR roda a verificação automática e só é mergeado com ✓ em App, Painel e Contrato.
 - Até 3 commits por tarefa, um por área, no formato `ACS-XX [ÁREA] descrição`:
   `[BACK]` supabase/functions/, supabase/config.toml · `[FRONT]` apps/web, apps/mobile · `[DB]` supabase/migrations/, supabase/seed.sql, contracts/
 - A documentação vai no commit da área que ela descreve; doc que não é de nenhuma área (regras de equipe, visão geral) vai no commit da área principal da tarefa.

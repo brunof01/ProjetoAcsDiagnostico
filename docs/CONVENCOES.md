@@ -24,7 +24,7 @@ O contrato é o formato do JSON que o app envia ao fim de cada teste do diagnós
 
 Os schemas usam **JSON Schema 2020-12**. Quem usa o contrato:
 
-- **App (Flutter):** monta o JSON de cada teste seguindo o schema e valida antes de enviar.
+- **App (Flutter):** monta o JSON de cada teste com o modelo de `apps/mobile/lib/contrato/`. Os testes automáticos (`test/contrato_test.dart`) comparam o que ele gera com os exemplos válidos, e todo teste novo ganha a comparação com o exemplo do seu tipo.
 - **Painel (React):** lê os resultados seguindo o schema, tolera campos que não conhece e mostra "não disponível neste aparelho" quando um campo não veio.
 
 ### 1.1 Envelope
@@ -63,7 +63,7 @@ O envelope não aceita campos além desses. Um campo novo no envelope é uma mud
 | `erro` | O teste falhou e não há resultado aproveitável | Ausente | Obrigatório |
 | `nao_suportado` | O aparelho ou o sistema não oferece esse dado (ex.: redes vizinhas no iPhone) | Opcional | — |
 
-Todo tipo de teste aceita `nao_suportado` (D39). O painel trata esse status como "não disponível neste aparelho", e as regras de interpretação ignoram o teste.
+Todo tipo de teste aceita `nao_suportado`. O painel trata esse status como "não disponível neste aparelho", e as regras de interpretação ignoram o teste.
 
 ### 1.3 Campos de `dados`
 
@@ -74,7 +74,7 @@ Todo tipo de teste aceita `nao_suportado` (D39). O painel trata esse status como
 
 **Obrigatórios e opcionais**
 - Cada schema de tipo lista em `$defs.completo` os campos que precisam vir quando o `status` é `ok`. Todos os outros são opcionais.
-- Campos que só o Android entrega são **sempre opcionais**: sinal (`rssi_dbm`), `frequencia_mhz`, `faixa`, `canal`, `link_mbps`, `suporta_5ghz` e as redes vizinhas (D39). O mesmo vale para o que depende de permissão: `ssid` e `bssid` só vêm se a localização for concedida (D29).
+- Campos que só o Android entrega são **sempre opcionais**: sinal (`rssi_dbm`), `frequencia_mhz`, `faixa`, `canal`, `link_mbps`, `suporta_5ghz` e as redes vizinhas. O mesmo vale para o que depende de permissão: `ssid` e `bssid` só vêm se a localização for concedida.
 - Campo que não foi medido **não é enviado**. Não use `null`, `0` ou `""` para dizer "não sei".
 
 **Campos desconhecidos**
@@ -84,7 +84,7 @@ Todo tipo de teste aceita `nao_suportado` (D39). O painel trata esse status como
 ### 1.4 Privacidade (LGPD)
 
 - `wifi_vizinhas` guarda só `canal`, `faixa` e `rssi_dbm` de cada rede. **Nome (SSID) e identificador (BSSID) das redes dos vizinhos são proibidos**: o schema rejeita qualquer outro campo, e há um exemplo inválido que garante isso.
-- `ssid`, `bssid` e `ip_publico` do próprio cliente são dados pessoais. Aparecem só para o operador e são apagados junto com o diagnóstico em 90 dias (D37).
+- `ssid`, `bssid` e `ip_publico` do próprio cliente são dados pessoais. Aparecem só para o operador e são apagados junto com o diagnóstico em 90 dias.
 - O contrato não tem nenhum campo de localização GPS, e não deve ganhar.
 
 ### 1.5 Versões

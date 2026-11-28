@@ -9,6 +9,7 @@ import {
   cancelarSessao,
   descreverAparelho,
   gerarCodigo,
+  prazoDoCodigo,
   useSessoesAoVivo,
   type Sessao,
 } from '../lib/sessoes'
@@ -82,12 +83,17 @@ export default function CodigoDiagnostico({ clienteId }: { clienteId: string }) 
             <Text fw={600} c={STATUS[sessao.status].cor}>
               {STATUS[sessao.status].texto}
             </Text>
-            {sessao.status === 'aguardando' && (
+            {(sessao.status === 'aguardando' || sessao.status === 'conectado') && (
               <>
                 <Text ff="monospace" fz={48} fw={700} lts={8}>
                   {sessao.codigo.slice(0, 3)} {sessao.codigo.slice(3)}
                 </Text>
-                <Contagem expiraEm={sessao.expira_em} />
+                <Contagem expiraEm={prazoDoCodigo(sessao)} />
+                {sessao.status === 'conectado' && (
+                  <Text size="sm" c="dimmed">
+                    Se o cliente sair antes de iniciar, ele pode digitar o mesmo código de novo.
+                  </Text>
+                )}
               </>
             )}
             {sessao.aparelho && sessao.status !== 'aguardando' && (
