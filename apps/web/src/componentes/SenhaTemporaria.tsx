@@ -11,8 +11,14 @@ export default function SenhaTemporaria({ senha, aoConcluir }: Props) {
         Esta senha não será mostrada de novo. Ela vale por 72 horas, e o cliente cria a senha definitiva no primeiro
         acesso ao app.
       </Alert>
-      <Group justify="space-between">
-        <Text ff="monospace" fz={28} fw={700} lts={2}>
+      <Group
+        justify="space-between"
+        py={14}
+        pl={20}
+        pr={14}
+        style={{ borderRadius: 20, background: 'var(--acs-marinho)' }}
+      >
+        <Text ff="monospace" fz={26} fw={700} lts={2} c="white">
           {senha}
         </Text>
         <CopyButton value={senha}>

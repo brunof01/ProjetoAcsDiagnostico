@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 
 import '../componentes/aviso.dart';
+import '../componentes/estrutura_orbita.dart';
 import '../contrato/resultado.dart';
 import '../core/conta.dart';
 import '../core/diagnostico.dart';
@@ -79,61 +80,80 @@ class _TelaExecucaoDiagnosticoState extends State<TelaExecucaoDiagnostico> {
   Widget build(BuildContext context) {
     return PopScope(
       canPop: _concluido || _erro != null,
-      child: Scaffold(body: SafeArea(child: _concluido ? const _Concluido() : _andamento(Theme.of(context)))),
+      child: _concluido ? const _Concluido() : _andamento(Theme.of(context)),
     );
   }
 
   Widget _andamento(ThemeData tema) {
     final feitos = _estados.where((estado) => estado == EstadoTeste.concluido || estado == EstadoTeste.falhou).length;
-    return Column(
-      children: [
-        Expanded(
-          child: ListView(
-            padding: const EdgeInsets.all(24),
-            children: [
-              Text(
-                _erro == null ? 'Testando sua conexão' : 'Diagnóstico interrompido',
-                style: tema.textTheme.headlineSmall,
-              ),
-              const SizedBox(height: 8),
-              if (_erro == null)
-                Text(
-                  'Não feche o app até terminar.',
-                  style: tema.textTheme.bodyLarge?.copyWith(color: tema.colorScheme.onSurfaceVariant),
-                )
-              else
-                Aviso(_erro!),
-              const SizedBox(height: 24),
-              LinearProgressIndicator(
-                value: _estados.isEmpty ? 0 : feitos / _estados.length,
-                borderRadius: BorderRadius.circular(4),
-                semanticsLabel: 'Andamento do diagnóstico',
-              ),
-              if (widget.testes.isNotEmpty) ...[
-                const SizedBox(height: 24),
-                Card(
-                  child: Column(
-                    children: [
-                      for (final (indice, teste) in widget.testes.indexed) ...[
-                        if (indice > 0) const Divider(height: 1, indent: 56),
-                        _Linha(rotulo: teste.rotulo, estado: _estados[indice]),
-                      ],
-                    ],
+    final total = _estados.length;
+    return EstruturaOrbita(
+      alturaTopo: 250,
+      destaque: Row(
+        children: [
+          SizedBox.square(
+            dimension: 100,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                SizedBox.square(
+                  dimension: 100,
+                  child: CircularProgressIndicator(
+                    value: total == 0 ? 0 : feitos / total,
+                    strokeWidth: 7,
+                    strokeCap: StrokeCap.round,
+                    color: _erro == null ? corLaranja : corLaranjaClaro,
+                    backgroundColor: const Color(0x1FFFFFFF),
+                    semanticsLabel: 'Andamento do diagnóstico',
+                  ),
+                ),
+                ExcludeSemantics(
+                  child: Text(
+                    '$feitos/$total',
+                    style: tema.textTheme.headlineSmall?.copyWith(color: Colors.white),
                   ),
                 ),
               ],
-            ],
+            ),
           ),
-        ),
-        if (_erro != null)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-            child: SizedBox(
+          const SizedBox(width: 18),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  _erro == null ? 'Testando sua conexão' : 'Diagnóstico interrompido',
+                  style: tema.textTheme.headlineSmall?.copyWith(color: Colors.white, height: 1.15),
+                ),
+                if (_erro == null) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    'Não feche o app até terminar.',
+                    style: tema.textTheme.bodyMedium?.copyWith(color: corTextoNoMarinho),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+      rodape: _erro == null
+          ? null
+          : SizedBox(
               width: double.infinity,
               child: FilledButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Voltar ao início')),
             ),
-          ),
-      ],
+      corpo: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (_erro != null) ...[
+            Aviso(_erro!),
+            const SizedBox(height: 14),
+          ],
+          for (final (indice, teste) in widget.testes.indexed)
+            _Linha(rotulo: teste.rotulo, estado: _estados[indice]),
+        ],
+      ),
     );
   }
 }
@@ -157,13 +177,24 @@ class _Linha extends StatelessWidget {
       EstadoTeste.concluido => (Icon(Icons.check_circle_rounded, color: cores.sucesso.cor), 'Concluído'),
       EstadoTeste.falhou => (Icon(Icons.error_outline_rounded, color: cores.alerta.cor), 'Não foi possível'),
     };
-    return Padding(
-      padding: const EdgeInsets.all(16),
+    final destacada = estado == EstadoTeste.executando || estado == EstadoTeste.falhou;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+      decoration: BoxDecoration(
+        color: destacada ? cores.alerta.fundo : null,
+        borderRadius: BorderRadius.circular(16),
+      ),
       child: Row(
         children: [
           SizedBox.square(dimension: 24, child: Center(child: icone)),
-          const SizedBox(width: 16),
-          Expanded(child: Text(rotulo, style: tema.textTheme.bodyLarge)),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Text(
+              rotulo,
+              style: tema.textTheme.bodyLarge?.copyWith(fontWeight: destacada ? FontWeight.w700 : null),
+            ),
+          ),
           const SizedBox(width: 12),
           Text(situacao, style: tema.textTheme.bodySmall?.copyWith(color: tema.colorScheme.onSurfaceVariant)),
         ],
@@ -178,25 +209,56 @@ class _Concluido extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Icon(Icons.check_circle_outline_rounded, size: 64, color: CoresAcs.de(context).sucesso.cor),
-            const SizedBox(height: 24),
-            Text('Diagnóstico concluído', textAlign: TextAlign.center, style: tema.textTheme.headlineSmall),
-            const SizedBox(height: 8),
-            Text(
-              'O seu provedor já recebeu os resultados.',
-              textAlign: TextAlign.center,
-              style: tema.textTheme.bodyLarge?.copyWith(color: tema.colorScheme.onSurfaceVariant),
+    return Scaffold(
+      backgroundColor: corMarinho,
+      body: Stack(
+        children: [
+          const Orbitas(),
+          SafeArea(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(14, 8, 14, 0),
+                  child: Align(alignment: Alignment.centerRight, child: BotaoTema()),
+                ),
+                Expanded(
+                  child: Center(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.all(28),
+                      child: Column(
+                        children: [
+                          const SimboloOrbita(icone: Icons.check_rounded),
+                          const SizedBox(height: 24),
+                          Text(
+                            'Diagnóstico concluído',
+                            textAlign: TextAlign.center,
+                            style: tema.textTheme.headlineMedium?.copyWith(color: Colors.white),
+                          ),
+                          const SizedBox(height: 10),
+                          Text(
+                            'O seu provedor já recebeu os resultados.',
+                            textAlign: TextAlign.center,
+                            style: tema.textTheme.bodyLarge?.copyWith(color: corTextoNoMarinho),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                Container(
+                  margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(color: tema.colorScheme.surface, borderRadius: BorderRadius.circular(28)),
+                  child: FilledButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: const Text('Voltar ao início'),
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 32),
-            FilledButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Voltar ao início')),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

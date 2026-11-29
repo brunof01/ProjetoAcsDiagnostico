@@ -53,14 +53,25 @@ class _SemConfiguracao extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
+    final textos = Theme.of(context).textTheme;
+    return Scaffold(
+      backgroundColor: corMarinho,
       body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.all(24),
-          child: Center(
-            child: Text(
-              'App sem configuração. Preencha apps/mobile/env.json e rode com --dart-define-from-file=env.json.',
-              textAlign: TextAlign.center,
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(28),
+            child: Column(
+              children: [
+                const Icon(Icons.settings_outlined, size: 48, color: corLaranjaClaro),
+                const SizedBox(height: 20),
+                Text('ACS Diagnóstico', style: textos.headlineSmall?.copyWith(color: Colors.white)),
+                const SizedBox(height: 12),
+                Text(
+                  'App sem configuração. Preencha apps/mobile/env.json e rode com --dart-define-from-file=env.json.',
+                  textAlign: TextAlign.center,
+                  style: textos.bodyLarge?.copyWith(color: corTextoNoMarinho, height: 1.5),
+                ),
+              ],
             ),
           ),
         ),

@@ -43,7 +43,7 @@ class _CampoCodigoState extends State<CampoCodigo> {
     final digitos = widget.controlador.text;
     final caixaDaVez = _foco.hasFocus ? digitos.length : -1;
     return SizedBox(
-      height: 56,
+      height: 58,
       child: Stack(
         children: [
           Row(
@@ -94,20 +94,26 @@ class _Caixa extends StatelessWidget {
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
     final esquema = tema.colorScheme;
+    final cores = CoresAcs.de(context);
     final corBorda = erro
-        ? CoresAcs.de(context).erro.cor
+        ? cores.erro.cor
         : daVez
-            ? esquema.primary
-            : esquema.outline;
+            ? esquema.onSurface
+            : digito.isNotEmpty
+                ? corLaranja
+                : esquema.outline;
     return AnimatedContainer(
       duration: const Duration(milliseconds: 150),
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: esquema.surface,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: corBorda, width: daVez && !erro ? 2 : 1),
+        color: cores.campo,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: corBorda, width: 2),
       ),
-      child: Text(digito, style: tema.textTheme.headlineSmall?.copyWith(color: esquema.onSurface)),
+      child: Text(
+        digito,
+        style: tema.textTheme.headlineSmall?.copyWith(color: esquema.onSurface, fontWeight: FontWeight.w700),
+      ),
     );
   }
 }

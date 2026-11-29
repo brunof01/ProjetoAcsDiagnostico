@@ -1,10 +1,12 @@
 // Lista de clientes com busca por nome ou CPF e o botão de cadastro.
 
-import { Alert, Anchor, Badge, Button, Center, Group, Loader, Stack, Table, Text, TextInput, Title } from '@mantine/core'
+import { Alert, Badge, Button, Center, Group, Loader, Paper, Stack, Text, TextInput, Title } from '@mantine/core'
 import { useDebouncedValue } from '@mantine/hooks'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import CadastroCliente from '../componentes/CadastroCliente'
+import { IconeBusca, IconeMais, IconeSeta } from '../componentes/Icones'
+import Iniciais from '../componentes/Iniciais'
 import { LIMITE_LISTA, buscarClientes, situacaoDe, useClientesAoVivo, type Cliente } from '../lib/clientes'
 import { mascararCpf } from '../lib/cpf'
 
@@ -37,14 +39,23 @@ export default function Clientes() {
   useClientesAoVivo(() => setVersao((atual) => atual + 1))
 
   return (
-    <Stack>
+    <Stack gap="lg">
       <Group justify="space-between">
-        <Title order={2}>Clientes</Title>
-        <Button onClick={() => setCadastroAberto(true)}>Cadastrar cliente</Button>
+        <Title order={1} fz={32}>
+          Clientes
+        </Title>
+        <Button size="md" leftSection={<IconeMais tamanho={16} />} onClick={() => setCadastroAberto(true)}>
+          Cadastrar cliente
+        </Button>
       </Group>
 
       <TextInput
         placeholder="Buscar por nome ou CPF"
+        aria-label="Buscar por nome ou CPF"
+        leftSection={<IconeBusca tamanho={18} />}
+        size="md"
+        radius="xl"
+        maw={520}
         value={busca}
         onChange={(evento) => setBusca(evento.currentTarget.value)}
       />
@@ -56,39 +67,34 @@ export default function Clientes() {
           <Loader />
         </Center>
       ) : clientes.length === 0 ? (
-        <Text c="dimmed">{termo.trim() ? 'Nenhum cliente encontrado.' : 'Nenhum cliente cadastrado ainda.'}</Text>
+        <Paper p="xl">
+          <Text c="dimmed" ta="center">
+            {termo.trim() ? 'Nenhum cliente encontrado.' : 'Nenhum cliente cadastrado ainda.'}
+          </Text>
+        </Paper>
       ) : (
-        <Table.ScrollContainer minWidth={520}>
-          <Table striped highlightOnHover>
-            <Table.Thead>
-              <Table.Tr>
-                <Table.Th>Nome</Table.Th>
-                <Table.Th>CPF</Table.Th>
-                <Table.Th>Situação</Table.Th>
-              </Table.Tr>
-            </Table.Thead>
-            <Table.Tbody>
-              {clientes.map((cliente) => {
-                const situacao = situacaoDe(cliente)
-                return (
-                  <Table.Tr key={cliente.id}>
-                    <Table.Td>
-                      <Anchor component={Link} to={`/clientes/${cliente.id}`}>
-                        {cliente.nome}
-                      </Anchor>
-                    </Table.Td>
-                    <Table.Td ff="monospace">{mascararCpf(cliente.cpf)}</Table.Td>
-                    <Table.Td>
-                      <Badge color={situacao.cor} variant="light">
-                        {situacao.texto}
-                      </Badge>
-                    </Table.Td>
-                  </Table.Tr>
-                )
-              })}
-            </Table.Tbody>
-          </Table>
-        </Table.ScrollContainer>
+        <Stack gap={10}>
+          {clientes.map((cliente) => {
+            const situacao = situacaoDe(cliente)
+            return (
+              <Link key={cliente.id} to={`/clientes/${cliente.id}`} className="acs-cartao-lista">
+                <Iniciais nome={cliente.nome} />
+                <Text fw={700} style={{ flex: '1 1 220px' }}>
+                  {cliente.nome}
+                </Text>
+                <Text ff="monospace" c="dimmed" size="sm" style={{ flex: '0 0 150px' }}>
+                  {mascararCpf(cliente.cpf)}
+                </Text>
+                <Badge color={situacao.cor} variant="light">
+                  {situacao.texto}
+                </Badge>
+                <Text c="dimmed" component="span" style={{ display: 'flex' }}>
+                  <IconeSeta tamanho={18} />
+                </Text>
+              </Link>
+            )
+          })}
+        </Stack>
       )}
 
       {clientes?.length === LIMITE_LISTA && (

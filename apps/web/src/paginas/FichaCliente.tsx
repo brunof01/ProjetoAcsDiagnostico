@@ -1,11 +1,12 @@
 // Ficha do cliente: dados, situação e as ações do operador (editar nome, resetar senha, bloquear e excluir).
 
-import { Alert, Anchor, Badge, Button, Center, Group, Loader, Modal, Paper, Stack, Text, TextInput, Title } from '@mantine/core'
+import { Alert, Anchor, Badge, Button, Center, Group, Loader, Modal, Stack, Text, TextInput, Title } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import CodigoDiagnostico from '../componentes/CodigoDiagnostico'
 import Confirmacao from '../componentes/Confirmacao'
+import Iniciais from '../componentes/Iniciais'
 import SenhaTemporaria from '../componentes/SenhaTemporaria'
 import {
   alterarNome,
@@ -76,9 +77,17 @@ export default function FichaCliente() {
   }
 
   const voltar = (
-    <Anchor component={Link} to="/clientes">
-      ← Voltar para clientes
-    </Anchor>
+    <Group gap={8}>
+      <Anchor component={Link} to="/clientes" fw={600} size="sm">
+        Clientes
+      </Anchor>
+      <Text c="dimmed" size="sm">
+        /
+      </Text>
+      <Text c="dimmed" size="sm">
+        {cliente?.nome ?? 'Ficha do cliente'}
+      </Text>
+    </Group>
   )
 
   if (carregando) {
@@ -100,34 +109,41 @@ export default function FichaCliente() {
   const situacao = situacaoDe(cliente)
 
   return (
-    <Stack>
+    <Stack gap="lg">
       {voltar}
 
-      <Paper withBorder p="lg" radius="md">
-        <Stack gap="xs">
-          <Group justify="space-between">
-            <Title order={2}>{cliente.nome}</Title>
-            <Badge color={situacao.cor} variant="light" size="lg">
-              {situacao.texto}
-            </Badge>
-          </Group>
-          <Text ff="monospace" c="dimmed">
-            CPF {mascararCpf(cliente.cpf)}
-          </Text>
-        </Stack>
-      </Paper>
+      <Group justify="space-between" align="center">
+        <Group gap="md" wrap="nowrap">
+          <Iniciais nome={cliente.nome} tamanho={68} />
+          <Stack gap={4}>
+            <Title order={1} fz={30}>
+              {cliente.nome}
+            </Title>
+            <Text ff="monospace" c="dimmed" size="sm">
+              CPF {mascararCpf(cliente.cpf)}
+            </Text>
+          </Stack>
+        </Group>
+        <Badge color={situacao.cor} variant="light">
+          {situacao.texto}
+        </Badge>
+      </Group>
 
-      <Group>
-        <Button variant="light" onClick={() => setAcao('nome')}>
+      <Group gap="sm">
+        <Button variant="default" onClick={() => setAcao('nome')}>
           Editar nome
         </Button>
-        <Button variant="light" onClick={() => setAcao('senha')}>
+        <Button variant="default" onClick={() => setAcao('senha')}>
           Resetar senha
         </Button>
-        <Button variant="light" color={cliente.ativo ? 'orange' : 'teal'} onClick={() => setAcao('bloqueio')}>
+        <Button
+          variant="default"
+          c={cliente.ativo ? 'orange.8' : 'teal.8'}
+          onClick={() => setAcao('bloqueio')}
+        >
           {cliente.ativo ? 'Bloquear' : 'Desbloquear'}
         </Button>
-        <Button variant="light" color="red" onClick={() => setAcao('exclusao')}>
+        <Button variant="default" c="red.8" onClick={() => setAcao('exclusao')}>
           Excluir
         </Button>
       </Group>
