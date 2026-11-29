@@ -8,7 +8,8 @@ enum TipoTeste {
   latencia('latencia'),
   dns('dns'),
   ipPublico('ip_publico'),
-  velocidade('velocidade');
+  velocidade('velocidade'),
+  traceroute('traceroute');
 
   const TipoTeste(this.codigo);
 
@@ -73,6 +74,8 @@ class ResultadoTeste {
     'erro': ?erro?.paraJson(),
   };
 }
+
+double umaCasa(double valor) => (valor * 10).round() / 10;
 
 class ResultadoRecusado implements Exception {
   const ResultadoRecusado();

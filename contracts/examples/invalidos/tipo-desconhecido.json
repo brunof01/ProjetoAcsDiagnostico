@@ -1,6 +1,6 @@
 {
   "schema_versao": "1.0",
-  "tipo": "traceroute",
+  "tipo": "bluetooth",
   "status": "ok",
   "iniciado_em": "2026-10-30T19:30:00Z",
   "concluido_em": "2026-10-30T19:30:01Z",

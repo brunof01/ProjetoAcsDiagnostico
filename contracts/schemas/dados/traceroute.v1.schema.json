@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.acsdiag.local/schemas/dados/traceroute.v1.schema.json",
+  "title": "dados do teste traceroute (v1)",
+  "type": "object",
+  "properties": {
+    "destino": { "type": "string", "minLength": 1 },
+    "chegou": { "type": "boolean", "description": "true quando o próprio destino respondeu no último salto." },
+    "saltos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["salto"],
+        "properties": {
+          "salto": { "type": "integer", "minimum": 1, "maximum": 64 },
+          "ip": { "anyOf": [{ "type": "string", "format": "ipv4" }, { "type": "string", "format": "ipv6" }] },
+          "rtt_ms": { "type": "number", "minimum": 0 }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "completo": { "required": ["destino", "chegou", "saltos"] }
+  }
+}

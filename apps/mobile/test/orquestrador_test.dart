@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:acsmobile/contrato/resultado.dart';
 import 'package:acsmobile/core/conta.dart';
 import 'package:acsmobile/testes/orquestrador.dart';
+import 'package:acsmobile/testes/velocidade.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 ResultadoTeste _resultado(TipoTeste tipo, StatusTeste status) => ResultadoTeste(
@@ -112,8 +113,47 @@ void main() {
   });
 
   test('segue a lista do banco e pula os testes que o app ainda não roda', () {
-    final testes = testesDaSessao(['conexao', 'aparelho', 'velocidade', 'desconhecido']);
-    expect(testes.map((teste) => teste.tipo), [TipoTeste.aparelho]);
-    expect(testes.single.rotulo, 'Informações do celular');
+    final testes = testesDaSessao([
+      'aparelho', 'conexao', 'wifi_atual', 'wifi_vizinhas', 'latencia', 'traceroute', 'dns', 'ip_publico', 'velocidade',
+      'desconhecido',
+    ]);
+    expect(testes.map((teste) => teste.tipo), [
+      TipoTeste.aparelho,
+      TipoTeste.conexao,
+      TipoTeste.wifiAtual,
+      TipoTeste.wifiVizinhas,
+      TipoTeste.latencia,
+      TipoTeste.latencia,
+      TipoTeste.latencia,
+      TipoTeste.traceroute,
+      TipoTeste.dns,
+      TipoTeste.ipPublico,
+      TipoTeste.velocidade,
+    ]);
+    expect(testes.map((teste) => teste.rotulo), [
+      'Informações do celular',
+      'Tipo de conexão',
+      'Rede Wi-Fi',
+      'Redes Wi-Fi ao redor',
+      'Resposta do roteador',
+      'Resposta da internet (Google)',
+      'Resposta da internet (Cloudflare)',
+      'Caminho até a internet',
+      'Servidor de nomes (DNS)',
+      'IP público',
+      'Velocidade da internet',
+    ]);
+    expect(precisaDeLocalizacao(['aparelho', 'wifi_atual']), isTrue);
+    expect(precisaDeLocalizacao(['aparelho', 'wifi_vizinhas']), isTrue);
+    expect(precisaDeLocalizacao(['aparelho', 'latencia']), isFalse);
+    expect(precisaConfirmarDadosMoveis(['aparelho', 'velocidade']), isTrue);
+    expect(precisaConfirmarDadosMoveis(['aparelho', 'dns']), isFalse);
+  });
+
+  test('a escolha de pular a velocidade em dados móveis chega até o teste', () async {
+    final velocidade = testesDaSessao(['velocidade'], dadosMoveis: UsoDadosMoveis.recusado).single;
+    final resultado = (await velocidade.executar()).paraJson();
+    expect(resultado['status'], 'erro');
+    expect(resultado['erro'], {'codigo': 'recusado_rede_movel'});
   });
 }
