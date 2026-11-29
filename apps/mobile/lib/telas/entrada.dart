@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../componentes/estrutura_orbita.dart';
 import '../core/conta.dart';
 import '../tema.dart';
 import 'inicio.dart';
@@ -60,6 +61,7 @@ class _ContaLogadaState extends State<_ContaLogada> {
             mensagem: 'Seu acesso está bloqueado. Fale com o seu provedor.',
             rotulo: 'Voltar',
             aoTocar: sair,
+            tipo: _TipoAviso.erro,
           );
         }
         if (status.senhaExpirada) {
@@ -67,6 +69,7 @@ class _ContaLogadaState extends State<_ContaLogada> {
             mensagem: 'Sua senha temporária expirou. Fale com o seu provedor para receber uma nova.',
             rotulo: 'Voltar',
             aoTocar: sair,
+            tipo: _TipoAviso.alerta,
           );
         }
         if (status.deveTrocarSenha) return TelaPrimeiroAcesso(status: status, aoConcluir: _recarregar);
@@ -77,33 +80,38 @@ class _ContaLogadaState extends State<_ContaLogada> {
 }
 
 class _TelaAviso extends StatelessWidget {
-  const _TelaAviso({required this.mensagem, required this.rotulo, required this.aoTocar});
+  const _TelaAviso({
+    required this.mensagem,
+    required this.rotulo,
+    required this.aoTocar,
+    this.tipo = _TipoAviso.neutro,
+  });
 
   final String mensagem;
   final String rotulo;
   final VoidCallback aoTocar;
+  final _TipoAviso tipo;
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Icon(Icons.error_outline_rounded, size: 48, color: CoresAcs.de(context).erro.cor),
-                const SizedBox(height: 24),
-                Text(mensagem, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
-                const SizedBox(height: 32),
-                FilledButton(onPressed: aoTocar, child: Text(rotulo)),
-              ],
-            ),
-          ),
-        ),
+    final destaque = switch (tipo) {
+      _TipoAviso.erro => const Color(0xFFFF9A9A),
+      _TipoAviso.alerta => corLaranjaClaro,
+      _TipoAviso.neutro => const Color(0xFFB8C7DA),
+    };
+    final voltar = rotulo == 'Voltar';
+    return EstruturaOrbita(
+      alturaTopo: 320,
+      destaque: SimboloOrbita(icone: Icons.priority_high_rounded, corFundo: destaque),
+      rodape: SizedBox(
+        width: double.infinity,
+        child: voltar
+            ? OutlinedButton(onPressed: aoTocar, child: Text(rotulo))
+            : FilledButton(onPressed: aoTocar, child: Text(rotulo)),
       ),
+      corpo: Text(mensagem, style: Theme.of(context).textTheme.titleLarge?.copyWith(height: 1.35)),
     );
   }
 }
+
+enum _TipoAviso { erro, alerta, neutro }

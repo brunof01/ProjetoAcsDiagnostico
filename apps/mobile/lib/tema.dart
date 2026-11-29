@@ -1,6 +1,15 @@
-// Visual do app: cores neutras com um azul de destaque, cantos e bordas discretos, nos temas claro e escuro.
+// Visual do app (Órbita com as cores Fibra): topo azul-marinho, laranja nas ações, cantos bem arredondados, nos temas claro e escuro.
 
 import 'package:flutter/material.dart';
+
+const corMarinho = Color(0xFF0B1F3A);
+
+const corLaranja = Color(0xFFF7851E);
+
+/// Laranja claro dos ícones sobre o azul-marinho.
+const corLaranjaClaro = Color(0xFFFFB36B);
+
+const corTextoNoMarinho = Color(0xFFC8D5E5);
 
 class CorStatus {
   const CorStatus({required this.cor, required this.fundo, required this.borda});
@@ -11,17 +20,41 @@ class CorStatus {
 }
 
 class CoresAcs extends ThemeExtension<CoresAcs> {
-  const CoresAcs({required this.sucesso, required this.alerta, required this.erro});
+  const CoresAcs({
+    required this.sucesso,
+    required this.alerta,
+    required this.erro,
+    required this.campo,
+    required this.laranjaTexto,
+  });
 
   final CorStatus sucesso;
   final CorStatus alerta;
   final CorStatus erro;
 
+  /// Fundo de campos, caixas do código e áreas internas dos cartões.
+  final Color campo;
+
+  /// Laranja com contraste suficiente para texto sobre o cartão.
+  final Color laranjaTexto;
+
   static CoresAcs de(BuildContext context) => Theme.of(context).extension<CoresAcs>() ?? _claro.cores;
 
   @override
-  CoresAcs copyWith({CorStatus? sucesso, CorStatus? alerta, CorStatus? erro}) {
-    return CoresAcs(sucesso: sucesso ?? this.sucesso, alerta: alerta ?? this.alerta, erro: erro ?? this.erro);
+  CoresAcs copyWith({
+    CorStatus? sucesso,
+    CorStatus? alerta,
+    CorStatus? erro,
+    Color? campo,
+    Color? laranjaTexto,
+  }) {
+    return CoresAcs(
+      sucesso: sucesso ?? this.sucesso,
+      alerta: alerta ?? this.alerta,
+      erro: erro ?? this.erro,
+      campo: campo ?? this.campo,
+      laranjaTexto: laranjaTexto ?? this.laranjaTexto,
+    );
   }
 
   @override
@@ -31,14 +64,13 @@ class CoresAcs extends ThemeExtension<CoresAcs> {
 class _Paleta {
   const _Paleta({
     required this.brilho,
-    required this.primaria,
-    required this.sobrePrimaria,
     required this.fundo,
     required this.cartao,
     required this.texto,
     required this.textoSecundario,
     required this.contorno,
     required this.borda,
+    required this.link,
     required this.desabilitado,
     required this.textoDesabilitado,
     required this.sobreErro,
@@ -46,8 +78,6 @@ class _Paleta {
   });
 
   final Brightness brilho;
-  final Color primaria;
-  final Color sobrePrimaria;
   final Color fundo;
   final Color cartao;
   final Color texto;
@@ -56,8 +86,10 @@ class _Paleta {
   /// Contorno de campos e das caixas do código.
   final Color contorno;
 
-  /// Borda de cartões e divisórias.
+  /// Borda de divisórias.
   final Color borda;
+
+  final Color link;
 
   final Color desabilitado;
   final Color textoDesabilitado;
@@ -67,41 +99,43 @@ class _Paleta {
 
 const _claro = _Paleta(
   brilho: Brightness.light,
-  primaria: Color(0xFF2B64D3),
-  sobrePrimaria: Color(0xFFFFFFFF),
-  fundo: Color(0xFFF6F6F7),
+  fundo: Color(0xFFEEF2F7),
   cartao: Color(0xFFFFFFFF),
-  texto: Color(0xFF18181B),
-  textoSecundario: Color(0xFF52525B),
-  contorno: Color(0xFFA1A1AA),
-  borda: Color(0xFFE4E4E7),
-  desabilitado: Color(0xFFE4E4E7),
-  textoDesabilitado: Color(0xFF71717A),
+  texto: Color(0xFF0B1F3A),
+  textoSecundario: Color(0xFF4F6075),
+  contorno: Color(0xFFC3CFDC),
+  borda: Color(0xFFD6DEE8),
+  link: Color(0xFF0A6FA8),
+  desabilitado: Color(0xFFE3E9F1),
+  textoDesabilitado: Color(0xFF6B7A8C),
   sobreErro: Color(0xFFFFFFFF),
   cores: CoresAcs(
-    sucesso: CorStatus(cor: Color(0xFF15803D), fundo: Color(0xFFF0FDF4), borda: Color(0xFFBBF7D0)),
-    alerta: CorStatus(cor: Color(0xFFB45309), fundo: Color(0xFFFFFBEB), borda: Color(0xFFFDE68A)),
-    erro: CorStatus(cor: Color(0xFFB91C1C), fundo: Color(0xFFFEF2F2), borda: Color(0xFFFECACA)),
+    sucesso: CorStatus(cor: Color(0xFF13804A), fundo: Color(0xFFE3F6EA), borda: Color(0xFFBFE8CC)),
+    alerta: CorStatus(cor: Color(0xFF9A4F0B), fundo: Color(0xFFFFF1E0), borda: Color(0xFFFFD9AE)),
+    erro: CorStatus(cor: Color(0xFFB42318), fundo: Color(0xFFFDECEA), borda: Color(0xFFF7C5BF)),
+    campo: Color(0xFFF4F7FB),
+    laranjaTexto: Color(0xFFB5520A),
   ),
 );
 
 const _escuro = _Paleta(
   brilho: Brightness.dark,
-  primaria: Color(0xFF8AB4F8),
-  sobrePrimaria: Color(0xFF0B1B3A),
-  fundo: Color(0xFF121212),
-  cartao: Color(0xFF1C1C1F),
-  texto: Color(0xFFF4F4F5),
-  textoSecundario: Color(0xFFA1A1AA),
-  contorno: Color(0xFF6B6B73),
-  borda: Color(0xFF2E2E33),
-  desabilitado: Color(0xFF2E2E33),
-  textoDesabilitado: Color(0xFF8E8E96),
-  sobreErro: Color(0xFF450A0A),
+  fundo: Color(0xFF060E1A),
+  cartao: Color(0xFF0F2036),
+  texto: Color(0xFFE7EEF7),
+  textoSecundario: Color(0xFF9BB0C8),
+  contorno: Color(0xFF35566A),
+  borda: Color(0xFF1D3352),
+  link: Color(0xFF4CC2F5),
+  desabilitado: Color(0xFF1D3352),
+  textoDesabilitado: Color(0xFF7891AB),
+  sobreErro: Color(0xFF43191B),
   cores: CoresAcs(
-    sucesso: CorStatus(cor: Color(0xFF86EFAC), fundo: Color(0xFF0F2418), borda: Color(0xFF1F4D33)),
-    alerta: CorStatus(cor: Color(0xFFFCD34D), fundo: Color(0xFF2A2210), borda: Color(0xFF5C4813)),
-    erro: CorStatus(cor: Color(0xFFFCA5A5), fundo: Color(0xFF2A1517), borda: Color(0xFF5C2427)),
+    sucesso: CorStatus(cor: Color(0xFF6EE0A0), fundo: Color(0xFF123326), borda: Color(0xFF1F4D33)),
+    alerta: CorStatus(cor: Color(0xFFFFB36B), fundo: Color(0xFF3A2410), borda: Color(0xFF5C3A13)),
+    erro: CorStatus(cor: Color(0xFFFF9A9A), fundo: Color(0xFF43191B), borda: Color(0xFF6B2A2D)),
+    campo: Color(0xFF0A1626),
+    laranjaTexto: Color(0xFFFFA04D),
   ),
 );
 
@@ -109,9 +143,11 @@ final temaClaro = _montar(_claro);
 final temaEscuro = _montar(_escuro);
 
 ThemeData _montar(_Paleta p) {
-  final esquema = ColorScheme.fromSeed(seedColor: p.primaria, brightness: p.brilho).copyWith(
-    primary: p.primaria,
-    onPrimary: p.sobrePrimaria,
+  final esquema = ColorScheme.fromSeed(seedColor: corLaranja, brightness: p.brilho).copyWith(
+    primary: corLaranja,
+    onPrimary: corMarinho,
+    secondary: corMarinho,
+    onSecondary: Colors.white,
     error: p.cores.erro.cor,
     onError: p.sobreErro,
     surface: p.cartao,
@@ -122,54 +158,79 @@ ThemeData _montar(_Paleta p) {
   );
   final base = ThemeData(colorScheme: esquema, scaffoldBackgroundColor: p.fundo);
   final textos = base.textTheme.copyWith(
-    headlineMedium: base.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w500),
-    headlineSmall: base.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w500),
-    titleLarge: base.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w500),
+    headlineLarge: base.textTheme.headlineLarge?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.8),
+    headlineMedium: base.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.6),
+    headlineSmall: base.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.4),
+    titleLarge: base.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+    titleMedium: base.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
   );
 
   return base.copyWith(
     textTheme: textos,
-    appBarTheme: AppBarThemeData(
-      backgroundColor: p.fundo,
-      foregroundColor: p.texto,
+    appBarTheme: const AppBarThemeData(
+      backgroundColor: corMarinho,
+      foregroundColor: Colors.white,
       elevation: 0,
       scrolledUnderElevation: 0,
       surfaceTintColor: Colors.transparent,
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        minimumSize: const Size(64, 52),
+        backgroundColor: corLaranja,
+        foregroundColor: corMarinho,
+        minimumSize: const Size(64, 54),
         padding: const EdgeInsets.symmetric(horizontal: 24),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        textStyle: textos.labelLarge?.copyWith(fontSize: 16),
+        shape: const StadiumBorder(),
+        textStyle: textos.labelLarge?.copyWith(fontSize: 16, fontWeight: FontWeight.w700),
         disabledBackgroundColor: p.desabilitado,
         disabledForegroundColor: p.textoDesabilitado,
       ),
     ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        foregroundColor: p.texto,
+        minimumSize: const Size(64, 52),
+        shape: const StadiumBorder(),
+        side: BorderSide(color: p.borda, width: 1.5),
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        foregroundColor: p.link,
+        minimumSize: const Size(48, 48),
+        shape: const StadiumBorder(),
+        textStyle: textos.labelLarge?.copyWith(fontSize: 15, fontWeight: FontWeight.w600),
+      ),
+    ),
     inputDecorationTheme: InputDecorationThemeData(
       filled: true,
-      fillColor: p.cartao,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-      border: _borda(p.contorno, 1),
-      enabledBorder: _borda(p.contorno, 1),
-      focusedBorder: _borda(p.primaria, 2),
-      errorBorder: _borda(p.cores.erro.cor, 1),
+      fillColor: p.cores.campo,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+      border: _borda(p.contorno, 1.5),
+      enabledBorder: _borda(p.contorno, 1.5),
+      focusedBorder: _borda(corLaranja, 2),
+      errorBorder: _borda(p.cores.erro.cor, 1.5),
       focusedErrorBorder: _borda(p.cores.erro.cor, 2),
     ),
     cardTheme: CardThemeData(
       color: p.cartao,
       elevation: 0,
       margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: BorderSide(color: p.borda)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
     ),
-    dialogTheme: DialogThemeData(backgroundColor: p.cartao),
+    dialogTheme: DialogThemeData(
+      backgroundColor: p.cartao,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+    ),
+    dividerTheme: DividerThemeData(color: p.borda),
+    progressIndicatorTheme: const ProgressIndicatorThemeData(color: corLaranja),
     extensions: [p.cores],
   );
 }
 
 OutlineInputBorder _borda(Color cor, double largura) {
   return OutlineInputBorder(
-    borderRadius: BorderRadius.circular(10),
+    borderRadius: BorderRadius.circular(16),
     borderSide: BorderSide(color: cor, width: largura),
   );
 }

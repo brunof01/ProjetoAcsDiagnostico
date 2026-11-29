@@ -2,7 +2,9 @@
 
 import 'package:flutter/material.dart';
 
+import '../componentes/estrutura_orbita.dart';
 import '../core/conta.dart';
+import '../tema.dart';
 
 class TelaEsqueciSenha extends StatefulWidget {
   const TelaEsqueciSenha({super.key});
@@ -17,43 +19,65 @@ class _TelaEsqueciSenhaState extends State<TelaEsqueciSenha> {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
-    return Scaffold(
-      appBar: AppBar(),
-      body: FutureBuilder(
+    final cores = CoresAcs.de(context);
+    return EstruturaOrbita(
+      voltar: true,
+      sobretitulo: 'Esqueci a senha',
+      titulo: 'Fale com o seu provedor',
+      corpo: FutureBuilder(
         future: _provedor,
         builder: (context, resultado) {
           if (resultado.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator());
+            return const Padding(
+              padding: EdgeInsets.all(24),
+              child: Center(child: CircularProgressIndicator()),
+            );
           }
           final provedor = resultado.data;
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Fale com o seu provedor', style: tema.textTheme.headlineSmall),
-              const SizedBox(height: 8),
               Text(
                 'Por segurança, só o provedor pode gerar uma nova senha temporária. '
                 'Com ela, você cria a sua senha no primeiro acesso.',
                 style: tema.textTheme.bodyLarge?.copyWith(color: tema.colorScheme.onSurfaceVariant, height: 1.5),
               ),
               if (provedor != null) ...[
-                const SizedBox(height: 24),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(provedor.nome, style: tema.textTheme.titleSmall),
-                        if (provedor.telefone != null) ...[
-                          const SizedBox(height: 4),
-                          SelectableText(
-                            provedor.telefone!,
-                            style: tema.textTheme.headlineSmall?.copyWith(color: tema.colorScheme.primary),
-                          ),
-                        ],
-                      ],
-                    ),
+                const SizedBox(height: 20),
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(color: cores.campo, borderRadius: BorderRadius.circular(22)),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(color: corLaranja, width: 2.5),
+                        ),
+                        child: Icon(Icons.call_outlined, color: cores.laranjaTexto),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              provedor.nome,
+                              style: tema.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                            ),
+                            if (provedor.telefone != null) ...[
+                              const SizedBox(height: 4),
+                              SelectableText(
+                                provedor.telefone!,
+                                style: tema.textTheme.titleLarge?.copyWith(color: cores.laranjaTexto),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],

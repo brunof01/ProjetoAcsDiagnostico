@@ -1,22 +1,27 @@
-// Escolha do tema do painel (claro ou escuro); sem escolha, segue o sistema, e o Mantine guarda a escolha no navegador.
+// Botão de tema do painel: mostra o sol no claro e a lua no escuro; um clique troca. Sem escolha, segue o sistema, e o Mantine guarda a escolha no navegador.
 
-import { SegmentedControl, useComputedColorScheme, useMantineColorScheme } from '@mantine/core'
+import { ActionIcon, useComputedColorScheme, useMantineColorScheme } from '@mantine/core'
+import { IconeLua, IconeSol } from './Icones'
 
-const OPCOES = [
-  { value: 'light', label: 'Claro' },
-  { value: 'dark', label: 'Escuro' },
-]
+type Props = { naDoca?: boolean }
 
-export default function SeletorTema() {
+export default function SeletorTema({ naDoca = false }: Props) {
   const { setColorScheme } = useMantineColorScheme()
   const atual = useComputedColorScheme('light')
+  const escuro = atual === 'dark'
+  const rotulo = escuro ? 'Usar tema claro' : 'Usar tema escuro'
+
   return (
-    <SegmentedControl
-      size="xs"
-      aria-label="Tema"
-      data={OPCOES}
-      value={atual}
-      onChange={(valor) => setColorScheme(valor === 'dark' ? 'dark' : 'light')}
-    />
+    <ActionIcon
+      size={48}
+      variant={naDoca ? 'subtle' : 'default'}
+      color={naDoca ? 'laranja' : undefined}
+      aria-label={rotulo}
+      title={rotulo}
+      onClick={() => setColorScheme(escuro ? 'light' : 'dark')}
+      style={naDoca ? { color: '#ffb36b', background: 'rgba(255, 255, 255, 0.08)' } : undefined}
+    >
+      {escuro ? <IconeLua tamanho={22} /> : <IconeSol tamanho={22} />}
+    </ActionIcon>
   )
 }

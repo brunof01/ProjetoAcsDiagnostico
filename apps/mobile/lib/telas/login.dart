@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../componentes/aviso.dart';
 import '../componentes/botao_carregando.dart';
+import '../componentes/estrutura_orbita.dart';
 import '../componentes/logo.dart';
 import '../core/conta.dart';
 import '../core/cpf.dart';
@@ -49,70 +50,64 @@ class _TelaLoginState extends State<TelaLogin> {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const Center(child: Logo()),
-                  const SizedBox(height: 24),
-                  Text('ACS Diagnóstico', style: tema.textTheme.headlineMedium, textAlign: TextAlign.center),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Entre com o CPF e a senha que o seu provedor enviou.',
-                    textAlign: TextAlign.center,
-                    style: tema.textTheme.bodyLarge?.copyWith(color: tema.colorScheme.onSurfaceVariant),
-                  ),
-                  const SizedBox(height: 32),
-                  TextField(
-                    controller: _cpf,
-                    decoration: const InputDecoration(labelText: 'CPF', hintText: '000.000.000-00'),
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [CpfInputFormatter()],
-                    textInputAction: TextInputAction.next,
-                    onChanged: (_) => setState(() {}),
-                  ),
-                  const SizedBox(height: 16),
-                  TextField(
-                    controller: _senha,
-                    obscureText: !_mostrarSenha,
-                    decoration: InputDecoration(
-                      labelText: 'Senha',
-                      suffixIcon: IconButton(
-                        tooltip: _mostrarSenha ? 'Ocultar senha' : 'Mostrar senha',
-                        icon: Icon(_mostrarSenha ? Icons.visibility_off : Icons.visibility),
-                        onPressed: () => setState(() => _mostrarSenha = !_mostrarSenha),
-                      ),
-                    ),
-                    textInputAction: TextInputAction.done,
-                    onChanged: (_) => setState(() {}),
-                    onSubmitted: (_) {
-                      if (_podeEntrar) _entrar();
-                    },
-                  ),
-                  if (_erro != null) ...[
-                    const SizedBox(height: 16),
-                    Aviso(_erro!),
-                  ],
-                  const SizedBox(height: 24),
-                  BotaoCarregando(rotulo: 'Entrar', aoTocar: _podeEntrar ? _entrar : null, carregando: _enviando),
-                  const SizedBox(height: 8),
-                  TextButton(
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(builder: (_) => const TelaEsqueciSenha()),
-                    ),
-                    child: const Text('Esqueci a senha'),
-                  ),
-                ],
+    return EstruturaOrbita(
+      alturaTopo: 270,
+      destaque: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Logo(tamanho: 52),
+          const SizedBox(height: 14),
+          Text('ACS Diagnóstico', style: tema.textTheme.headlineMedium?.copyWith(color: Colors.white)),
+        ],
+      ),
+      corpo: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Entre com o CPF e a senha que o seu provedor enviou.',
+            style: tema.textTheme.bodyLarge?.copyWith(color: tema.colorScheme.onSurfaceVariant, height: 1.5),
+          ),
+          const SizedBox(height: 20),
+          TextField(
+            controller: _cpf,
+            decoration: const InputDecoration(labelText: 'CPF', hintText: '000.000.000-00'),
+            keyboardType: TextInputType.number,
+            inputFormatters: [CpfInputFormatter()],
+            textInputAction: TextInputAction.next,
+            onChanged: (_) => setState(() {}),
+          ),
+          const SizedBox(height: 14),
+          TextField(
+            controller: _senha,
+            obscureText: !_mostrarSenha,
+            decoration: InputDecoration(
+              labelText: 'Senha',
+              suffixIcon: IconButton(
+                tooltip: _mostrarSenha ? 'Ocultar senha' : 'Mostrar senha',
+                icon: Icon(_mostrarSenha ? Icons.visibility_off : Icons.visibility),
+                onPressed: () => setState(() => _mostrarSenha = !_mostrarSenha),
               ),
             ),
+            textInputAction: TextInputAction.done,
+            onChanged: (_) => setState(() {}),
+            onSubmitted: (_) {
+              if (_podeEntrar) _entrar();
+            },
           ),
-        ),
+          if (_erro != null) ...[
+            const SizedBox(height: 14),
+            Aviso(_erro!),
+          ],
+          const SizedBox(height: 20),
+          BotaoCarregando(rotulo: 'Entrar', aoTocar: _podeEntrar ? _entrar : null, carregando: _enviando),
+          const SizedBox(height: 6),
+          TextButton(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const TelaEsqueciSenha()),
+            ),
+            child: const Text('Esqueci a senha'),
+          ),
+        ],
       ),
     );
   }
