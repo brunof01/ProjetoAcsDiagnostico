@@ -152,7 +152,7 @@ Rodam dentro de `contracts/`.
 | Comando | Quando usar |
 |---|---|
 | `npm install` | Primeira vez, ou quando o `package.json` do contrato mudar |
-| `npm run validar` | Depois de mudar qualquer schema ou exemplo em `contracts/`, antes do commit. Falha se um exemplo válido não passar ou se um inválido passar |
+| `npm run validar` | Depois de mudar qualquer schema ou exemplo em `contracts/`, antes do commit. Falha se um exemplo válido não passar ou se um inválido passar. A verificação do PR roda o mesmo |
 
 As regras do contrato estão em [`CONVENCOES.md`](CONVENCOES.md).
 
@@ -168,8 +168,8 @@ Rodam dentro de `apps/mobile` (terminal do Android Studio).
 | `flutter pub get` | Primeira vez, depois de um `git pull` que mudou o `pubspec.yaml`, ou quando o Android Studio reclamar de pacote faltando |
 | `flutter devices` | Conferir se o celular conectado pelo cabo foi reconhecido |
 | `flutter run --dart-define-from-file=env.json` | Rodar o app no celular pelo terminal (equivale ao botão **Run** do Android Studio) |
-| `flutter analyze` | Antes do commit: aponta erros e avisos no código |
-| `flutter test` | Antes do commit: roda os testes automatizados |
+| `flutter analyze` | Antes do commit: aponta erros e avisos no código. A verificação do PR roda o mesmo |
+| `flutter test` | Antes do commit: roda os testes automatizados. A verificação do PR roda o mesmo |
 | `flutter build apk --release --dart-define-from-file=env.json` | Gerar o APK para testadores ou para medir velocidade de verdade (a versão de debug distorce o teste). O arquivo sai em `build/app/outputs/flutter-apk/app-release.apk` |
 | `flutter clean` e depois `flutter pub get` | Quando o build falhar com erro estranho depois de trocar de branch ou atualizar o Flutter |
 | `flutter pub outdated` | Ver quais pacotes têm versão nova. Atualizar pacote é uma tarefa própria, com teste no celular |
@@ -186,8 +186,8 @@ Rodam dentro de `apps/web` (terminal do VS Code).
 | `cp .env.example .env.local` | Primeira vez: cria o arquivo de chaves. Preencha com a URL e a publishable key do Supabase |
 | `npm install` | Primeira vez, ou depois de um `git pull` que mudou o `package.json` |
 | `npm run dev` | Rodar o painel em `http://localhost:5173` enquanto desenvolve. Depois de mudar o `.env.local`, pare com `Ctrl + C` e rode de novo |
-| `npm run lint` | Antes do commit: aponta problemas no código |
-| `npm run build` | Antes do commit, para conferir que o painel compila. É o mesmo build que a Cloudflare roda ao publicar |
+| `npm run lint` | Antes do commit: aponta problemas no código. A verificação do PR roda o mesmo |
+| `npm run build` | Antes do commit, para conferir que o painel compila. A verificação do PR e a Cloudflare, ao publicar, rodam o mesmo build |
 | `npm run preview` | Abrir localmente o resultado do `npm run build`, para conferir a versão de produção |
 
 ---
