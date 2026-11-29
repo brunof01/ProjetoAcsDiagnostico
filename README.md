@@ -410,6 +410,14 @@ git status      # arquivos alterados
 git diff        # o que mudou em cada arquivo
 ```
 
+Antes do commit, rode a verificação da parte que você mexeu. São os mesmos comandos que o PR roda, então se passar aqui passa lá:
+
+| Mexeu em | Rode (na pasta da parte) |
+|---|---|
+| `apps/mobile` | `flutter analyze && flutter test` |
+| `apps/web` | `npm run lint && npm run build` |
+| `contracts` | `npm run validar` |
+
 > [!WARNING]
 > Antes do commit, confira no `git status` se **não** aparecem `.env.local` nem `env.json`. Se aparecerem, pare e avise a equipe.
 

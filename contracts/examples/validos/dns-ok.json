@@ -10,6 +10,6 @@
       { "dominio": "cloudflare.com", "sucesso": true, "tempo_ms": 22.9 },
       { "dominio": "gov.br", "sucesso": false }
     ],
-    "tempo_medio_ms": 20.6
+    "tempo_medio_ms": 20.7
   }
 }

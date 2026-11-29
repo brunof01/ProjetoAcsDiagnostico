@@ -18,7 +18,7 @@ O contrato é o formato do JSON que o app envia ao fim de cada teste do diagnós
 |---|---|
 | `contracts/schemas/resultado.v1.schema.json` | Envelope comum a todos os testes |
 | `contracts/schemas/dados/<tipo>.v1.schema.json` | Campos de `dados` de cada tipo de teste |
-| `contracts/examples/validos/` | Exemplos que precisam passar na validação |
+| `contracts/examples/validos/` | Exemplos que precisam passar na validação. São dados de exemplo apenas: endereços de rede local são da faixa privada (`192.168.x.x`), IPs públicos e MACs vêm de faixas reservadas para documentação, e nomes de rede são inventados. Só `8.8.8.8` e `1.1.1.1` são reais, por serem os alvos do ping |
 | `contracts/examples/invalidos/` | Exemplos que precisam falhar, um por regra importante |
 | `contracts/scripts/validar.mjs` | Confere os exemplos contra os schemas |
 
@@ -46,7 +46,7 @@ Todo resultado tem esta forma:
 | Campo | Obrigatório | Regra |
 |---|---|---|
 | `schema_versao` | Sim | Versão do contrato usada para montar o JSON. Hoje, `"1.0"` |
-| `tipo` | Sim | `aparelho`, `conexao`, `wifi_atual`, `wifi_vizinhas`, `latencia`, `dns`, `ip_publico`, `velocidade` |
+| `tipo` | Sim | `aparelho`, `conexao`, `wifi_atual`, `wifi_vizinhas`, `latencia`, `dns`, `ip_publico`, `velocidade`, `traceroute` |
 | `status` | Sim | Ver 1.2 |
 | `iniciado_em`, `concluido_em` | Sim | Data e hora em ISO 8601, em UTC, com `Z` no final |
 | `dados` | Com `ok` e `parcial` | Objeto com os campos do tipo (`schemas/dados/<tipo>.v1.schema.json`) |
@@ -90,8 +90,8 @@ Todo tipo de teste aceita `nao_suportado`. O painel trata esse status como "não
 ### 1.5 Versões
 
 - A versão está no nome do arquivo (`.v1.schema.json`) e no campo `schema_versao`.
-- **Não quebra** (continua `1.x`, sem arquivo novo): acrescentar um campo opcional em `dados`, acrescentar um exemplo, melhorar uma descrição.
-- **Quebra** (vira `v2`, com arquivos `.v2.schema.json` novos): remover ou renomear um campo, mudar o tipo de um campo, tornar obrigatório um campo que era opcional, mudar os valores aceitos em `status` ou `tipo`, acrescentar um campo no envelope.
+- **Não quebra** (continua `1.x`, sem arquivo novo): acrescentar um campo opcional em `dados`, acrescentar um tipo de teste novo (1.6, passo 5), acrescentar um exemplo, melhorar uma descrição.
+- **Quebra** (vira `v2`, com arquivos `.v2.schema.json` novos): remover ou renomear um campo, mudar o tipo de um campo, tornar obrigatório um campo que era opcional, remover ou renomear valores de `status` ou `tipo`, acrescentar um campo no envelope.
 - Na troca de versão, o painel continua lendo a versão antiga até os diagnósticos dela serem apagados (90 dias).
 
 ### 1.6 Como mudar o contrato

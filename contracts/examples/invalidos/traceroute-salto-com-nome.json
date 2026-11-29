@@ -1,0 +1,14 @@
+{
+  "schema_versao": "1.0",
+  "tipo": "traceroute",
+  "status": "ok",
+  "iniciado_em": "2026-10-30T19:30:23Z",
+  "concluido_em": "2026-10-30T19:30:28Z",
+  "dados": {
+    "destino": "8.8.8.8",
+    "chegou": true,
+    "saltos": [
+      { "salto": 1, "ip": "192.168.0.1", "rtt_ms": 2.4, "nome": "roteador.local" }
+    ]
+  }
+}
