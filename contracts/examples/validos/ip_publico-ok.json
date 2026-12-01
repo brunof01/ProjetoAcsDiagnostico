@@ -5,7 +5,7 @@
   "iniciado_em": "2026-10-30T19:30:23Z",
   "concluido_em": "2026-10-30T19:30:23Z",
   "dados": {
-    "ip": "177.12.34.56",
+    "ip": "203.0.113.45",
     "versao_ip": 4,
     "fonte": "cloudflare_trace",
     "colo": "GRU",

@@ -1,10 +1,14 @@
-// Resumo do celular enviado ao resgatar o código, com os nomes de campo do contrato.
+// Dados do celular e do app, com os nomes de campo do contrato: vão no resgate do código e no teste aparelho.
 
 import 'package:device_info_plus/device_info_plus.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import 'plataforma.dart';
 
-Future<Map<String, String>> resumoDoAparelho() async {
+Future<Map<String, Object>> dadosDoAparelho() async =>
+    {...await _sistema(), ...await _app()}..removeWhere((_, valor) => valor == '');
+
+Future<Map<String, Object>> _sistema() async {
   final info = DeviceInfoPlugin();
   try {
     if (Plataforma.ehAndroid) {
@@ -14,6 +18,7 @@ Future<Map<String, String>> resumoDoAparelho() async {
         'modelo': android.model,
         'sistema': 'android',
         'versao_sistema': android.version.release,
+        'sdk_int': android.version.sdkInt,
       };
     }
     if (Plataforma.ehIos) {
@@ -29,4 +34,13 @@ Future<Map<String, String>> resumoDoAparelho() async {
     return const {};
   }
   return const {};
+}
+
+Future<Map<String, Object>> _app() async {
+  try {
+    final app = await PackageInfo.fromPlatform();
+    return {'versao_app': '${app.version}+${app.buildNumber}'};
+  } on Exception {
+    return const {};
+  }
 }

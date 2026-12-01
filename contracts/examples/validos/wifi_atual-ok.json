@@ -9,7 +9,7 @@
     "gateway": "192.168.0.1",
     "permissao_localizacao": "concedida",
     "ssid": "Casa_5G",
-    "bssid": "a4:2b:b0:12:34:56",
+    "bssid": "00:00:5e:00:53:01",
     "rssi_dbm": -58,
     "frequencia_mhz": 5180,
     "faixa": "5",

@@ -20,8 +20,7 @@ class Aviso extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: status.fundo,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: status.borda),
+        borderRadius: BorderRadius.circular(18),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

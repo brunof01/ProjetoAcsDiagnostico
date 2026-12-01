@@ -43,7 +43,7 @@ As dependências ficam declaradas no próprio projeto e são instaladas com um c
 
 | Pasta | Arquivo de dependências | Comando | Principais dependências |
 |---|---|---|---|
-| `apps/mobile` | `pubspec.yaml` | `flutter pub get` | `flutter`, `supabase_flutter` 2 (login, sessão salva no aparelho e chamadas ao Supabase), `device_info_plus` 13 (fabricante, modelo e versão do sistema do celular) e `shared_preferences` 2 (tema escolhido, guardado no aparelho); para desenvolvimento, `flutter_test` e `flutter_lints` |
+| `apps/mobile` | `pubspec.yaml` | `flutter pub get` | `flutter`, `supabase_flutter` 2 (login, sessão salva no aparelho e chamadas ao Supabase), `connectivity_plus` 7 (tipo de conexão), `network_info_plus` 8 (IP local, gateway, nome e identificador do Wi-Fi), `permission_handler` 12 (pedido da localização; fica na 12 enquanto o app compilar com o Android 36, porque a 13 exige o 37), `dart_ping` 10 (ping), `wifi_scan` 0.5 (redes vizinhas), `http` 1 (IP público), `device_info_plus` 13 (fabricante, modelo e versão do sistema do celular), `package_info_plus` 10 (versão do app), `shared_preferences` 2 (tema escolhido, guardado no aparelho) e `wakelock_plus` 1 (tela acesa durante o diagnóstico); para desenvolvimento, `flutter_test` e `flutter_lints` |
 | `apps/web` | `package.json` | `npm install` | `react` e `react-dom` 19, `@mantine/core`, `@mantine/hooks` e `@mantine/notifications` 9 (componentes de tela), `@supabase/supabase-js` 2 e `react-router` 8; para desenvolvimento, `vite` 8, `typescript` 7, `@vitejs/plugin-react`, `oxlint` e os tipos `@types/*` |
 | `contracts` | `package.json` | `npm install` | Só para desenvolvimento: `ajv` 8 e `ajv-formats` 3 (validação dos schemas) |
 | `supabase` | — | Nada a instalar | A CLI vem pelo `npx` |
@@ -91,13 +91,9 @@ Ligar o repositório ao projeto exige a **senha do banco**, que fica só com o r
 1. Atualize a `dev` e crie a branch da tarefa (`git checkout dev`, `git pull origin dev`, `git checkout -b ACS-XX`).
 2. Crie o arquivo: `npx supabase migration new <nome>`. Ele aparece em `supabase/migrations/<data-hora>_<nome>.sql`, vazio. Use um nome curto em `snake_case` que diga o que muda, como `cria_sessoes_diagnostico`.
 3. Escreva o SQL no arquivo. Toda tabela nova precisa de `enable row level security`, de policies e de **GRANT explícito** (`revoke` de `anon` e `authenticated`, `grant` do que for liberado, `grant all` para `service_role`). Modelo: `supabase/migrations/*_estrutura_inicial.sql`.
-4. Commit com a tag `[DB]` e Pull Request para a `dev`. Na descrição do PR, escreva **"tem migração de banco"** e o que ela muda.
-
-**O responsável pelo projeto, depois do merge na `dev`:**
-
-5. Atualize a `dev` local: `git checkout dev` e `git pull origin dev`.
-6. Aplique seguindo a ordem da consulta rápida (2.1).
-7. Confira no painel do Supabase (Database → Migrations, Table Editor ou SQL Editor) que a mudança está lá e avise a equipe.
+4. Aplique no Supabase de desenvolvimento seguindo a ordem da consulta rápida (2.1). Só o responsável pelo projeto tem a senha do banco: peça a ele, ou aplique, se for você. Confira no painel do Supabase (Database → Migrations) e avise a equipe.
+5. Teste a mudança no app e no painel. Se algo estiver errado, não edite a migração aplicada: crie uma nova com a correção (2.4).
+6. Com tudo funcionando, commit com a tag `[DB]` e Pull Request para a `dev`. Na descrição do PR, escreva **"tem migração de banco (já aplicada no desenvolvimento)"** e o que ela muda.
 
 ### 2.4 A migração já foi aplicada e precisa mudar
 
@@ -143,7 +139,7 @@ O `verify_jwt = true` faz o Supabase recusar pedidos sem login antes de a funç�
 | Comando | Quando usar |
 |---|---|
 | `npx --yes deno check --no-lock --no-config supabase/functions/<nome>/index.ts` | Antes do commit: confere os tipos, sem precisar instalar o Deno |
-| `npx supabase functions deploy --use-api` | Publica todas as funções no projeto ligado (2.2), sem Docker. **Só o responsável pelo projeto roda**, depois do merge na `dev`, junto com as migrações (2.3) |
+| `npx supabase functions deploy --use-api` | Publica todas as funções no projeto ligado (2.2), sem Docker. **Só o responsável pelo projeto roda**, antes do PR, para a mudança ser testada no desenvolvimento, como as migrações (2.3) |
 | `npx supabase functions deploy <nome> --use-api` | Publica só uma função |
 | `npx supabase functions list` | Confere quais funções estão publicadas e a versão de cada uma |
 
@@ -156,7 +152,7 @@ Rodam dentro de `contracts/`.
 | Comando | Quando usar |
 |---|---|
 | `npm install` | Primeira vez, ou quando o `package.json` do contrato mudar |
-| `npm run validar` | Depois de mudar qualquer schema ou exemplo em `contracts/`, antes do commit. Falha se um exemplo válido não passar ou se um inválido passar |
+| `npm run validar` | Depois de mudar qualquer schema ou exemplo em `contracts/`, antes do commit. Falha se um exemplo válido não passar ou se um inválido passar. A verificação do PR roda o mesmo |
 
 As regras do contrato estão em [`CONVENCOES.md`](CONVENCOES.md).
 
@@ -172,11 +168,12 @@ Rodam dentro de `apps/mobile` (terminal do Android Studio).
 | `flutter pub get` | Primeira vez, depois de um `git pull` que mudou o `pubspec.yaml`, ou quando o Android Studio reclamar de pacote faltando |
 | `flutter devices` | Conferir se o celular conectado pelo cabo foi reconhecido |
 | `flutter run --dart-define-from-file=env.json` | Rodar o app no celular pelo terminal (equivale ao botão **Run** do Android Studio) |
-| `flutter analyze` | Antes do commit: aponta erros e avisos no código |
-| `flutter test` | Antes do commit: roda os testes automatizados |
+| `flutter analyze` | Antes do commit: aponta erros e avisos no código. A verificação do PR roda o mesmo |
+| `flutter test` | Antes do commit: roda os testes automatizados. A verificação do PR roda o mesmo |
 | `flutter build apk --release --dart-define-from-file=env.json` | Gerar o APK para testadores ou para medir velocidade de verdade (a versão de debug distorce o teste). O arquivo sai em `build/app/outputs/flutter-apk/app-release.apk` |
 | `flutter clean` e depois `flutter pub get` | Quando o build falhar com erro estranho depois de trocar de branch ou atualizar o Flutter |
 | `flutter pub outdated` | Ver quais pacotes têm versão nova. Atualizar pacote é uma tarefa própria, com teste no celular |
+| `flutter --version` | Depois de atualizar o Flutter (`flutter upgrade`): troque o número em `flutter-version` no `.github/workflows/verificacao.yml`, para a verificação do PR usar a mesma versão |
 
 ---
 
@@ -189,8 +186,8 @@ Rodam dentro de `apps/web` (terminal do VS Code).
 | `cp .env.example .env.local` | Primeira vez: cria o arquivo de chaves. Preencha com a URL e a publishable key do Supabase |
 | `npm install` | Primeira vez, ou depois de um `git pull` que mudou o `package.json` |
 | `npm run dev` | Rodar o painel em `http://localhost:5173` enquanto desenvolve. Depois de mudar o `.env.local`, pare com `Ctrl + C` e rode de novo |
-| `npm run lint` | Antes do commit: aponta problemas no código |
-| `npm run build` | Antes do commit, para conferir que o painel compila. É o mesmo build que a Cloudflare roda ao publicar |
+| `npm run lint` | Antes do commit: aponta problemas no código. A verificação do PR roda o mesmo |
+| `npm run build` | Antes do commit, para conferir que o painel compila. A verificação do PR e a Cloudflare, ao publicar, rodam o mesmo build |
 | `npm run preview` | Abrir localmente o resultado do `npm run build`, para conferir a versão de produção |
 
 ---
@@ -207,4 +204,5 @@ O fluxo completo, com as regras e a abertura do Pull Request, está no [`README.
 | `git status` | Antes de cada commit: conferir que `.env.local` e `env.json` **não** aparecem |
 | `git add <pastas da área>` e `git commit -m "ACS-XX [ÁREA] descrição"` | Até 3 commits por tarefa, um por área: `[BACK]` (`supabase/functions supabase/config.toml`), `[FRONT]` (`apps/web apps/mobile`) e `[DB]` (`supabase/migrations supabase/seed.sql contracts`). Cada doc vai no commit da área que descreve ([`README.md`](../README.md#padrão-de-commits)) |
 | `git push -u origin ACS-XX` | Enviar a **sua** branch. Nunca `main` nem `dev` |
+| (nenhum comando) | Ao abrir o PR para a `dev`, o GitHub roda sozinho a verificação do app, do painel e do contrato. PR com ✗ não é mergeado ([`README.md`](../README.md#pull-request-e-revisão)) |
 | `git log --oneline dev..HEAD` | Ver os commits da sua branch que ainda não estão na `dev` |

@@ -1,12 +1,15 @@
-// Moldura das telas do operador: exige operador logado e mostra o cabeçalho com o botão Sair.
+// Moldura das telas do operador: exige operador logado e mostra a doca (marca, Clientes, tema e Sair) e o painel do conteúdo.
 
-import { AppShell, Button, Center, Group, Loader, Text } from '@mantine/core'
-import { Navigate, Outlet } from 'react-router'
+import { Center, Loader } from '@mantine/core'
+import { Link, Navigate, Outlet, useLocation } from 'react-router'
 import { sair, useOperador } from '../lib/conta'
+import { IconeClientes, IconeSair } from './Icones'
+import Marca from './Marca'
 import SeletorTema from './SeletorTema'
 
 export default function Layout() {
   const { operador, carregando } = useOperador()
+  const { pathname } = useLocation()
 
   if (carregando) {
     return (
@@ -18,24 +21,34 @@ export default function Layout() {
   if (!operador) return <Navigate to="/login" replace />
 
   return (
-    <AppShell header={{ height: 56 }} padding="md">
-      <AppShell.Header>
-        <Group h="100%" px="md" justify="space-between">
-          <Text fw={700}>ACS Diagnóstico</Text>
-          <Group gap="sm">
-            <SeletorTema />
-            <Text size="sm" c="dimmed" visibleFrom="sm">
-              {operador.email}
-            </Text>
-            <Button variant="subtle" onClick={() => sair()}>
-              Sair
-            </Button>
-          </Group>
-        </Group>
-      </AppShell.Header>
-      <AppShell.Main>
+    <div className="acs-moldura">
+      <nav className="acs-doca" aria-label="Menu">
+        <Marca />
+        <Link
+          to="/clientes"
+          className="acs-doca-item"
+          data-ativo={pathname.startsWith('/clientes')}
+          aria-label="Clientes"
+          title="Clientes"
+        >
+          <IconeClientes tamanho={22} />
+        </Link>
+        <span className="acs-doca-espaco" />
+        <SeletorTema naDoca />
+        <button
+          type="button"
+          className="acs-doca-item"
+          aria-label={`Sair (${operador.email})`}
+          title={`Sair (${operador.email})`}
+          onClick={() => sair()}
+          style={{ border: 'none', background: 'transparent', cursor: 'pointer' }}
+        >
+          <IconeSair tamanho={22} />
+        </button>
+      </nav>
+      <main className="acs-painel">
         <Outlet />
-      </AppShell.Main>
-    </AppShell>
+      </main>
+    </div>
   )
 }

@@ -248,9 +248,9 @@ Todos usam o **mesmo projeto Supabase de desenvolvimento**. Por isso:
 > **Não crie nem altere tabelas, colunas, regras de acesso (RLS) ou funções direto no painel do Supabase.**
 > Toda mudança no banco é um arquivo SQL novo em `supabase/migrations/`, entregue por Pull Request como qualquer código.
 
-- Cada migração é um arquivo novo, criado com `npx supabase migration new <nome>` (na raiz), que coloca data e hora no nome. **Nunca edite uma migração que já foi mergeada**; crie outra.
+- Cada migração é um arquivo novo, criado com `npx supabase migration new <nome>` (na raiz), que coloca data e hora no nome. **Nunca edite uma migração que já foi aplicada ou mergeada**; crie outra.
 - Toda tabela nova precisa de **RLS ligado** e de **GRANT explícito** (o projeto não libera tabelas novas automaticamente). Os detalhes estão na seção 7 do [planejamento](docs/PLANEJAMENTO.md), e a primeira migração (`supabase/migrations/*_estrutura_inicial.sql`) serve de modelo.
-- Depois do merge, **o responsável pelo projeto aplica a migração** no Supabase com `npx supabase db push --remote --dry-run` (confere) e `npx supabase db push --remote` (aplica). Migração já aplicada não se edita: a correção vira uma migração nova. Os comandos e quando usar cada um estão no [`docs/COMANDOS.md`](docs/COMANDOS.md#21-consulta-rápida).
+- **Antes do PR**, o responsável pelo projeto aplica a migração no Supabase de desenvolvimento com `npx supabase db push --remote --dry-run` (confere) e `npx supabase db push --remote` (aplica), e a mudança é testada no app e no painel. O PR só sobe com tudo funcionando. Migração já aplicada não se edita: a correção vira uma migração nova. Os comandos e quando usar cada um estão no [`docs/COMANDOS.md`](docs/COMANDOS.md#21-consulta-rápida).
 - Ver dados e usuários no painel do Supabase pode. Apagar dados de teste dos colegas, não.
 
 ---
@@ -410,6 +410,14 @@ git status      # arquivos alterados
 git diff        # o que mudou em cada arquivo
 ```
 
+Antes do commit, rode a verificação da parte que você mexeu. São os mesmos comandos que o PR roda, então se passar aqui passa lá:
+
+| Mexeu em | Rode (na pasta da parte) |
+|---|---|
+| `apps/mobile` | `flutter analyze && flutter test` |
+| `apps/web` | `npm run lint && npm run build` |
+| `contracts` | `npm run validar` |
+
 > [!WARNING]
 > Antes do commit, confira no `git status` se **não** aparecem `.env.local` nem `env.json`. Se aparecerem, pare e avise a equipe.
 
@@ -522,7 +530,11 @@ ACS-01 criado tela      ← faltou a tag de área
    - Se o PR tiver **migração de banco**, escreva isso na descrição.
    - Se mudar o **contrato** (`contracts/`), diga o que mudou e se app e painel já foram ajustados.
 5. Clique em **Create pull request**.
-6. **Aguarde a revisão.** Não faça o merge por conta própria.
+6. **Aguarde a verificação automática.** No fim da página do PR aparecem três verificações: **App**, **Painel** e **Contrato**. Elas levam alguns minutos.
+   - ✓ verde nas três: o PR pode seguir para revisão.
+   - ✗ vermelho: clique em **Details** ao lado da que falhou para ver o erro, corrija na mesma branch e dê `git push`. A verificação roda de novo sozinha.
+   - O GitHub não bloqueia o merge com ✗ (limite do plano grátis), mas **PR com ✗ não é mergeado**.
+7. **Aguarde a revisão.** Não faça o merge por conta própria.
 
 ### Se o revisor pedir alterações
 

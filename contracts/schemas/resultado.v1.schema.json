@@ -8,7 +8,7 @@
   "properties": {
     "schema_versao": { "const": "1.0" },
     "tipo": {
-      "enum": ["aparelho", "conexao", "wifi_atual", "wifi_vizinhas", "latencia", "dns", "ip_publico", "velocidade"]
+      "enum": ["aparelho", "conexao", "wifi_atual", "wifi_vizinhas", "latencia", "dns", "ip_publico", "velocidade", "traceroute"]
     },
     "status": {
       "description": "ok: teste completo. parcial: parte dos dados veio. erro: o teste falhou (ver erro). nao_suportado: o aparelho ou o sistema não oferece esse dado.",
@@ -98,6 +98,14 @@
         "properties": { "dados": { "$ref": "dados/velocidade.v1.schema.json" } },
         "if": { "properties": { "status": { "const": "ok" } }, "required": ["status"] },
         "then": { "properties": { "dados": { "$ref": "dados/velocidade.v1.schema.json#/$defs/completo" } } }
+      }
+    },
+    {
+      "if": { "properties": { "tipo": { "const": "traceroute" } }, "required": ["tipo"] },
+      "then": {
+        "properties": { "dados": { "$ref": "dados/traceroute.v1.schema.json" } },
+        "if": { "properties": { "status": { "const": "ok" } }, "required": ["status"] },
+        "then": { "properties": { "dados": { "$ref": "dados/traceroute.v1.schema.json#/$defs/completo" } } }
       }
     }
   ]

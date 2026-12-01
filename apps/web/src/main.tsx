@@ -1,16 +1,18 @@
 import '@mantine/core/styles.css'
 import '@mantine/notifications/styles.css'
+import './tema.css'
 
 import { Alert, Code, Container, MantineProvider } from '@mantine/core'
 import { Notifications } from '@mantine/notifications'
 import { StrictMode, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { envPreenchido } from './lib/env'
+import { tema } from './tema'
 
 function renderizar(conteudo: ReactNode) {
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
-      <MantineProvider defaultColorScheme="auto" theme={{ primaryColor: 'teal' }}>
+      <MantineProvider defaultColorScheme="auto" theme={tema}>
         <Notifications />
         {conteudo}
       </MantineProvider>

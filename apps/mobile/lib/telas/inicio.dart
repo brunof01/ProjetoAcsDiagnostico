@@ -2,9 +2,9 @@
 
 import 'package:flutter/material.dart';
 
-import '../componentes/logo.dart';
-import '../core/aparencia.dart';
+import '../componentes/estrutura_orbita.dart';
 import '../core/conta.dart';
+import '../tema.dart';
 import 'codigo.dart';
 
 class TelaInicio extends StatelessWidget {
@@ -29,42 +29,21 @@ class TelaInicio extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tema = Theme.of(context);
-    final escuro = tema.brightness == Brightness.dark;
-    return Scaffold(
-      appBar: AppBar(
-        title: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Logo(tamanho: 32),
-            const SizedBox(width: 12),
-            Text('ACS Diagnóstico', style: tema.textTheme.titleMedium),
-          ],
+    return EstruturaOrbita(
+      alturaTopo: 260,
+      sobretitulo: 'ACS Diagnóstico',
+      titulo: 'Olá, ${nome.split(' ').first}',
+      cartaoAteOFim: false,
+      acoes: [
+        BotaoNoTopo(icone: Icons.logout_rounded, dica: 'Sair', aoTocar: () => _confirmarSaida(context)),
+      ],
+      corpo: _CartaoAcao(
+        icone: Icons.wifi_rounded,
+        titulo: 'Diagnóstico com código',
+        descricao: 'Use quando o atendente do seu provedor passar um código de 6 dígitos.',
+        aoTocar: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => const TelaCodigo()),
         ),
-        actions: [
-          IconButton(
-            tooltip: escuro ? 'Usar tema claro' : 'Usar tema escuro',
-            icon: Icon(escuro ? Icons.light_mode_outlined : Icons.dark_mode_outlined),
-            onPressed: () => escolherAparencia(escuro ? ThemeMode.light : ThemeMode.dark),
-          ),
-          TextButton(onPressed: () => _confirmarSaida(context), child: const Text('Sair')),
-          const SizedBox(width: 8),
-        ],
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
-        children: [
-          Text('Olá, ${nome.split(' ').first}', style: tema.textTheme.headlineSmall),
-          const SizedBox(height: 24),
-          _CartaoAcao(
-            icone: Icons.support_agent,
-            titulo: 'Diagnóstico com código',
-            descricao: 'Use quando o atendente do seu provedor passar um código de 6 dígitos.',
-            aoTocar: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const TelaCodigo()),
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -81,15 +60,22 @@ class _CartaoAcao extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: aoTocar,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
+    final cores = CoresAcs.de(context);
+    return InkWell(
+      onTap: aoTocar,
+      borderRadius: BorderRadius.circular(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(icone, color: tema.colorScheme.primary),
+              Container(
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: corLaranja, width: 3)),
+                child: Icon(icone, color: cores.laranjaTexto),
+              ),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(
@@ -99,16 +85,29 @@ class _CartaoAcao extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       descricao,
-                      style: tema.textTheme.bodyMedium?.copyWith(color: tema.colorScheme.onSurfaceVariant),
+                      style: tema.textTheme.bodyMedium?.copyWith(color: tema.colorScheme.onSurfaceVariant, height: 1.5),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
-              Icon(Icons.chevron_right, color: tema.colorScheme.onSurfaceVariant),
             ],
           ),
-        ),
+          const SizedBox(height: 18),
+          ExcludeSemantics(
+            child: Container(
+              height: 52,
+              decoration: const ShapeDecoration(color: corLaranja, shape: StadiumBorder()),
+              child: const Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text('Começar', style: TextStyle(color: corMarinho, fontWeight: FontWeight.w700, fontSize: 16)),
+                  SizedBox(width: 8),
+                  Icon(Icons.arrow_forward_rounded, color: corMarinho, size: 20),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
