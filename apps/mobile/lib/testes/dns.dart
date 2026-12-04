@@ -1,4 +1,4 @@
-// Teste dns: quanto o DNS do celular, normalmente o do provedor, demora para resolver nomes conhecidos (contracts/schemas/dados/dns.v1.schema.json).
+// Teste dns: quanto o DNS do celular, normalmente o do provedor, demora para resolver nomes conhecidos.
 
 import 'dart:io';
 

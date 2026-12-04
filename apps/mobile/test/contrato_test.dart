@@ -220,6 +220,7 @@ void main() {
           bytesBaixados: dados['bytes_baixados'] as int?,
           bytesEnviados: dados['bytes_enviados'] as int?,
           conexoes: dados['conexoes_paralelas'] as int?,
+          servidorLimitou: false,
         ),
         dados['rede_movel_confirmada'] as bool?,
         _data(exemplo, 'iniciado_em'),

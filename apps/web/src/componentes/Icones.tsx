@@ -33,6 +33,24 @@ export function IconeWifi(props: Props) {
   )
 }
 
+export function IconeInicio(props: Props) {
+  return (
+    <Icone {...props}>
+      <path d="M3 10.5 12 3l9 7.5" />
+      <path d="M5 9v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9" />
+      <path d="M10 21v-6h4v6" />
+    </Icone>
+  )
+}
+
+export function IconeDiagnosticos(props: Props) {
+  return (
+    <Icone {...props}>
+      <path d="M3 12h4l3-8 4 16 3-8h4" />
+    </Icone>
+  )
+}
+
 export function IconeClientes(props: Props) {
   return (
     <Icone {...props}>
@@ -73,6 +91,15 @@ export function IconeSeta(props: Props) {
   return (
     <Icone {...props}>
       <path d="m9 6 6 6-6 6" />
+    </Icone>
+  )
+}
+
+export function IconeVoltar(props: Props) {
+  return (
+    <Icone {...props}>
+      <path d="M19 12H5" />
+      <path d="m12 19-7-7 7-7" />
     </Icone>
   )
 }

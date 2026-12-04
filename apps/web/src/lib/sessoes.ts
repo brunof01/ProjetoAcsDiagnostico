@@ -13,7 +13,7 @@ export type StatusSessao =
   | 'invalidado'
   | 'interrompido'
 
-type Aparelho = { fabricante?: string; modelo?: string; sistema?: string; versao_sistema?: string }
+export type Aparelho = { fabricante?: string; modelo?: string; sistema?: string; versao_sistema?: string }
 
 export type Sessao = {
   id: string
@@ -37,15 +37,15 @@ export function prazoDoCodigo(sessao: Sessao): string {
   return sessao.expira_em
 }
 
-export const STATUS: Record<StatusSessao, { texto: string; cor: string }> = {
-  aguardando: { texto: 'Aguardando o cliente digitar o código', cor: 'blue' },
-  conectado: { texto: 'Cliente conectado, aguardando ele tocar em Iniciar', cor: 'teal' },
-  em_execucao: { texto: 'Diagnóstico em execução', cor: 'teal' },
-  concluido: { texto: 'Diagnóstico concluído', cor: 'green' },
-  expirado: { texto: 'Código expirado', cor: 'gray' },
-  cancelado: { texto: 'Código cancelado', cor: 'gray' },
-  invalidado: { texto: 'Código invalidado após 5 tentativas erradas', cor: 'red' },
-  interrompido: { texto: 'Diagnóstico interrompido: o app parou de responder', cor: 'orange' },
+export const STATUS: Record<StatusSessao, { texto: string; curto: string; cor: string }> = {
+  aguardando: { texto: 'Aguardando o cliente digitar o código', curto: 'Aguardando o cliente', cor: 'blue' },
+  conectado: { texto: 'Cliente conectado, aguardando ele tocar em Iniciar', curto: 'Cliente conectado', cor: 'teal' },
+  em_execucao: { texto: 'Diagnóstico em execução', curto: 'Em execução', cor: 'teal' },
+  concluido: { texto: 'Diagnóstico concluído', curto: 'Concluído', cor: 'green' },
+  expirado: { texto: 'Código expirado', curto: 'Expirado', cor: 'gray' },
+  cancelado: { texto: 'Código cancelado', curto: 'Cancelado', cor: 'gray' },
+  invalidado: { texto: 'Código invalidado após 5 tentativas erradas', curto: 'Invalidado', cor: 'red' },
+  interrompido: { texto: 'Diagnóstico interrompido: o app parou de responder', curto: 'Interrompido', cor: 'orange' },
 }
 
 const ERROS_GERAR: Record<string, string> = {

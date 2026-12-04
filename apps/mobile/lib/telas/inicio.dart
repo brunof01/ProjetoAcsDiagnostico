@@ -6,6 +6,8 @@ import '../componentes/estrutura_orbita.dart';
 import '../core/conta.dart';
 import '../tema.dart';
 import 'codigo.dart';
+import 'termo_de_uso.dart';
+import 'teste_rapido.dart';
 
 class TelaInicio extends StatelessWidget {
   const TelaInicio({super.key, required this.nome});
@@ -33,29 +35,62 @@ class TelaInicio extends StatelessWidget {
       alturaTopo: 260,
       sobretitulo: 'ACS Diagnóstico',
       titulo: 'Olá, ${nome.split(' ').first}',
-      cartaoAteOFim: false,
       acoes: [
         BotaoNoTopo(icone: Icons.logout_rounded, dica: 'Sair', aoTocar: () => _confirmarSaida(context)),
       ],
-      corpo: _CartaoAcao(
-        icone: Icons.wifi_rounded,
-        titulo: 'Diagnóstico com código',
-        descricao: 'Use quando o atendente do seu provedor passar um código de 6 dígitos.',
-        aoTocar: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (_) => const TelaCodigo()),
-        ),
+      corpo: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _CartaoAcao(
+            icone: Icons.wifi_rounded,
+            titulo: 'Diagnóstico com código',
+            descricao: 'Use quando o atendente do seu provedor passar um código de 6 dígitos.',
+            aoTocar: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const TelaCodigo()),
+            ),
+          ),
+          const Divider(height: 40),
+          _CartaoAcao(
+            icone: Icons.speed_rounded,
+            titulo: 'Teste rápido de velocidade',
+            descricao: 'Mede a velocidade da sua internet agora. O resultado fica só no seu celular.',
+            principal: false,
+            aoTocar: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const TelaTesteRapido()),
+            ),
+          ),
+          const SizedBox(height: 24),
+          Center(
+            child: TextButton.icon(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const TelaTermoDeUso()),
+              ),
+              icon: const Icon(Icons.description_outlined),
+              label: const Text('Termo de uso'),
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
 class _CartaoAcao extends StatelessWidget {
-  const _CartaoAcao({required this.icone, required this.titulo, required this.descricao, required this.aoTocar});
+  const _CartaoAcao({
+    required this.icone,
+    required this.titulo,
+    required this.descricao,
+    required this.aoTocar,
+    this.principal = true,
+  });
 
   final IconData icone;
   final String titulo;
   final String descricao;
   final VoidCallback aoTocar;
+
+  /// Botão laranja cheio na ação principal; nas outras, só o contorno.
+  final bool principal;
 
   @override
   Widget build(BuildContext context) {
@@ -96,13 +131,23 @@ class _CartaoAcao extends StatelessWidget {
           ExcludeSemantics(
             child: Container(
               height: 52,
-              decoration: const ShapeDecoration(color: corLaranja, shape: StadiumBorder()),
-              child: const Row(
+              decoration: ShapeDecoration(
+                color: principal ? corLaranja : null,
+                shape: StadiumBorder(side: principal ? BorderSide.none : const BorderSide(color: corLaranja, width: 2)),
+              ),
+              child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text('Começar', style: TextStyle(color: corMarinho, fontWeight: FontWeight.w700, fontSize: 16)),
-                  SizedBox(width: 8),
-                  Icon(Icons.arrow_forward_rounded, color: corMarinho, size: 20),
+                  Text(
+                    'Começar',
+                    style: TextStyle(
+                      color: principal ? corMarinho : cores.laranjaTexto,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 16,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Icon(Icons.arrow_forward_rounded, color: principal ? corMarinho : cores.laranjaTexto, size: 20),
                 ],
               ),
             ),

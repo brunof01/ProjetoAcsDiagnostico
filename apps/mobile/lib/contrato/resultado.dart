@@ -1,4 +1,4 @@
-// Resultado de um teste no formato do contrato (contracts/schemas/resultado.v1.schema.json).
+// Resultado de um teste no formato do contrato.
 
 enum TipoTeste {
   aparelho('aparelho'),

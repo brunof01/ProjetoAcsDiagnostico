@@ -1,4 +1,4 @@
-// Teste ip_publico: IP de saída para a internet, lido no trace da Cloudflare (contracts/schemas/dados/ip_publico.v1.schema.json).
+// Teste ip_publico: IP de saída para a internet, lido no trace da Cloudflare.
 
 import 'dart:io';
 

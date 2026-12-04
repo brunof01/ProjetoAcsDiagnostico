@@ -1,9 +1,9 @@
-// Moldura das telas do operador: exige operador logado e mostra a doca (marca, Clientes, tema e Sair) e o painel do conteúdo.
+// Moldura das telas do operador: exige operador logado e mostra a doca (marca, Início, Diagnósticos, Clientes, tema e Sair) e o painel do conteúdo.
 
 import { Center, Loader } from '@mantine/core'
 import { Link, Navigate, Outlet, useLocation } from 'react-router'
 import { sair, useOperador } from '../lib/conta'
-import { IconeClientes, IconeSair } from './Icones'
+import { IconeClientes, IconeDiagnosticos, IconeInicio, IconeSair } from './Icones'
 import Marca from './Marca'
 import SeletorTema from './SeletorTema'
 
@@ -24,6 +24,24 @@ export default function Layout() {
     <div className="acs-moldura">
       <nav className="acs-doca" aria-label="Menu">
         <Marca />
+        <Link
+          to="/"
+          className="acs-doca-item"
+          data-ativo={pathname === '/'}
+          aria-label="Início"
+          title="Início"
+        >
+          <IconeInicio tamanho={22} />
+        </Link>
+        <Link
+          to="/diagnosticos"
+          className="acs-doca-item"
+          data-ativo={pathname.startsWith('/diagnosticos')}
+          aria-label="Diagnósticos"
+          title="Diagnósticos"
+        >
+          <IconeDiagnosticos tamanho={22} />
+        </Link>
         <Link
           to="/clientes"
           className="acs-doca-item"

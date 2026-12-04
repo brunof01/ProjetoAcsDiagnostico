@@ -2,6 +2,7 @@
 
 import { Alert, Button, Group, Loader, Stack, Text, Title } from '@mantine/core'
 import { useCallback, useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import {
   ATIVAS,
   STATUS,
@@ -43,6 +44,8 @@ const ETAPA: Record<StatusSessao, number> = {
 }
 
 const PASSOS = ['Aguardando', 'Conectado', 'Em execução', 'Concluído']
+
+const TEM_RESULTADOS: StatusSessao[] = ['em_execucao', 'concluido', 'interrompido']
 
 export default function CodigoDiagnostico({ clienteId }: { clienteId: string }) {
   const [sessao, setSessao] = useState<Sessao | null>(null)
@@ -171,6 +174,11 @@ export default function CodigoDiagnostico({ clienteId }: { clienteId: string }) 
         {erro && <Alert color="red">{erro}</Alert>}
 
         <Group>
+          {sessao && TEM_RESULTADOS.includes(sessao.status) && (
+            <Button size="md" variant="white" color="dark" component={Link} to={`/diagnosticos/${sessao.id}`}>
+              {sessao.status === 'em_execucao' ? 'Acompanhar resultados' : 'Ver resultados'}
+            </Button>
+          )}
           <Button size="md" loading={enviando} onClick={() => pedir('gerar')}>
             {ativa ? 'Gerar novo código' : 'Gerar código'}
           </Button>

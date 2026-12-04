@@ -1,6 +1,6 @@
 // Lê do Android os detalhes do Wi-Fi atual que os pacotes do Flutter não entregam: sinal, frequência, velocidade de link e suporte a 5 GHz.
 
-package com.example.acsmobile
+package dev.acsdiag.app
 
 import android.content.Context
 import android.net.ConnectivityManager
