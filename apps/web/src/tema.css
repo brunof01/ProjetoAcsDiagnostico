@@ -112,6 +112,16 @@ body {
   flex-shrink: 0;
 }
 
+.acs-doca-marca {
+  display: flex;
+  border-radius: 30%;
+  transition: filter 0.15s ease;
+}
+
+.acs-doca-marca:hover {
+  filter: brightness(1.12);
+}
+
 .acs-iniciais {
   border-radius: 50%;
   border: 2.5px solid var(--acs-laranja);

@@ -1004,6 +1004,7 @@ O `docs/PLANEJAMENTO.md` no repositório é a versão oficial. O artifact e o do
 
 - [x] Botão "Gerar código" na ficha do cliente
 - [x] Código grande com contagem regressiva e status ao vivo
+- [x] Botão copiar ao lado do código, para o operador passar ao cliente
 - [x] Lista e ficha de clientes atualizando sozinhas (Realtime; se ele cair, atualização a cada 3 s)
 
 **Mobile**
