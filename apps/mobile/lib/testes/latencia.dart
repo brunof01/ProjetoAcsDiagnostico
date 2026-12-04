@@ -1,4 +1,4 @@
-// Teste latencia: ping ICMP até o roteador e até a internet, com perda e variação (contracts/schemas/dados/latencia.v1.schema.json).
+// Teste latencia: ping ICMP até o roteador e até a internet, com perda e variação.
 
 import 'dart:async';
 

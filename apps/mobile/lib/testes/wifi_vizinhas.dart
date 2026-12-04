@@ -1,4 +1,4 @@
-// Teste wifi_vizinhas: canal, faixa e sinal das redes Wi-Fi ao redor, sem nome nem identificador (contracts/schemas/dados/wifi_vizinhas.v1.schema.json).
+// Teste wifi_vizinhas: canal, faixa e sinal das redes Wi-Fi ao redor, sem nome nem identificador.
 
 import '../contrato/resultado.dart';
 import '../core/wifi.dart';

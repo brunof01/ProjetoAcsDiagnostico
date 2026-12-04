@@ -1,6 +1,6 @@
 # Planejamento — Diagnóstico de Conectividade de Host
 
-> Documento de planejamento (sem código de aplicação). Versão 2.10 — 28/11/2026, com as decisões D1 a D48, o Supabase de desenvolvimento configurado (seção 11) e o fluxo de trabalho em equipe (seção 12).
+> Documento de planejamento (sem código de aplicação). Versão 2.13 — 03/12/2026, com as decisões D1 a D50, o Supabase de desenvolvimento configurado (seção 11) e o fluxo de trabalho em equipe (seção 12).
 > **Este arquivo é versionado em `docs/PLANEJAMENTO.md` e é a fonte da verdade do projeto.** Mudanças entram por Pull Request, como qualquer código.
 > Limites de planos gratuitos foram consultados em outubro/2026 e **mudam com frequência**: confira sempre a página oficial antes de usar.
 
@@ -47,7 +47,7 @@ O suporte técnico de um provedor de internet enxerga o roteador do cliente (via
 | D21 | Código × pedido automático | Manter o código |
 | D22 | Regras do código | 10 min; vale para um atendimento e pode ser digitado de novo até o cliente tocar em Iniciar (5 min após conectar); 5 erros invalidam; novo código cancela o anterior |
 | D23 | Onde gerar o código | Botão na ficha do cliente, no painel |
-| D24 | Consentimento | Termo no primeiro acesso + tela de início em cada diagnóstico |
+| D24 | Consentimento | Termo aceito no primeiro acesso e disponível para leitura na tela inicial do app + tela de início em cada diagnóstico |
 | D25 | Testes do MVP | Base + detalhes de Wi-Fi; traceroute como pendência pós-MVP (revisto na D48) |
 | D26 | Latência | TCP/HTTP + ping ICMP |
 | D27 | Servidor do teste de velocidade | Cloudflare (sem servidor no provedor) |
@@ -56,7 +56,7 @@ O suporte técnico de um provedor de internet enxerga o roteador do cliente (via
 | D30 | Envio dos resultados | Um teste por vez, assim que termina, com nova tentativa se falhar |
 | D31 | Tempo real | Supabase Realtime (Postgres Changes) |
 | D32 | Interpretação | Regras simples no painel web |
-| D33 | Dashboard | Início + ficha do cliente com histórico + sessão ao vivo |
+| D33 | Dashboard | Início (busca de cliente; vai receber os dashboards) + Diagnósticos (em andamento e histórico por período) + ficha do cliente com histórico + sessão ao vivo |
 | D34 | Comparar diagnósticos | Fora do MVP |
 | D35 | Hospedagem do painel | Cloudflare desde o início, conectada ao repositório |
 | D36 | Distribuição do app | Cabo para desenvolver + APK direto para testadores |
@@ -66,12 +66,14 @@ O suporte técnico de um provedor de internet enxerga o roteador do cliente (via
 | D40 | Alvo da latência até a internet | 8.8.8.8 (Google) + 1.1.1.1 (Cloudflare) |
 | D41 | Repositório existente | Transformar `ProjetoAcsDiagnosticoMobile` no monorepo, movendo o Flutter para `apps/mobile` (seção 8.1) |
 | D42 | Componentes do painel | Mantine: formulários, tabelas, janelas e avisos prontos, sem Tailwind e sem copiar componentes para o repositório |
-| D43 | Visual do app | Parte do protótipo mobile (`brunof01/PrototipoAcs.github.io`), suavizado: cores neutras com um azul calmo só nas ações (`#2B64D3`; `#8AB4F8` no escuro), fonte do sistema (Roboto), cartões com borda fina e sem sombra; sem gradientes, halos, quadrados coloridos com ícone nem emojis. O painel será revisto com outros protótipos |
+| D43 | Visual do app e do painel | Visual "Órbita" com as cores "Fibra", o mesmo no app e no painel: azul-marinho (`#0B1F3A`) no topo, com anéis decorativos, laranja (`#F7851E`) nas ações, cartões e botões bem arredondados, temas claro e escuro. A marca é o quadrado laranja com o Wi-Fi azul-marinho, no login, no ícone e na abertura do app e na doca do painel. Fonte do sistema (Roboto) no app e Sora no painel |
 | D44 | Tema claro e escuro | No app e no painel: começa igual ao tema do sistema; a pessoa escolhe Claro ou Escuro, e a escolha fica guardada no aparelho ou no navegador |
 | D45 | Fim do diagnóstico no app | Só a confirmação de que terminou e de que o provedor recebeu os resultados; sem resumo nem interpretação para o cliente (a interpretação fica no painel, D32) |
 | D46 | Contrato no app | Modelo Dart do resultado escrito à mão e conferido por testes automáticos contra `contracts/examples/`, sem validar JSON Schema dentro do app; o banco recusa tipo, status e tamanho fora do contrato |
 | D47 | Verificação automática dos PRs | GitHub Actions roda `flutter analyze` e `flutter test` do app, lint e build do painel e a validação do contrato em todo PR para a `dev`, dentro da cota grátis do GitHub. No repositório privado do plano Free a verificação não pode ser obrigatória: PR com ✗ não é mergeado por combinado da equipe |
 | D48 | Traceroute no MVP | Entra no diagnóstico, até 8.8.8.8, porque a IXC o lista entre os testes principais. Pings de alcance limitado (1 a 20 saltos) em paralelo e um ping direto a cada roteador descoberto, em cerca de 5 s; cada salto guarda só número, IP e tempo |
+| D49 | Gráficos do painel | Barras simples em CSS, sem biblioteca de gráficos (a Recharts pesaria uns 100 KB a mais para barras que o CSS já resolve) |
+| D50 | Identificador do app | `dev.acsdiag.app`, trocado antes dos testes em vários aparelhos (e não na Etapa 5), porque depois de instalado nos celulares dos testadores a troca vira um app novo |
 
 ---
 
@@ -326,7 +328,7 @@ Não é um segundo termo jurídico. É a tela de "pronto para começar", que:
 2. Avisa que leva cerca de 1 minuto, que o app não deve ser fechado e que o teste de velocidade consome dados.
 3. Tem o botão **Iniciar**, que é a confirmação do cliente.
 
-O termo de uso completo é aceito uma única vez, no primeiro acesso.
+O termo de uso completo é aceito uma única vez, no primeiro acesso. Depois disso, o cliente pode relê-lo quando quiser pelo link "Termo de uso" da tela inicial do app. O reset da senha não pede o aceite de novo, porque não muda o uso dos dados; um novo aceite faz sentido quando o texto do termo mudar.
 
 ---
 
@@ -347,7 +349,11 @@ Celular → Wi-Fi → roteador → rede do provedor → internet → servidor do
 
 **Consumo de dados:** depende da velocidade. Numa conexão de 400 Mbit/s, o teste completo gasta perto de 650 MB; a 50 Mbit/s, de 60 a 100 MB, conforme o upload. Em rede móvel, o app avisa e pede confirmação, com opção de pular (D28).
 
-**Use a versão release para testes reais:** a versão de debug do app é mais lenta e pode distorcer a medição.
+**A medição roda fora da linha de execução da tela** (um *isolate* do Dart). Contar centenas de megabits por segundo ocupa bastante o processador do celular; dividindo a linha com as animações da tela, o resultado saía menor que a rede de verdade, e a latência pegava atrasos do desenho da tela.
+
+**Use a versão release para testes reais:** a versão de debug do app é mais lenta e pode distorcer a medição (num teste em 29/11/2026, o mesmo celular mediu cerca de 110 Mbit/s em debug e 200 Mbit/s em release).
+
+**Comparação com o site da Cloudflare:** o speed.cloudflare.com informa um percentil alto das medições, e não a média, então tende a mostrar números acima dos do app na mesma rede.
 
 ### 4.2 Qual servidor usar (D27)
 
@@ -361,6 +367,8 @@ Celular → Wi-Fi → roteador → rede do provedor → internet → servidor do
 **Como funciona com a Cloudflare:** o app baixa dados de `speed.cloudflare.com/__down` e envia para `speed.cloudflare.com/__up`, os mesmos endereços que o site da Cloudflare usa. O motor oficial deles é open-source.
 
 **Risco:** não é uma API oficial com garantia de funcionamento; a Cloudflare pode mudar os endereços. Por isso o código do teste de velocidade fica isolado num único módulo do app, fácil de ajustar.
+
+**Limite de uso:** a Cloudflare limita quanto cada endereço IP pode baixar. Em 01/12/2026, depois de vários testes seguidos da mesma casa, o download passou a receber `429 Too Many Requests` com espera de cerca de 50 minutos, enquanto o upload seguia aceito. O limite não é publicado. O app grava esse caso com o código `limite_do_servidor`, o teste rápido avisa o cliente sem culpar a internet e o painel mostra o teste como não disponível, e não como problema. Num provedor com CGNAT, muitos clientes saem pelo mesmo IPv4 e dividiriam esse limite; numa adoção real, o caminho é um servidor de teste na rede do próprio provedor, trocando só o endereço no módulo do teste.
 
 ### 4.3 Testes do diagnóstico (D25, D26)
 
@@ -466,18 +474,20 @@ Não há servidor próprio. O backend é composto por:
 
 ### 5.2 Painel web: React + Vite + TypeScript (D4)
 
-Gera um site estático (HTML, JS, CSS), sem servidor próprio. Os componentes de tela vêm do Mantine (D42); para os gráficos da Etapa 4, uma biblioteca simples (ex.: Recharts).
+Gera um site estático (HTML, JS, CSS), sem servidor próprio. Os componentes de tela vêm do Mantine (D42). Os gráficos da Etapa 4 são barras simples em CSS (velocidade, latências, redes por canal), sem biblioteca de gráficos, que pesaria uns 100 KB a mais no painel.
 
 **Telas (D33):**
 
 | Tela | Conteúdo |
 |---|---|
 | **Login** | E-mail e senha do operador. Qualquer recusa, inclusive de uma conta de cliente, mostra a mesma mensagem ("E-mail ou senha incorretos"), para não revelar quais contas existem |
-| **Início** | Diagnósticos em andamento e de hoje; busca de cliente por CPF ou nome |
+| **Início** | Busca de cliente por CPF ou nome; é onde vão entrar os dashboards |
+| **Diagnósticos** | Os em andamento, ao vivo, e o histórico de todos os clientes no período escolhido (hoje, 7 ou 30 dias), com status e a velocidade medida |
 | **Clientes** | Lista com CPF mascarado (`***.456.789-**`) e nome; botão "Cadastrar cliente" |
 | **Ficha do cliente** | Nome, CPF mascarado, situação (ativo, bloqueado, aguardando troca de senha); ações (resetar senha, bloquear, editar nome, excluir); botão **Gerar código**; histórico de diagnósticos |
 | **Código ativo** | Código grande, visível até o cliente tocar em Iniciar; contagem regressiva do prazo atual (10 min para digitar, 5 min para iniciar) e status ao vivo (aguardando → conectado → em execução → concluído) |
-| **Diagnóstico** | Cartões por teste chegando ao vivo, com indicador verde/amarelo/vermelho e interpretações; dados ausentes aparecem como "não disponível neste aparelho" |
+| **Diagnóstico** | Cartões por teste chegando ao vivo, com indicador verde/amarelo/vermelho e interpretações; dados ausentes aparecem como "não disponível neste aparelho". Durante a execução, os testes que ainda não chegaram já aparecem como cartões carregando, na ordem do app: o da vez como "Testando" e os outros como "Na fila" |
+| **Navegação** | Ficha do cliente e Diagnóstico têm uma seta de voltar no canto superior esquerdo: volta para a tela anterior do painel ou, se a página foi aberta por link, para a página de cima |
 
 ### 5.3 Interpretação automática (D32)
 
@@ -493,6 +503,15 @@ Regras simples no painel, aplicadas na hora de exibir. Cada regra só roda quand
 | Jitter acima de 30 ms | Oscilação: chamadas e jogos podem travar |
 | DNS acima de 200 ms | Resolução de nomes lenta |
 | Conectado em dados móveis | Diagnóstico de Wi-Fi não se aplica; peça para o cliente conectar no Wi-Fi |
+| VPN ligada | Os testes passam pela VPN e podem não mostrar a rede do provedor |
+
+**Níveis de cada teste:** verde (**Bom**, nenhuma regra acionada), amarelo (**Atenção**), vermelho (**Problema**: perda de pacotes ou teste que falhou por causa da rede, como sem resposta ou tempo esgotado) e cinza (**Não disponível**: aparelho sem suporte, permissão negada, teste pulado em dados móveis, teste de Wi-Fi com o celular fora do Wi-Fi, ou velocidade barrada pelo limite de uso do servidor do teste). Os limites ficam juntos em `apps/web/src/lib/interpretacao.ts` (`LIMITES`), para o ajuste com o suporte.
+
+**Refinamentos das regras acima:**
+
+- Em 2,4 GHz, o canal congestionado conta também as redes em canais sobrepostos (até 4 canais de distância), que interferem do mesmo jeito.
+- Perda até o roteador com nenhuma perda até a internet (que passa pelo roteador) vira **Atenção**, e não Problema: o mais provável é o roteador responder ao ping com prioridade baixa. Com 10 pings, um só perdido já dá 10%.
+- Uma latência que falhou não traz o alvo nos dados; o nome do cartão sai da posição, porque o app sempre mede roteador, Google e Cloudflare nessa ordem.
 
 ---
 
@@ -612,9 +631,9 @@ erDiagram
 | `resultados_teste` | sessão, `tipo` (aparelho, conexao, wifi_atual, wifi_vizinhas, latencia, traceroute, dns, ip_publico, velocidade), status (ok/erro/parcial/nao_suportado), versão do formato, `dados` e `erro` (JSON do contrato), início e fim do teste, `recebido_em` (hora do servidor) | Uma linha por teste; a latência pode ter mais de uma (roteador e internet). O `id` é gerado pelo app, para que o reenvio de um resultado não grave duas linhas |
 | `configuracoes` | nome do provedor, telefone de suporte | Uma linha só; editada no Supabase |
 
-Os **testes rápidos** não são gravados no banco (D18): ficam só no aparelho. As **interpretações** não são gravadas: o painel calcula na hora (D32).
+Os **testes rápidos** não são gravados no banco (D18): ficam só no aparelho, os 10 últimos, e são apagados quando o cliente sai do app. As **interpretações** não são gravadas: o painel calcula na hora (D32).
 
-**Índices úteis:** `clientes(cpf)` único; `sessoes_diagnostico(cliente_id, criado_em)` para o histórico; `resultados_teste(sessao_id)`.
+**Índices úteis:** `clientes(cpf)` único; `sessoes_diagnostico(cliente_id, criado_em)` para o histórico; `sessoes_diagnostico(criado_em)` para a página Diagnósticos, que busca por período; `resultados_teste(sessao_id, recebido_em)`.
 
 ### 7.2 Regras de acesso (RLS)
 
@@ -687,13 +706,13 @@ No dia a dia: o **Android Studio** abre só a pasta `apps/mobile`; o **VS Code**
 apps/mobile/lib/
 ├── main.dart                # abre o app com o tema e o Supabase
 ├── tema.dart                # cores e estilos dos temas claro e escuro
-├── core/                    # todas as chamadas ao Supabase, dados do aparelho, rede Wi-Fi, permissão de localização, tela acesa, tema escolhido, plataforma
+├── core/                    # todas as chamadas ao Supabase, dados do aparelho, rede Wi-Fi, permissão de localização, tela acesa, tema escolhido, últimos testes rápidos, plataforma
 ├── contrato/                # modelo do resultado de teste, seguindo contracts/
 ├── testes/                  # um arquivo por teste (aparelho, conexão, Wi-Fi, vizinhas, latência, traceroute, DNS, IP, velocidade) e o orquestrador (ordem, envio, fim)
-├── telas/                   # login, primeiro acesso, início, código, início e execução do diagnóstico
-├── componentes/             # peças reaproveitadas nas telas (aviso, botão, campo do código, logo)
+├── telas/                   # login, primeiro acesso, início, código, início e execução do diagnóstico, teste rápido, termo de uso
+├── componentes/             # peças reaproveitadas nas telas (estrutura das telas, aviso, aviso de dados móveis, botão, campo do código, logo, texto do termo)
 └── platform/                # interface única para recursos nativos (WifiDetalhesService)
-apps/mobile/android/...      # Kotlin: sinal, faixa, canal, link, 5 GHz
+apps/mobile/android/...      # Kotlin: sinal, faixa, canal, link, 5 GHz; ícone e abertura do app com a marca do painel
 apps/mobile/ios/...          # gerado pelo Flutter; mantido sem uso por enquanto
 ```
 
@@ -701,16 +720,11 @@ apps/mobile/ios/...          # gerado pelo Flutter; mantido sem uso por enquanto
 
 ```text
 apps/web/src/
-├── lib/                     # todas as chamadas ao Supabase, utilitários (máscara e validação de CPF)
-├── contract/                # tipos TypeScript dos resultados
-├── features/
-│   ├── auth/                # login do operador
-│   ├── clientes/            # lista, cadastro, ficha, ações
-│   ├── sessoes/             # gerar código, sessão ao vivo
-│   ├── dashboard/           # tela inicial
-│   └── interpretacao/       # regras da seção 5.3
-├── components/
-└── routes/
+├── lib/                     # todas as chamadas ao Supabase (conta, clientes, sessões, diagnósticos e tipos dos resultados), Realtime, CPF, formatação e as regras da seção 5.3
+├── paginas/                 # login, início, diagnósticos, diagnóstico, clientes, ficha do cliente
+├── componentes/             # moldura, quadro do código, cartão de resultado, histórico, barras, ícones e demais peças das telas
+├── App.tsx                  # rotas
+└── tema.ts, tema.css        # visual do painel
 ```
 
 ### 8.2 Contrato de dados
@@ -784,6 +798,7 @@ Como é um projeto de ideia, sem uso por clientes reais por enquanto, os papéis
 | Risco | Impacto | Mitigação |
 |---|---|---|
 | Endereços de teste da Cloudflare mudarem | Teste de velocidade para de funcionar | Código do teste isolado num módulo |
+| Limite de uso da Cloudflare por IP (com CGNAT, dividido entre clientes) | Download ou upload sem medida por cerca de 1 hora | Erro próprio (`limite_do_servidor`), sem acusar problema na internet do cliente; numa adoção real, servidor de teste na rede do provedor |
 | Fabricantes de Android com restrições próprias (ex.: Xiaomi) | Permissões ou leituras de Wi-Fi falham | Testar em 3 a 5 marcas diferentes |
 | Pacotes Flutter desatualizados | Retrabalho | Cada teste isolado; código nativo próprio se preciso |
 | Supabase pausa após 7 dias sem uso | Demonstração fora do ar | Usar com frequência; reativar antes de apresentar |
@@ -971,7 +986,7 @@ O `docs/PLANEJAMENTO.md` no repositório é a versão oficial. O artifact e o do
 **Mobile**
 
 - [x] Tela de login (CPF com máscara + senha)
-- [x] Primeiro acesso: termo de uso + criação da nova senha
+- [x] Primeiro acesso: termo de uso + criação da nova senha; o termo fica disponível para leitura na tela inicial
 - [x] "Esqueci a senha" com o telefone do provedor
 - [x] Manter logado; botão Sair
 
@@ -1006,8 +1021,8 @@ O `docs/PLANEJAMENTO.md` no repositório é a versão oficial. O artifact e o do
 
 **Mobile**
 
-- [ ] **Teste rápido** (latência, download, upload via Cloudflare) com resultado na tela e últimos resultados guardados no aparelho
-- [ ] Aviso e confirmação em rede móvel (feito no diagnóstico; falta no teste rápido)
+- [x] **Teste rápido** (latência, download, upload via Cloudflare) com resultado na tela e os 10 últimos resultados guardados no aparelho
+- [x] Aviso e confirmação em rede móvel, no diagnóstico e no teste rápido
 - [x] Tela de andamento do diagnóstico, com os testes na ordem mandada pelo banco e a tela acesa até o fim
 - [x] Envio de cada resultado assim que termina, com nova tentativa se a rede falhar
 - [x] Testes: aparelho, tipo de conexão, Wi-Fi atual (endereços, nome, identificador, sinal, faixa, canal, link e 5 GHz), redes vizinhas, latência, perda e jitter por ping (roteador, 8.8.8.8 e 1.1.1.1), traceroute até 8.8.8.8, DNS, IP público e velocidade (com latência e jitter até a Cloudflare)
@@ -1020,16 +1035,16 @@ O `docs/PLANEJAMENTO.md` no repositório é a versão oficial. O artifact e o do
 
 **Web**
 
-- [ ] Tela do diagnóstico: cartões por teste chegando ao vivo (busca inicial + Realtime)
-- [ ] Indicadores verde/amarelo/vermelho e regras de interpretação (seção 5.3), que ignoram dados ausentes
-- [ ] "Não disponível neste aparelho" para dados que não vieram
-- [ ] Histórico de diagnósticos na ficha do cliente
-- [ ] Tela inicial com diagnósticos em andamento e de hoje
-- [ ] Gráficos simples (ex.: barras de velocidade, latências)
+- [x] Tela do diagnóstico: cartões por teste chegando ao vivo (busca inicial + Realtime), com resumo e pontos de atenção
+- [x] Indicadores verde/amarelo/vermelho e regras de interpretação (seção 5.3), que ignoram dados ausentes
+- [x] "Não disponível neste aparelho" para dados que não vieram
+- [x] Histórico de diagnósticos na ficha do cliente, com a velocidade de cada um
+- [x] Página Diagnósticos (em andamento e histórico por período) e tela inicial com a busca de cliente, onde vão entrar os dashboards
+- [x] Gráficos simples: barras de velocidade, latências e redes por canal
 
 **Backend**
 
-- [ ] Ajustes de índices e consultas do histórico
+- [x] Ajustes de índices e consultas do histórico (índice novo em `sessoes_diagnostico(criado_em)` para a tela inicial)
 
 ### Etapa 5 — Publicação, LGPD e testes com usuários (≈ 1–2 semanas)
 
@@ -1047,7 +1062,7 @@ O `docs/PLANEJAMENTO.md` no repositório é a versão oficial. O artifact e o do
 **Mobile**
 
 - [ ] Texto final do termo e das explicações de permissão
-- [ ] Trocar o identificador do app (`com.example.acsmobile`, padrão do Flutter e recusado pela Play Store) por um definitivo, antes de instalar nos celulares dos testadores: depois disso, a troca vira um app novo
+- [x] Trocar o identificador do app (`com.example.acsmobile`, padrão do Flutter e recusado pela Play Store) pelo definitivo, `dev.acsdiag.app`. Adiantado para antes dos testes em vários aparelhos da Etapa 3: depois de instalar nos celulares dos testadores, uma troca vira um app novo
 - [ ] Chave de assinatura própria para o APK release, guardada fora do git (hoje ele sai assinado com a chave de debug, e uma atualização só instala por cima se vier com a mesma chave)
 - [ ] APK release para testadores
 
@@ -1076,7 +1091,7 @@ Detalhes que não bloqueiam o início, mas precisam de uma definição durante o
 
 1. ~~**Domínio do e-mail interno**~~ **Resolvido em 01/11/2026:** o Supabase aceitou `12345678900@clientes.acsdiag.local` na criação manual de usuário.
 2. **Limites das regras de interpretação:** validar os valores da seção 5.3.
-3. **Nome do app e do painel** (identidade visual). Visual do app definido em 21/11/2026 (D43); o do painel será revisto com outros protótipos. O nome em uso é "ACS Diagnóstico".
+3. **Nome do app e do painel** (identidade visual). Visual do app e do painel definido em 29/11/2026 (D43). O nome em uso é "ACS Diagnóstico".
 4. **Texto do termo de uso** e da política de privacidade.
 5. ~~**Pages ou Workers** na Cloudflare~~ **Resolvido em 21/11/2026:** Pages, sem arquivo de configuração no repositório (seções 6.2 e 11.3).
 

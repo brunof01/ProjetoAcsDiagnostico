@@ -1,4 +1,4 @@
-// Teste conexao: como o celular está ligado à rede e se há VPN ativa (contracts/schemas/dados/conexao.v1.schema.json).
+// Teste conexao: como o celular está ligado à rede e se há VPN ativa.
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 

@@ -239,3 +239,29 @@ body {
   border-radius: 50%;
   pointer-events: none;
 }
+
+.acs-cartao {
+  border-radius: 22px;
+  background: var(--acs-cartao);
+  padding: 20px 22px;
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.acs-barra {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--acs-borda);
+  overflow: hidden;
+}
+
+.acs-barra > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #7891ab;
+}
+
+.acs-barra[data-destaque='true'] > span {
+  background: var(--acs-laranja);
+}

@@ -1,4 +1,4 @@
-// Teste aparelho: fabricante, modelo, versão do sistema e do app (contracts/schemas/dados/aparelho.v1.schema.json).
+// Teste aparelho: fabricante, modelo, versão do sistema e do app.
 
 import '../contrato/resultado.dart';
 import '../core/aparelho.dart';

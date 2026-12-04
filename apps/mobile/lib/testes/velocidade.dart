@@ -1,7 +1,8 @@
-// Teste velocidade: latência, download e upload até a Cloudflare; único lugar do app que conhece os endereços do teste (contracts/schemas/dados/velocidade.v1.schema.json).
+// Teste velocidade: latência, download e upload até a Cloudflare, medidos fora da linha de execução da tela; único lugar do app que conhece os endereços do teste.
 
 import 'dart:async';
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:math';
 import 'dart:typed_data';
 
@@ -18,11 +19,15 @@ typedef MedicaoVelocidade = ({
   int? bytesBaixados,
   int? bytesEnviados,
   int? conexoes,
+
+  /// Download ou upload ficou sem medida porque o servidor recusou por excesso de testes (HTTP 429).
+  bool servidorLimitou,
 });
 
-typedef _Fase = ({double? mbps, int bytes});
+typedef _Fase = ({double? mbps, int bytes, bool limitado});
 
 final _cloudflare = Uri.https('speed.cloudflare.com');
+const erroLimiteDoServidor = 'limite_do_servidor';
 const _conexoes = 4;
 const _duracaoPorFase = Duration(seconds: 8);
 const _blocoDownload = 25000000;
@@ -52,23 +57,23 @@ Future<ResultadoTeste> testarVelocidade({
     return ResultadoTeste.falha(TipoTeste.velocidade, iniciadoEm, 'recusado_rede_movel');
   }
   final alvo = servidor ?? _cloudflare;
+  final medicao = await Isolate.run(() => _medir(alvo, duracaoPorFase));
+  return resultadoDaVelocidade(alvo.host, medicao, uso == UsoDadosMoveis.confirmado, iniciadoEm, DateTime.now());
+}
+
+Future<MedicaoVelocidade> _medir(Uri alvo, Duration duracaoPorFase) async {
   final latencia = await _medirLatencia(alvo);
   final download = await _medirDownload(alvo, duracaoPorFase);
   final upload = await _medirUpload(alvo, duracaoPorFase);
-  return resultadoDaVelocidade(
-    alvo.host,
-    (
-      downloadMbps: download.mbps,
-      uploadMbps: upload.mbps,
-      latenciaMs: latencia?.latencia,
-      jitterMs: latencia?.jitter,
-      bytesBaixados: download.bytes,
-      bytesEnviados: upload.bytes,
-      conexoes: _conexoes,
-    ),
-    uso == UsoDadosMoveis.confirmado,
-    iniciadoEm,
-    DateTime.now(),
+  return (
+    downloadMbps: download.mbps,
+    uploadMbps: upload.mbps,
+    latenciaMs: latencia?.latencia,
+    jitterMs: latencia?.jitter,
+    bytesBaixados: download.bytes,
+    bytesEnviados: upload.bytes,
+    conexoes: _conexoes,
+    servidorLimitou: (download.mbps == null && download.limitado) || (upload.mbps == null && upload.limitado),
   );
 }
 
@@ -87,9 +92,14 @@ ResultadoTeste resultadoDaVelocidade(
       status: StatusTeste.erro,
       iniciadoEm: iniciadoEm,
       concluidoEm: concluidoEm,
-      erro: const ErroTeste('sem_resposta'),
+      erro: ErroTeste(medicao.servidorLimitou ? erroLimiteDoServidor : 'sem_resposta'),
     );
   }
+  final faltou = download == null
+      ? 'download_falhou'
+      : upload == null
+      ? 'upload_falhou'
+      : null;
   return ResultadoTeste(
     tipo: TipoTeste.velocidade,
     status: download != null && upload != null ? StatusTeste.ok : StatusTeste.parcial,
@@ -106,11 +116,7 @@ ResultadoTeste resultadoDaVelocidade(
       'conexoes_paralelas': ?medicao.conexoes,
       'rede_movel_confirmada': ?redeMovelConfirmada,
     },
-    erro: download == null
-        ? const ErroTeste('download_falhou')
-        : upload == null
-        ? const ErroTeste('upload_falhou')
-        : null,
+    erro: faltou == null ? null : ErroTeste(medicao.servidorLimitou ? erroLimiteDoServidor : faltou),
   );
 }
 
@@ -156,6 +162,7 @@ Future<_Fase> _medirDownload(Uri servidor, Duration duracao) async {
   var bytesNoAquecimento = 0;
   var fimDoAquecimento = Duration.zero;
   var acabou = false;
+  var limitado = false;
   final aquecimento = Timer(duracao ~/ 8, () {
     bytesNoAquecimento = bytes;
     fimDoAquecimento = cronometro.elapsed;
@@ -170,6 +177,7 @@ Future<_Fase> _medirDownload(Uri servidor, Duration duracao) async {
       try {
         pedido.headers.set(HttpHeaders.acceptEncodingHeader, 'identity');
         final resposta = await pedido.close();
+        if (resposta.statusCode == HttpStatus.tooManyRequests) limitado = true;
         if (resposta.statusCode != HttpStatus.ok) throw HttpException('resposta ${resposta.statusCode}');
         await for (final pedaco in resposta) {
           bytes += pedaco.length;
@@ -189,8 +197,8 @@ Future<_Fase> _medirDownload(Uri servidor, Duration duracao) async {
   final total = bytes;
   _encerrar(cliente, abertos);
   await trabalhos;
-  if (medidos <= 0 || tempo <= Duration.zero) return (mbps: null, bytes: total);
-  return (mbps: umaCasa(medidos * 8 / (tempo.inMicroseconds / 1e6) / 1e6), bytes: total);
+  if (medidos <= 0 || tempo <= Duration.zero) return (mbps: null, bytes: total, limitado: limitado);
+  return (mbps: umaCasa(medidos * 8 / (tempo.inMicroseconds / 1e6) / 1e6), bytes: total, limitado: limitado);
 }
 
 Future<_Fase> _medirUpload(Uri servidor, Duration duracao) async {
@@ -200,6 +208,7 @@ Future<_Fase> _medirUpload(Uri servidor, Duration duracao) async {
   final taxas = <double>[];
   var enviados = 0;
   var acabou = false;
+  var limitado = false;
 
   Future<void> enviar() async {
     var bloco = _primeiroBlocoUpload;
@@ -217,6 +226,7 @@ Future<_Fase> _medirUpload(Uri servidor, Duration duracao) async {
           await pedido.addStream(_zeros(bloco, (tamanho) => enviados += tamanho));
           final resposta = await pedido.close();
           await resposta.drain<void>();
+          if (resposta.statusCode == HttpStatus.tooManyRequests) limitado = true;
           if (resposta.statusCode != HttpStatus.ok) throw HttpException('resposta ${resposta.statusCode}');
           final agora = cronometro.elapsed;
           if (primeiraConfirmacao == null) {
@@ -242,8 +252,8 @@ Future<_Fase> _medirUpload(Uri servidor, Duration duracao) async {
   _encerrar(cliente, abertos);
   await trabalhos;
   final total = enviados;
-  if (taxas.isEmpty) return (mbps: null, bytes: total);
-  return (mbps: umaCasa(taxas.reduce((a, b) => a + b) / 1e6), bytes: total);
+  if (taxas.isEmpty) return (mbps: null, bytes: total, limitado: limitado);
+  return (mbps: umaCasa(taxas.reduce((a, b) => a + b) / 1e6), bytes: total, limitado: limitado);
 }
 
 HttpClient _novoCliente() => HttpClient()
