@@ -1,4 +1,4 @@
-// Teste traceroute: os roteadores do caminho até a internet, descobertos com pings de alcance limitado (contracts/schemas/dados/traceroute.v1.schema.json).
+// Teste traceroute: os roteadores do caminho até a internet, descobertos com pings de alcance limitado.
 
 import 'dart:async';
 

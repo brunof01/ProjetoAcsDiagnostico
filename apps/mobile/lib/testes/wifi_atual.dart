@@ -1,4 +1,4 @@
-// Teste wifi_atual: endereços, sinal, faixa, canal e velocidade de link do Wi-Fi e, com a localização liberada, nome e identificador da rede (contracts/schemas/dados/wifi_atual.v1.schema.json).
+// Teste wifi_atual: endereços, sinal, faixa, canal e velocidade de link do Wi-Fi e, com a localização liberada, nome e identificador da rede.
 
 import '../contrato/resultado.dart';
 import '../core/localizacao.dart';

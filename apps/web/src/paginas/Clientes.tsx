@@ -1,9 +1,9 @@
-// Lista de clientes com busca por nome ou CPF e o botão de cadastro.
+// Lista de clientes com busca por nome ou CPF (que pode vir pronta do Início, em ?busca=) e o botão de cadastro.
 
 import { Alert, Badge, Button, Center, Group, Loader, Paper, Stack, Text, TextInput, Title } from '@mantine/core'
 import { useDebouncedValue } from '@mantine/hooks'
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import CadastroCliente from '../componentes/CadastroCliente'
 import { IconeBusca, IconeMais, IconeSeta } from '../componentes/Icones'
 import Iniciais from '../componentes/Iniciais'
@@ -11,7 +11,8 @@ import { LIMITE_LISTA, buscarClientes, situacaoDe, useClientesAoVivo, type Clien
 import { mascararCpf } from '../lib/cpf'
 
 export default function Clientes() {
-  const [busca, setBusca] = useState('')
+  const [parametros] = useSearchParams()
+  const [busca, setBusca] = useState(() => parametros.get('busca') ?? '')
   const [termo] = useDebouncedValue(busca, 300)
   const [clientes, setClientes] = useState<Cliente[] | null>(null)
   const [erro, setErro] = useState<string | null>(null)

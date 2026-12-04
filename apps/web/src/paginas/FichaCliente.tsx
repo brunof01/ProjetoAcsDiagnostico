@@ -1,11 +1,13 @@
-// Ficha do cliente: dados, situação e as ações do operador (editar nome, resetar senha, bloquear e excluir).
+// Ficha do cliente: dados, situação, as ações do operador (editar nome, resetar senha, bloquear e excluir) e o histórico de diagnósticos.
 
 import { Alert, Anchor, Badge, Button, Center, Group, Loader, Modal, Stack, Text, TextInput, Title } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
+import BotaoVoltar from '../componentes/BotaoVoltar'
 import CodigoDiagnostico from '../componentes/CodigoDiagnostico'
 import Confirmacao from '../componentes/Confirmacao'
+import HistoricoDiagnosticos from '../componentes/HistoricoDiagnosticos'
 import Iniciais from '../componentes/Iniciais'
 import SenhaTemporaria from '../componentes/SenhaTemporaria'
 import {
@@ -76,9 +78,10 @@ export default function FichaCliente() {
     navegar('/clientes', { replace: true })
   }
 
-  const voltar = (
+  const caminho = (
     <Group gap={8}>
-      <Anchor component={Link} to="/clientes" fw={600} size="sm">
+      <BotaoVoltar acima="/clientes" />
+      <Anchor component={Link} to="/clientes" fw={600} size="sm" ml={4}>
         Clientes
       </Anchor>
       <Text c="dimmed" size="sm">
@@ -100,7 +103,7 @@ export default function FichaCliente() {
   if (erro || !cliente) {
     return (
       <Stack>
-        {voltar}
+        {caminho}
         <Alert color={erro ? 'red' : 'yellow'}>{erro ?? 'Cliente não encontrado. Ele pode ter sido excluído.'}</Alert>
       </Stack>
     )
@@ -110,7 +113,7 @@ export default function FichaCliente() {
 
   return (
     <Stack gap="lg">
-      {voltar}
+      {caminho}
 
       <Group justify="space-between" align="center">
         <Group gap="md" wrap="nowrap">
@@ -149,6 +152,8 @@ export default function FichaCliente() {
       </Group>
 
       {cliente.ativo && <CodigoDiagnostico clienteId={cliente.id} />}
+
+      <HistoricoDiagnosticos clienteId={cliente.id} />
 
       <Modal opened={acao === 'nome'} onClose={fechar} title="Editar nome">
         <EditarNome

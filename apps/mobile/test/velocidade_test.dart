@@ -9,11 +9,13 @@ import 'package:flutter_test/flutter_test.dart';
 
 const _fase = Duration(milliseconds: 400);
 
-Future<HttpServer> _servidor({int statusDoUpload = HttpStatus.ok}) async {
+Future<HttpServer> _servidor({int statusDoDownload = HttpStatus.ok, int statusDoUpload = HttpStatus.ok}) async {
   final servidor = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
   servidor.listen((pedido) async {
     try {
-      if (pedido.uri.path == '/__down') {
+      if (pedido.uri.path == '/__down' && statusDoDownload != HttpStatus.ok) {
+        pedido.response.statusCode = statusDoDownload;
+      } else if (pedido.uri.path == '/__down') {
         final total = int.parse(pedido.uri.queryParameters['bytes']!);
         pedido.response.contentLength = total;
         for (var enviado = 0; enviado < total; enviado += 65536) {
@@ -63,6 +65,21 @@ void main() {
     expect(json['status'], 'parcial');
     expect(json['erro'], {'codigo': 'upload_falhou'});
     expect((json['dados']! as Map).containsKey('upload_mbps'), isFalse);
+  });
+
+  test('download barrado pelo limite do servidor (429) sai como limite_do_servidor, com o upload medido', () async {
+    final json = await _medir(_endereco(await _servidor(statusDoDownload: HttpStatus.tooManyRequests)));
+    expect(json['status'], 'parcial');
+    expect(json['erro'], {'codigo': 'limite_do_servidor'});
+    final dados = json['dados']! as Map;
+    expect(dados.containsKey('download_mbps'), isFalse);
+    expect(dados['upload_mbps'], greaterThan(0));
+  });
+
+  test('download recusado por outro motivo continua como download_falhou', () async {
+    final json = await _medir(_endereco(await _servidor(statusDoDownload: HttpStatus.internalServerError)));
+    expect(json['status'], 'parcial');
+    expect(json['erro'], {'codigo': 'download_falhou'});
   });
 
   test('servidor fora do ar sai como erro, sem dados', () async {

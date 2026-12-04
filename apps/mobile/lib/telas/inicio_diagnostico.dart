@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 
 import '../componentes/aviso.dart';
+import '../componentes/aviso_dados_moveis.dart';
 import '../componentes/botao_carregando.dart';
 import '../componentes/estrutura_orbita.dart';
 import '../core/conta.dart';
@@ -52,7 +53,11 @@ class _TelaInicioDiagnosticoState extends State<TelaInicioDiagnostico> {
     var dadosMoveis = UsoDadosMoveis.semRedeMovel;
     if (precisaConfirmarDadosMoveis(widget.testes) && await widget.emDadosMoveis()) {
       if (!mounted) return;
-      final fazer = await showDialog<bool>(context: context, builder: (_) => const _AvisoDadosMoveis());
+      final fazer = await showDialog<bool>(
+        context: context,
+        builder: (_) =>
+            const AvisoDadosMoveis(recusar: 'Pular velocidade', complemento: 'Os outros testes gastam muito pouco.'),
+      );
       if (fazer == null) return;
       dadosMoveis = fazer ? UsoDadosMoveis.confirmado : UsoDadosMoveis.recusado;
     }
@@ -122,24 +127,6 @@ class _TelaInicioDiagnosticoState extends State<TelaInicioDiagnostico> {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _AvisoDadosMoveis extends StatelessWidget {
-  const _AvisoDadosMoveis();
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('Você está usando dados móveis'),
-      content: const Text(
-        'O teste de velocidade pode gastar algumas centenas de MB do seu plano. Os outros testes gastam muito pouco.',
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Pular velocidade')),
-        FilledButton(onPressed: () => Navigator.of(context).pop(true), child: const Text('Fazer o teste')),
-      ],
     );
   }
 }

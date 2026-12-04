@@ -14,7 +14,7 @@ export default function Login() {
   const [erro, setErro] = useState<string | null>(null)
   const [enviando, setEnviando] = useState(false)
 
-  if (!carregando && operador) return <Navigate to="/clientes" replace />
+  if (!carregando && operador) return <Navigate to="/" replace />
 
   async function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault()

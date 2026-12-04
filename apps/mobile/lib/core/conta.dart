@@ -3,6 +3,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'cpf.dart';
+import 'historico_rapido.dart';
 
 class StatusCliente {
   const StatusCliente({
@@ -111,4 +112,7 @@ Future<({String nome, String? telefone})> buscarProvedor() async {
   }
 }
 
-Future<void> sair() => _supabase.auth.signOut();
+Future<void> sair() async {
+  await apagarTestesRapidos();
+  await _supabase.auth.signOut();
+}
