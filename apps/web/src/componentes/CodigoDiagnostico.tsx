@@ -1,6 +1,6 @@
 // Quadro "Diagnóstico com código" da ficha: gera o código e acompanha a sessão ao vivo, com o trilho de etapas.
 
-import { Alert, Button, Group, Loader, Stack, Text, Title } from '@mantine/core'
+import { Alert, Button, CopyButton, Group, Loader, Stack, Text, Title } from '@mantine/core'
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import {
@@ -155,6 +155,13 @@ export default function CodigoDiagnostico({ clienteId }: { clienteId: string }) 
                 </span>
               ))}
             </Group>
+            <CopyButton value={sessao.codigo}>
+              {({ copied, copy }) => (
+                <Button ml={6} variant={copied ? 'filled' : 'light'} onClick={copy}>
+                  {copied ? 'Copiado' : 'Copiar'}
+                </Button>
+              )}
+            </CopyButton>
             <span style={{ flexGrow: 1 }} />
             <Contagem expiraEm={prazoDoCodigo(sessao)} />
           </Group>

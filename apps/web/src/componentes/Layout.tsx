@@ -23,7 +23,9 @@ export default function Layout() {
   return (
     <div className="acs-moldura">
       <nav className="acs-doca" aria-label="Menu">
-        <Marca />
+        <Link to="/" className="acs-doca-marca" aria-label="Ir para o início" title="Início">
+          <Marca />
+        </Link>
         <Link
           to="/"
           className="acs-doca-item"
