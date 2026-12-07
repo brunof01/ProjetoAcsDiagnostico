@@ -1,5 +1,3 @@
-// Dados do dashboard do Início e da lista de clientes: os diagnósticos do período (de todos os clientes ou de um só) e o último de cada cliente, com as medidas e os pontos de atenção de cada um, e a situação dos clientes.
-
 import { situacaoDe, type Cliente } from './clientes'
 import type {
   DadosConexao,
@@ -37,7 +35,6 @@ export type DiagnosticoDoPainel = {
   aparelho?: string
   medidas: Medidas
   achados: Achado[]
-  /** Regras que apareceram, sem repetir, para contar os pontos de atenção mais comuns. */
   regras: Regra[]
 }
 
@@ -45,10 +42,8 @@ export type OpcaoCliente = { id: string; nome: string }
 
 export type DadosDashboard = {
   diagnosticos: DiagnosticoDoPainel[]
-  /** Contagem por situação; só vem na visão de todos os clientes. */
   situacaoClientes: { texto: string; quantidade: number }[] | null
   totalClientes: number | null
-  /** Verdadeiro se o período tinha mais linhas do que o painel carrega de uma vez. */
   cortado: boolean
 }
 
@@ -59,15 +54,16 @@ const SITUACOES = ['Ativo', 'Aguardando troca de senha', 'Senha temporária expi
 const COLUNAS_SESSAO = 'id, status, aparelho, criado_em, iniciado_em, finalizado_em, cliente:clientes(id, nome)'
 const COLUNAS_RESULTADO = 'id, sessao_id, tipo, status, dados, erro, iniciado_em, concluido_em'
 
-type Pagina<T> = PromiseLike<{ data: T[] | null; error: unknown }>
+type Pagina = PromiseLike<{ data: unknown; error: unknown }>
 
-async function todasAsLinhas<T>(pedir: (de: number, ate: number) => Pagina<T>) {
+async function todasAsLinhas<T>(pedir: (de: number, ate: number) => Pagina) {
   const linhas: T[] = []
   for (let de = 0; de < LIMITE_LINHAS; de += TAMANHO_PAGINA) {
     const { data, error } = await pedir(de, de + TAMANHO_PAGINA - 1)
     if (error) throw new Error(FALHA)
-    linhas.push(...(data ?? []))
-    if (!data || data.length < TAMANHO_PAGINA) return { linhas, cortado: false }
+    const pagina = (data ?? []) as T[]
+    linhas.push(...pagina)
+    if (pagina.length < TAMANHO_PAGINA) return { linhas, cortado: false }
   }
   return { linhas, cortado: true }
 }
@@ -116,7 +112,7 @@ export async function carregarDashboard(dias: Periodo, clienteId: string | null)
       .select(clienteId ? `${COLUNAS_RESULTADO}, sessoes_diagnostico!inner(cliente_id)` : COLUNAS_RESULTADO)
       .gte('recebido_em', inicio)
     if (clienteId) consulta = consulta.eq('sessoes_diagnostico.cliente_id', clienteId)
-    return consulta.order('iniciado_em').range(de, ate) as unknown as Pagina<LinhaResultado>
+    return consulta.order('iniciado_em').range(de, ate)
   })
 
   const porSessao = new Map<string, Resultado[]>()
@@ -142,7 +138,6 @@ export async function carregarDashboard(dias: Periodo, clienteId: string | null)
   return { diagnosticos, situacaoClientes, totalClientes, cortado: sessoes.cortado || resultados.cortado }
 }
 
-/** O diagnóstico mais recente de cada cliente da lista; quem nunca fez um fica de fora do mapa. */
 export async function buscarUltimosDiagnosticos(clienteIds: string[]): Promise<Map<string, DiagnosticoDoPainel>> {
   const ultimos = new Map<string, DiagnosticoDoPainel>()
   if (clienteIds.length === 0) return ultimos
