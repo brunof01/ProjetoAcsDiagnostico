@@ -19,7 +19,7 @@ import Confirmacao from './Confirmacao'
 
 type Acao = 'gerar' | 'cancelar'
 
-// Cor clara de cada status para ler sobre o fundo azul-marinho do quadro.
+// Cor clara de cada status para ler sobre o fundo em degradê azul e turquesa do quadro.
 const COR_NO_BLOCO: Record<StatusSessao, string> = {
   aguardando: '#7fd3f7',
   conectado: '#7fe0ee',
@@ -93,7 +93,7 @@ export default function CodigoDiagnostico({ clienteId }: { clienteId: string }) 
           <Title order={2} fz={20} c="white">
             Diagnóstico com código
           </Title>
-          <Loader size="sm" color="laranja" />
+          <Loader size="sm" color="white" />
         </Group>
       </section>
     )
@@ -186,7 +186,7 @@ export default function CodigoDiagnostico({ clienteId }: { clienteId: string }) 
               {sessao.status === 'em_execucao' ? 'Acompanhar resultados' : 'Ver resultados'}
             </Button>
           )}
-          <Button size="md" loading={enviando} onClick={() => pedir('gerar')}>
+          <Button size="md" variant="white" loading={enviando} onClick={() => pedir('gerar')}>
             {ativa ? 'Gerar novo código' : 'Gerar código'}
           </Button>
           {ativa && (
@@ -261,7 +261,7 @@ function Contagem({ expiraEm }: { expiraEm: string }) {
   }
   const minutos = Math.floor(restante / 60)
   const segundos = String(restante % 60).padStart(2, '0')
-  const cor = restante <= 60 ? '#ff9a9a' : '#f7851e'
+  const cor = restante <= 60 ? '#ff9a9a' : '#5ee6d6'
   return (
     <div className="acs-anel" style={{ borderTopColor: cor, borderRightColor: cor }} role="timer">
       <Text fw={800} fz={20} c={restante <= 60 ? '#ff9a9a' : 'white'}>

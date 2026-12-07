@@ -1,4 +1,4 @@
-// Ficha do cliente: dados, situação, as ações do operador (editar nome, resetar senha, bloquear e excluir) e o histórico de diagnósticos.
+// Ficha do cliente: dados, situação, as ações do operador (editar nome, resetar senha, bloquear e excluir), o atalho para o dashboard dele e o histórico de diagnósticos.
 
 import { Alert, Anchor, Badge, Button, Center, Group, Loader, Modal, Stack, Text, TextInput, Title } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
@@ -148,6 +148,9 @@ export default function FichaCliente() {
         </Button>
         <Button variant="default" c="red.8" onClick={() => setAcao('exclusao')}>
           Excluir
+        </Button>
+        <Button variant="default" component={Link} to={`/?cliente=${cliente.id}`}>
+          Ver no dashboard
         </Button>
       </Group>
 

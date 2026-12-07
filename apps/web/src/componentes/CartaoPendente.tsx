@@ -13,9 +13,9 @@ export default function CartaoPendente({ rotulo, emAndamento }: Props) {
             {rotulo}
           </Title>
           <Badge
-            color={emAndamento ? 'azul' : 'gray'}
+            color={emAndamento ? 'oceano' : 'gray'}
             variant="light"
-            leftSection={emAndamento ? <Loader size={10} color="azul" /> : undefined}
+            leftSection={emAndamento ? <Loader size={10} color="oceano" /> : undefined}
             style={{ flexShrink: 0 }}
           >
             {emAndamento ? 'Testando' : 'Na fila'}

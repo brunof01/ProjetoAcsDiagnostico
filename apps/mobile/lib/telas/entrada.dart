@@ -96,8 +96,8 @@ class _TelaAviso extends StatelessWidget {
   Widget build(BuildContext context) {
     final destaque = switch (tipo) {
       _TipoAviso.erro => const Color(0xFFFF9A9A),
-      _TipoAviso.alerta => corLaranjaClaro,
-      _TipoAviso.neutro => const Color(0xFFB8C7DA),
+      _TipoAviso.alerta => const Color(0xFFFFB36B),
+      _TipoAviso.neutro => corTextoNoTopo,
     };
     final voltar = rotulo == 'Voltar';
     return EstruturaOrbita(

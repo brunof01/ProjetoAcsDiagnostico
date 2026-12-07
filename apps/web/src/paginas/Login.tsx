@@ -33,9 +33,9 @@ export default function Login() {
     <Flex mih="100vh" p={20} gap={20} wrap="wrap" style={{ boxSizing: 'border-box' }}>
       <Box className="acs-destaque" p={48} style={{ flex: '1 1 420px', minHeight: 320 }}>
         <span className="acs-orbita" style={{ width: 520, height: 520, right: -200, top: -160, border: '1px solid rgba(255,255,255,.14)' }} />
-        <span className="acs-orbita" style={{ width: 340, height: 340, right: -110, top: -70, border: '1px solid rgba(247,133,30,.55)' }} />
-        <span className="acs-orbita" style={{ width: 14, height: 14, right: 216, top: 96, background: '#f7851e' }} />
-        <span className="acs-orbita" style={{ width: 180, height: 180, left: -60, bottom: -60, border: '1px solid rgba(76,194,245,.45)' }} />
+        <span className="acs-orbita" style={{ width: 340, height: 340, right: -110, top: -70, border: '1px solid rgba(94,230,214,.55)' }} />
+        <span className="acs-orbita" style={{ width: 14, height: 14, right: 216, top: 96, background: '#5ee6d6' }} />
+        <span className="acs-orbita" style={{ width: 180, height: 180, left: -60, bottom: -60, border: '1px solid rgba(132,176,244,.45)' }} />
         <Stack justify="space-between" h="100%" pos="relative" gap="xl">
           <Flex align="center" gap="sm">
             <Marca />

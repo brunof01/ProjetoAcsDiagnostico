@@ -1,4 +1,4 @@
-// Círculo com borda laranja e as iniciais do primeiro e do último nome do cliente.
+// Círculo com borda azul e as iniciais do primeiro e do último nome do cliente.
 
 type Props = { nome: string; tamanho?: number }
 
