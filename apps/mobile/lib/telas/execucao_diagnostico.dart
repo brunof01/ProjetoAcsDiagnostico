@@ -102,7 +102,7 @@ class _TelaExecucaoDiagnosticoState extends State<TelaExecucaoDiagnostico> {
                     value: total == 0 ? 0 : feitos / total,
                     strokeWidth: 7,
                     strokeCap: StrokeCap.round,
-                    color: _erro == null ? corLaranja : corLaranjaClaro,
+                    color: _erro == null ? corTurquesaClaro : const Color(0xFFFFB36B),
                     backgroundColor: const Color(0x1FFFFFFF),
                     semanticsLabel: 'Andamento do diagnóstico',
                   ),
@@ -129,7 +129,7 @@ class _TelaExecucaoDiagnosticoState extends State<TelaExecucaoDiagnostico> {
                   const SizedBox(height: 6),
                   Text(
                     'Não feche o app até terminar.',
-                    style: tema.textTheme.bodyMedium?.copyWith(color: corTextoNoMarinho),
+                    style: tema.textTheme.bodyMedium?.copyWith(color: corTextoNoTopo),
                   ),
                 ],
               ],
@@ -210,9 +210,10 @@ class _Concluido extends StatelessWidget {
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
     return Scaffold(
-      backgroundColor: corMarinho,
+      backgroundColor: corTopo,
       body: Stack(
         children: [
+          const Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(gradient: degradeTopo))),
           const Orbitas(),
           SafeArea(
             child: Column(
@@ -239,7 +240,7 @@ class _Concluido extends StatelessWidget {
                           Text(
                             'O seu provedor já recebeu os resultados.',
                             textAlign: TextAlign.center,
-                            style: tema.textTheme.bodyLarge?.copyWith(color: corTextoNoMarinho),
+                            style: tema.textTheme.bodyLarge?.copyWith(color: corTextoNoTopo),
                           ),
                         ],
                       ),

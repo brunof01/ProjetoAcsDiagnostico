@@ -1,4 +1,4 @@
-// Marca do painel: quadrado laranja com o ícone de Wi-Fi.
+// Marca do painel: quadrado com o ícone de Wi-Fi, branco no tema claro e em degradê azul e turquesa no escuro.
 
 import { IconeWifi } from './Icones'
 

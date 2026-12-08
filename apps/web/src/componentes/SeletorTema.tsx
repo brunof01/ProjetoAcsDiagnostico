@@ -15,11 +15,11 @@ export default function SeletorTema({ naDoca = false }: Props) {
     <ActionIcon
       size={48}
       variant={naDoca ? 'subtle' : 'default'}
-      color={naDoca ? 'laranja' : undefined}
+      color={naDoca ? 'gray' : undefined}
       aria-label={rotulo}
       title={rotulo}
       onClick={() => setColorScheme(escuro ? 'light' : 'dark')}
-      style={naDoca ? { color: '#ffb36b', background: 'rgba(255, 255, 255, 0.08)' } : undefined}
+      style={naDoca ? { color: 'var(--acs-doca-icone)', background: 'rgb(255 255 255 / 14%)' } : undefined}
     >
       {escuro ? <IconeLua tamanho={22} /> : <IconeSol tamanho={22} />}
     </ActionIcon>

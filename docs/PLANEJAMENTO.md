@@ -56,7 +56,7 @@ O suporte técnico de um provedor de internet enxerga o roteador do cliente (via
 | D30 | Envio dos resultados | Um teste por vez, assim que termina, com nova tentativa se falhar |
 | D31 | Tempo real | Supabase Realtime (Postgres Changes) |
 | D32 | Interpretação | Regras simples no painel web |
-| D33 | Dashboard | Início (busca de cliente; vai receber os dashboards) + Diagnósticos (em andamento e histórico por período) + ficha do cliente com histórico + sessão ao vivo |
+| D33 | Dashboard | Início (busca de cliente e o dashboard, com todos os clientes ou um só, em 7, 30 ou 90 dias) + Diagnósticos (em andamento e histórico por período) + lista de clientes com o último diagnóstico de cada um + ficha do cliente com histórico + sessão ao vivo |
 | D34 | Comparar diagnósticos | Fora do MVP |
 | D35 | Hospedagem do painel | Cloudflare desde o início, conectada ao repositório |
 | D36 | Distribuição do app | Cabo para desenvolver + APK direto para testadores |
@@ -66,13 +66,13 @@ O suporte técnico de um provedor de internet enxerga o roteador do cliente (via
 | D40 | Alvo da latência até a internet | 8.8.8.8 (Google) + 1.1.1.1 (Cloudflare) |
 | D41 | Repositório existente | Transformar `ProjetoAcsDiagnosticoMobile` no monorepo, movendo o Flutter para `apps/mobile` (seção 8.1) |
 | D42 | Componentes do painel | Mantine: formulários, tabelas, janelas e avisos prontos, sem Tailwind e sem copiar componentes para o repositório |
-| D43 | Visual do app e do painel | Visual "Órbita" com as cores "Fibra", o mesmo no app e no painel: azul-marinho (`#0B1F3A`) no topo, com anéis decorativos, laranja (`#F7851E`) nas ações, cartões e botões bem arredondados, temas claro e escuro. A marca é o quadrado laranja com o Wi-Fi azul-marinho, no login, no ícone e na abertura do app e na doca do painel. Fonte do sistema (Roboto) no app e Sora no painel |
+| D43 | Visual do app e do painel | Visual "Órbita" com as cores "Oceano" (escolhidas pela equipe em 06/12/2026), o mesmo no app e no painel: degradê do azul (`#1F6FEB`) ao turquesa (`#12B5A5`) no topo das telas e na doca do painel, com anéis decorativos, azul nas ações, cartões e botões bem arredondados, temas claro (fundo azulado com um tom de cinza) e escuro. A marca é o Wi-Fi branco sobre o degradê no ícone do app e do painel; nas telas, o quadrado branco com o Wi-Fi azul. Fonte do sistema (Roboto) no app e Sora no painel |
 | D44 | Tema claro e escuro | No app e no painel: começa igual ao tema do sistema; a pessoa escolhe Claro ou Escuro, e a escolha fica guardada no aparelho ou no navegador |
 | D45 | Fim do diagnóstico no app | Só a confirmação de que terminou e de que o provedor recebeu os resultados; sem resumo nem interpretação para o cliente (a interpretação fica no painel, D32) |
 | D46 | Contrato no app | Modelo Dart do resultado escrito à mão e conferido por testes automáticos contra `contracts/examples/`, sem validar JSON Schema dentro do app; o banco recusa tipo, status e tamanho fora do contrato |
 | D47 | Verificação automática dos PRs | GitHub Actions roda `flutter analyze` e `flutter test` do app, lint e build do painel e a validação do contrato em todo PR para a `dev`, dentro da cota grátis do GitHub. No repositório privado do plano Free a verificação não pode ser obrigatória: PR com ✗ não é mergeado por combinado da equipe |
 | D48 | Traceroute no MVP | Entra no diagnóstico, até 8.8.8.8, porque a IXC o lista entre os testes principais. Pings de alcance limitado (1 a 20 saltos) em paralelo e um ping direto a cada roteador descoberto, em cerca de 5 s; cada salto guarda só número, IP e tempo |
-| D49 | Gráficos do painel | Barras simples em CSS, sem biblioteca de gráficos (a Recharts pesaria uns 100 KB a mais para barras que o CSS já resolve) |
+| D49 | Gráficos do painel | Barras simples em CSS e, no dashboard do Início, linhas e colunas desenhadas em SVG, sem biblioteca de gráficos (a Recharts pesaria uns 100 KB a mais para o que o CSS e o SVG já resolvem) |
 | D50 | Identificador do app | `dev.acsdiag.app`, trocado antes dos testes em vários aparelhos (e não na Etapa 5), porque depois de instalado nos celulares dos testadores a troca vira um app novo |
 
 ---
@@ -474,14 +474,14 @@ Não há servidor próprio. O backend é composto por:
 
 ### 5.2 Painel web: React + Vite + TypeScript (D4)
 
-Gera um site estático (HTML, JS, CSS), sem servidor próprio. Os componentes de tela vêm do Mantine (D42). Os gráficos da Etapa 4 são barras simples em CSS (velocidade, latências, redes por canal), sem biblioteca de gráficos, que pesaria uns 100 KB a mais no painel.
+Gera um site estático (HTML, JS, CSS), sem servidor próprio. Os componentes de tela vêm do Mantine (D42). Os gráficos da Etapa 4 são barras simples em CSS (velocidade, latências, redes por canal) e, no dashboard do Início, linhas e colunas em SVG, sem biblioteca de gráficos, que pesaria uns 100 KB a mais no painel.
 
 **Telas (D33):**
 
 | Tela | Conteúdo |
 |---|---|
 | **Login** | E-mail e senha do operador. Qualquer recusa, inclusive de uma conta de cliente, mostra a mesma mensagem ("E-mail ou senha incorretos"), para não revelar quais contas existem |
-| **Início** | Busca de cliente por CPF ou nome; é onde vão entrar os dashboards |
+| **Início** | Busca de cliente por CPF ou nome e o dashboard: diagnósticos por dia, resultado dos diagnósticos, velocidade, latência, pontos de atenção mais comuns, sinal do Wi-Fi, rede usada, aparelhos e situação dos clientes; escolhendo um cliente, o histórico e o último diagnóstico dele |
 | **Diagnósticos** | Os em andamento, ao vivo, e o histórico de todos os clientes no período escolhido (hoje, 7 ou 30 dias), com status e a velocidade medida |
 | **Clientes** | Lista com CPF mascarado (`***.456.789-**`) e nome; botão "Cadastrar cliente" |
 | **Ficha do cliente** | Nome, CPF mascarado, situação (ativo, bloqueado, aguardando troca de senha); ações (resetar senha, bloquear, editar nome, excluir); botão **Gerar código**; histórico de diagnósticos |
@@ -1042,6 +1042,7 @@ O `docs/PLANEJAMENTO.md` no repositório é a versão oficial. O artifact e o do
 - [x] Histórico de diagnósticos na ficha do cliente, com a velocidade de cada um
 - [x] Página Diagnósticos (em andamento e histórico por período) e tela inicial com a busca de cliente, onde vão entrar os dashboards
 - [x] Gráficos simples: barras de velocidade, latências e redes por canal
+- [x] Dashboard no Início, com todos os clientes ou um só, e o último diagnóstico de cada cliente na lista de clientes
 
 **Backend**
 

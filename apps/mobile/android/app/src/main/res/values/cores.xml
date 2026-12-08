@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Cores da marca usadas no ícone e na abertura do app. -->
 <resources>
-    <color name="laranja">#F7851E</color>
-    <color name="marinho">#0B1F3A</color>
-    <color name="fundo_abertura">#EEF2F7</color>
+    <color name="azul">#1F6FEB</color>
+    <color name="turquesa">#12B5A5</color>
+    <color name="branco">#FFFFFF</color>
+    <color name="fundo_abertura">#D6DBE5</color>
 </resources>

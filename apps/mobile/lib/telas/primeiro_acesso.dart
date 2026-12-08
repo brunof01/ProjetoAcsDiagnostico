@@ -76,7 +76,7 @@ class _TelaPrimeiroAcessoState extends State<TelaPrimeiroAcesso> {
       acoes: [
         TextButton(
           onPressed: sair,
-          style: TextButton.styleFrom(foregroundColor: corLaranjaClaro, backgroundColor: const Color(0x1FFFFFFF)),
+          style: TextButton.styleFrom(foregroundColor: corTurquesaClaro, backgroundColor: const Color(0x1FFFFFFF)),
           child: const Text('Sair'),
         ),
       ],

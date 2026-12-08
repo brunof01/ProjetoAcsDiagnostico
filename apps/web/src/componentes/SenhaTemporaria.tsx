@@ -16,7 +16,7 @@ export default function SenhaTemporaria({ senha, aoConcluir }: Props) {
         py={14}
         pl={20}
         pr={14}
-        style={{ borderRadius: 20, background: 'var(--acs-marinho)' }}
+        style={{ borderRadius: 20, background: 'var(--acs-degrade-forte)' }}
       >
         <Text ff="monospace" fz={26} fw={700} lts={2} c="white">
           {senha}

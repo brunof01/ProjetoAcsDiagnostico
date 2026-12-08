@@ -100,7 +100,7 @@ class _Caixa extends StatelessWidget {
         : daVez
             ? esquema.onSurface
             : digito.isNotEmpty
-                ? corLaranja
+                ? corAzul
                 : esquema.outline;
     return AnimatedContainer(
       duration: const Duration(milliseconds: 150),
