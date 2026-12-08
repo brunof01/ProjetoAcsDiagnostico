@@ -15,7 +15,39 @@ import { numero } from './formato'
 
 export type Nivel = 'bom' | 'atencao' | 'problema' | 'indisponivel'
 
-export type Achado = { nivel: 'atencao' | 'problema'; mensagem: string }
+/** regra: qual regra gerou o achado, para contar os mais comuns no dashboard. */
+export type Achado = { nivel: 'atencao' | 'problema'; mensagem: string; regra: Regra }
+
+export type Regra =
+  | 'dados_moveis'
+  | 'vpn'
+  | 'sinal_fraco'
+  | 'faixa_lenta'
+  | 'canal_congestionado'
+  | 'latencia_local'
+  | 'sem_resposta'
+  | 'perda_so_roteador'
+  | 'perda'
+  | 'oscilacao'
+  | 'dns_lento'
+  | 'dns_falhou'
+  | 'teste_falhou'
+
+export const REGRAS: Record<Regra, string> = {
+  dados_moveis: 'Em dados móveis',
+  vpn: 'VPN ligada',
+  sinal_fraco: 'Sinal Wi-Fi fraco',
+  faixa_lenta: 'Na faixa de 2,4 GHz',
+  canal_congestionado: 'Canal congestionado',
+  latencia_local: 'Latência alta na rede local',
+  sem_resposta: 'Sem resposta',
+  perda_so_roteador: 'Perda só até o roteador',
+  perda: 'Perda de pacotes',
+  oscilacao: 'Oscilação (jitter)',
+  dns_lento: 'DNS lento',
+  dns_falhou: 'Site não encontrado no DNS',
+  teste_falhou: 'Teste que falhou',
+}
 
 export type Avaliacao = { nivel: Nivel; achados: Achado[]; nota?: string }
 
@@ -154,7 +186,7 @@ export function avaliar(resultado: Resultado, contexto: Contexto): Avaliacao {
       if (resultado.status === 'erro') return { nivel: 'indisponivel', achados: [], nota: motivo }
       nota = motivo
     } else {
-      achados.push({ nivel: 'problema', mensagem: textoDoErro(codigo) })
+      achados.push({ nivel: 'problema', mensagem: textoDoErro(codigo), regra: 'teste_falhou' })
     }
   }
   if (resultado.dados) achados.push(...regras(resultado, contexto))
@@ -165,25 +197,25 @@ export function avaliar(resultado: Resultado, contexto: Contexto): Avaliacao {
 
 function regras(resultado: Resultado, contexto: Contexto): Achado[] {
   const achados: Achado[] = []
-  const atencao = (mensagem: string) => achados.push({ nivel: 'atencao', mensagem })
-  const problema = (mensagem: string) => achados.push({ nivel: 'problema', mensagem })
+  const atencao = (regra: Regra, mensagem: string) => achados.push({ nivel: 'atencao', mensagem, regra })
+  const problema = (regra: Regra, mensagem: string) => achados.push({ nivel: 'problema', mensagem, regra })
 
   switch (resultado.tipo) {
     case 'conexao': {
       const dados = resultado.dados as DadosConexao
       if (dados.tipo_conexao === 'movel') {
-        atencao('Conectado em dados móveis: o diagnóstico de Wi-Fi não se aplica. Peça para o cliente conectar no Wi-Fi.')
+        atencao('dados_moveis', 'Conectado em dados móveis: o diagnóstico de Wi-Fi não se aplica. Peça para o cliente conectar no Wi-Fi.')
       }
-      if (dados.vpn_ativa) atencao('VPN ligada: os testes passam pela VPN e podem não mostrar a rede do provedor.')
+      if (dados.vpn_ativa) atencao('vpn', 'VPN ligada: os testes passam pela VPN e podem não mostrar a rede do provedor.')
       break
     }
     case 'wifi_atual': {
       const dados = resultado.dados as DadosWifiAtual
       if (dados.rssi_dbm !== undefined && dados.rssi_dbm < LIMITES.sinalFracoDbm) {
-        atencao(`Sinal fraco (${dados.rssi_dbm} dBm): aparelho longe do roteador ou com obstáculos.`)
+        atencao('sinal_fraco', `Sinal fraco (${dados.rssi_dbm} dBm): aparelho longe do roteador ou com obstáculos.`)
       }
       if (dados.faixa === '2.4' && dados.suporta_5ghz) {
-        atencao('Celular na faixa de 2,4 GHz, a mais lenta, embora aceite 5 GHz: pode ser migrado para a rede 5 GHz.')
+        atencao('faixa_lenta', 'Celular na faixa de 2,4 GHz, a mais lenta, embora aceite 5 GHz: pode ser migrado para a rede 5 GHz.')
       }
       break
     }
@@ -194,7 +226,7 @@ function regras(resultado: Resultado, contexto: Contexto): Achado[] {
       const noCanal = redes.filter((rede) => rede.faixa === faixa && (faixa === '2.4' ? Math.abs(rede.canal - canal) <= 4 : rede.canal === canal))
       if (noCanal.length >= LIMITES.redesNoCanal) {
         const onde = faixa === '2.4' ? 'no mesmo canal ou em canais sobrepostos' : 'no mesmo canal'
-        atencao(`Canal ${canal} congestionado: ${noCanal.length} redes vizinhas ${onde}. Recomenda-se trocar o canal no roteador.`)
+        atencao('canal_congestionado', `Canal ${canal} congestionado: ${noCanal.length} redes vizinhas ${onde}. Recomenda-se trocar o canal no roteador.`)
       }
       break
     }
@@ -204,35 +236,36 @@ function regras(resultado: Resultado, contexto: Contexto): Achado[] {
       const media = dados.rtt_ms?.media
       const jitter = dados.rtt_ms?.jitter
       if (dados.alvo === 'gateway' && media !== undefined && media > LIMITES.latenciaRoteadorMs) {
-        atencao(`Latência alta na rede local (${numero(media, 'ms')}): possível interferência no Wi-Fi ou roteador sobrecarregado.`)
+        atencao('latencia_local', `Latência alta na rede local (${numero(media, 'ms')}): possível interferência no Wi-Fi ou roteador sobrecarregado.`)
       }
-      if (dados.recebidos === 0) problema(`Sem resposta de ${ate}: todos os pacotes se perderam.`)
+      if (dados.recebidos === 0) problema('sem_resposta', `Sem resposta de ${ate}: todos os pacotes se perderam.`)
       else if (dados.perda_pct !== undefined && dados.perda_pct > LIMITES.perdaPct) {
         if (dados.alvo === 'gateway' && contexto.perdaAteInternet === 0) {
           atencao(
+            'perda_so_roteador',
             `Perda de ${numero(dados.perda_pct)}% dos pacotes até o roteador, mas nenhuma até a internet, que passa por ele: ` +
               'o roteador provavelmente responde ao ping com prioridade baixa.',
           )
-        } else problema(`Perda de ${numero(dados.perda_pct)}% dos pacotes até ${ate}: conexão instável.`)
+        } else problema('perda', `Perda de ${numero(dados.perda_pct)}% dos pacotes até ${ate}: conexão instável.`)
       }
       if (jitter !== undefined && jitter > LIMITES.jitterMs) {
-        atencao(`Oscilação de ${numero(jitter, 'ms')} até ${ate}: chamadas e jogos podem travar.`)
+        atencao('oscilacao', `Oscilação de ${numero(jitter, 'ms')} até ${ate}: chamadas e jogos podem travar.`)
       }
       break
     }
     case 'dns': {
       const dados = resultado.dados as DadosDns
       if (dados.tempo_medio_ms !== undefined && dados.tempo_medio_ms > LIMITES.dnsMs) {
-        atencao(`Resolução de nomes lenta (${numero(dados.tempo_medio_ms, 'ms')}): os sites demoram para começar a abrir.`)
+        atencao('dns_lento', `Resolução de nomes lenta (${numero(dados.tempo_medio_ms, 'ms')}): os sites demoram para começar a abrir.`)
       }
       const falhas = (dados.consultas ?? []).filter((consulta) => !consulta.sucesso).map((consulta) => consulta.dominio)
-      if (falhas.length) atencao(`Não conseguiu encontrar ${falhas.join(', ')}.`)
+      if (falhas.length) atencao('dns_falhou', `Não conseguiu encontrar ${falhas.join(', ')}.`)
       break
     }
     case 'velocidade': {
       const dados = resultado.dados as DadosVelocidade
       if (dados.jitter_ms !== undefined && dados.jitter_ms > LIMITES.jitterMs) {
-        atencao(`Oscilação de ${numero(dados.jitter_ms, 'ms')} durante o teste de velocidade: chamadas e jogos podem travar.`)
+        atencao('oscilacao', `Oscilação de ${numero(dados.jitter_ms, 'ms')} durante o teste de velocidade: chamadas e jogos podem travar.`)
       }
       break
     }

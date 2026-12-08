@@ -54,9 +54,9 @@ class _TelaEsqueciSenhaState extends State<TelaEsqueciSenha> {
                         height: 48,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          border: Border.all(color: corLaranja, width: 2.5),
+                          border: Border.all(color: corAzul, width: 2.5),
                         ),
-                        child: Icon(Icons.call_outlined, color: cores.laranjaTexto),
+                        child: Icon(Icons.call_outlined, color: cores.acentoTexto),
                       ),
                       const SizedBox(width: 14),
                       Expanded(
@@ -71,7 +71,7 @@ class _TelaEsqueciSenhaState extends State<TelaEsqueciSenha> {
                               const SizedBox(height: 4),
                               SelectableText(
                                 provedor.telefone!,
-                                style: tema.textTheme.titleLarge?.copyWith(color: cores.laranjaTexto),
+                                style: tema.textTheme.titleLarge?.copyWith(color: cores.acentoTexto),
                               ),
                             ],
                           ],

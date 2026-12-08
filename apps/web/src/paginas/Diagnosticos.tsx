@@ -1,8 +1,9 @@
 // Diagnósticos de todos os clientes: os em andamento, ao vivo, e o histórico do período escolhido, com a velocidade medida.
 
-import { Alert, Badge, Center, Group, Loader, Paper, SegmentedControl, Stack, Text, Title } from '@mantine/core'
+import { Alert, Anchor, Badge, Center, Group, Loader, Paper, SegmentedControl, Stack, Text, Title } from '@mantine/core'
 import { useCallback, useRef, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
+import BotaoVoltar from '../componentes/BotaoVoltar'
 import { IconeSeta } from '../componentes/Icones'
 import { LIMITE_LISTA, buscarDiagnosticos, useDiagnosticosAoVivo, type ItemDiagnostico } from '../lib/diagnosticos'
 import { numero, quando } from '../lib/formato'
@@ -57,6 +58,16 @@ export default function Diagnosticos() {
 
   return (
     <Stack gap="lg">
+      <Group gap={8}>
+        <BotaoVoltar acima="/" />
+        <Anchor component={Link} to="/" fw={600} size="sm" ml={4}>
+          Início
+        </Anchor>
+        <Text c="dimmed" size="sm">
+          / Diagnósticos
+        </Text>
+      </Group>
+
       <Title order={1} fz={32}>
         Diagnósticos
       </Title>

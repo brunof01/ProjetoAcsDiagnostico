@@ -1,4 +1,4 @@
-// Marca do app: o símbolo de Wi-Fi em azul-marinho num quadrado laranja de cantos arredondados.
+// Marca do app: o símbolo de Wi-Fi em azul num quadrado branco de cantos arredondados, para ler sobre o topo em degradê.
 
 import 'package:flutter/material.dart';
 
@@ -14,8 +14,8 @@ class Logo extends StatelessWidget {
     return Container(
       width: tamanho,
       height: tamanho,
-      decoration: BoxDecoration(color: corLaranja, borderRadius: BorderRadius.circular(tamanho * 0.3)),
-      child: Icon(Icons.wifi_rounded, size: tamanho * 0.55, color: corMarinho),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(tamanho * 0.3)),
+      child: Icon(Icons.wifi_rounded, size: tamanho * 0.55, color: corAzul),
     );
   }
 }

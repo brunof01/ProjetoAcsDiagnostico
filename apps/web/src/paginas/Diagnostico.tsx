@@ -117,12 +117,12 @@ export default function Diagnostico() {
       </Group>
 
       {sessao.status === 'em_execucao' && (
-        <Alert color="azul" icon={<Loader size={16} color="azul" />}>
+        <Alert color="oceano" icon={<Loader size={16} color="oceano" />}>
           O app está testando a conexão do cliente. Cada resultado aparece aqui assim que o teste termina.
         </Alert>
       )}
       {(sessao.status === 'aguardando' || sessao.status === 'conectado') && (
-        <Alert color="azul">O cliente ainda não tocou em Iniciar no app. Os resultados aparecem aqui assim que ele começar.</Alert>
+        <Alert color="oceano">O cliente ainda não tocou em Iniciar no app. Os resultados aparecem aqui assim que ele começar.</Alert>
       )}
       {sessao.status === 'interrompido' && <Alert color="orange">{status.texto}. Os resultados abaixo são os que chegaram.</Alert>}
 

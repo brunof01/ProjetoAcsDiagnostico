@@ -55,23 +55,26 @@ class _SemConfiguracao extends StatelessWidget {
   Widget build(BuildContext context) {
     final textos = Theme.of(context).textTheme;
     return Scaffold(
-      backgroundColor: corMarinho,
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(28),
-            child: Column(
-              children: [
-                const Icon(Icons.settings_outlined, size: 48, color: corLaranjaClaro),
-                const SizedBox(height: 20),
-                Text('ACS Diagnóstico', style: textos.headlineSmall?.copyWith(color: Colors.white)),
-                const SizedBox(height: 12),
-                Text(
-                  'App sem configuração. Preencha apps/mobile/env.json e rode com --dart-define-from-file=env.json.',
-                  textAlign: TextAlign.center,
-                  style: textos.bodyLarge?.copyWith(color: corTextoNoMarinho, height: 1.5),
-                ),
-              ],
+      backgroundColor: corTopo,
+      body: DecoratedBox(
+        decoration: const BoxDecoration(gradient: degradeTopo),
+        child: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(28),
+              child: Column(
+                children: [
+                  const Icon(Icons.settings_outlined, size: 48, color: corTurquesaClaro),
+                  const SizedBox(height: 20),
+                  Text('ACS Diagnóstico', style: textos.headlineSmall?.copyWith(color: Colors.white)),
+                  const SizedBox(height: 12),
+                  Text(
+                    'App sem configuração. Preencha apps/mobile/env.json e rode com --dart-define-from-file=env.json.',
+                    textAlign: TextAlign.center,
+                    style: textos.bodyLarge?.copyWith(color: corTextoNoTopo, height: 1.5),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

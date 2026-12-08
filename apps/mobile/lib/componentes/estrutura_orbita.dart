@@ -1,4 +1,4 @@
-// Estrutura das telas: topo azul-marinho com as órbitas e um cartão por cima com o conteúdo e, se houver, o botão de baixo.
+// Estrutura das telas: topo em degradê azul e turquesa com as órbitas e um cartão por cima com o conteúdo e, se houver, o botão de baixo.
 
 import 'package:flutter/material.dart';
 
@@ -74,7 +74,7 @@ class EstruturaOrbita extends StatelessWidget {
             right: 0,
             height: alturaTotal,
             child: Container(
-              color: corMarinho,
+              decoration: const BoxDecoration(gradient: degradeTopo),
               child: Stack(
                 clipBehavior: Clip.hardEdge,
                 children: [
@@ -135,7 +135,7 @@ class _Titulos extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (sobretitulo != null) ...[
-          Text(sobretitulo!, style: textos.bodyMedium?.copyWith(color: corTextoNoMarinho)),
+          Text(sobretitulo!, style: textos.bodyMedium?.copyWith(color: corTextoNoTopo)),
           const SizedBox(height: 6),
         ],
         if (titulo != null) Text(titulo!, style: textos.headlineMedium?.copyWith(color: Colors.white, height: 1.15)),
@@ -144,7 +144,7 @@ class _Titulos extends StatelessWidget {
   }
 }
 
-/// Anéis decorativos do topo azul-marinho.
+/// Anéis decorativos do topo.
 class Orbitas extends StatelessWidget {
   const Orbitas({super.key});
 
@@ -155,13 +155,13 @@ class Orbitas extends StatelessWidget {
         clipBehavior: Clip.none,
         children: [
           Positioned(right: -120, top: -90, child: _Anel(tamanho: 290, cor: Color(0x24FFFFFF))),
-          Positioned(right: -64, top: -34, child: _Anel(tamanho: 180, cor: Color(0x99F7851E))),
+          Positioned(right: -64, top: -34, child: _Anel(tamanho: 180, cor: Color(0x995EE6D6))),
           Positioned(
             right: 112,
             top: 56,
             child: SizedBox.square(
               dimension: 10,
-              child: DecoratedBox(decoration: BoxDecoration(color: corLaranja, shape: BoxShape.circle)),
+              child: DecoratedBox(decoration: BoxDecoration(color: corTurquesaClaro, shape: BoxShape.circle)),
             ),
           ),
         ],
@@ -186,7 +186,7 @@ class _Anel extends StatelessWidget {
   }
 }
 
-/// Botão redondo e translúcido usado no topo azul-marinho.
+/// Botão redondo e translúcido usado no topo.
 class BotaoNoTopo extends StatelessWidget {
   const BotaoNoTopo({
     super.key,
@@ -222,7 +222,7 @@ class BotaoTema extends StatelessWidget {
     return BotaoNoTopo(
       icone: escuro ? Icons.dark_mode_outlined : Icons.light_mode_outlined,
       dica: escuro ? 'Usar tema claro' : 'Usar tema escuro',
-      cor: corLaranjaClaro,
+      cor: corTurquesaClaro,
       aoTocar: () => escolherAparencia(escuro ? ThemeMode.light : ThemeMode.dark),
     );
   }
@@ -230,7 +230,7 @@ class BotaoTema extends StatelessWidget {
 
 /// Círculo de destaque com anéis em volta, usado nas telas de aviso e de início do diagnóstico.
 class SimboloOrbita extends StatelessWidget {
-  const SimboloOrbita({super.key, required this.icone, this.corIcone = corMarinho, this.corFundo = corLaranja});
+  const SimboloOrbita({super.key, required this.icone, this.corIcone = corTopo, this.corFundo = corTurquesaClaro});
 
   final IconData icone;
   final Color corIcone;

@@ -89,7 +89,7 @@ class _CartaoAcao extends StatelessWidget {
   final String descricao;
   final VoidCallback aoTocar;
 
-  /// Botão laranja cheio na ação principal; nas outras, só o contorno.
+  /// Botão azul cheio na ação principal; nas outras, só o contorno.
   final bool principal;
 
   @override
@@ -108,8 +108,8 @@ class _CartaoAcao extends StatelessWidget {
               Container(
                 width: 56,
                 height: 56,
-                decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: corLaranja, width: 3)),
-                child: Icon(icone, color: cores.laranjaTexto),
+                decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: corAzul, width: 3)),
+                child: Icon(icone, color: cores.acentoTexto),
               ),
               const SizedBox(width: 16),
               Expanded(
@@ -132,8 +132,8 @@ class _CartaoAcao extends StatelessWidget {
             child: Container(
               height: 52,
               decoration: ShapeDecoration(
-                color: principal ? corLaranja : null,
-                shape: StadiumBorder(side: principal ? BorderSide.none : const BorderSide(color: corLaranja, width: 2)),
+                color: principal ? corAzul : null,
+                shape: StadiumBorder(side: principal ? BorderSide.none : const BorderSide(color: corAzul, width: 2)),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -141,13 +141,13 @@ class _CartaoAcao extends StatelessWidget {
                   Text(
                     'Começar',
                     style: TextStyle(
-                      color: principal ? corMarinho : cores.laranjaTexto,
+                      color: principal ? Colors.white : cores.acentoTexto,
                       fontWeight: FontWeight.w700,
                       fontSize: 16,
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Icon(Icons.arrow_forward_rounded, color: principal ? corMarinho : cores.laranjaTexto, size: 20),
+                  Icon(Icons.arrow_forward_rounded, color: principal ? Colors.white : cores.acentoTexto, size: 20),
                 ],
               ),
             ),

@@ -153,6 +153,7 @@ Só duas pastas falam com o Supabase (banco, login, Edge Functions e Realtime).
 - `conta.ts`: login, saída e operador logado
 - `clientes.ts`: leitura, busca e ações sobre os clientes
 - `sessoes.ts`: código e sessão de diagnóstico
+- `dashboard.ts`: diagnósticos do período e último diagnóstico de cada cliente, para o dashboard e a lista de clientes
 - `funcoes.ts`: chamada às Edge Functions
 - `useTempoReal.ts`: escuta do Realtime
 
