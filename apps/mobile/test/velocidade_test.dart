@@ -55,6 +55,16 @@ void main() {
     expect(dados['rede_movel_confirmada'], false);
   });
 
+  test('avisa a medida parcial de cada fase, na ordem, enquanto mede', () async {
+    final avisos = <ProgressoVelocidade>[];
+    await testarVelocidade(servidor: _endereco(await _servidor()), duracaoPorFase: _fase, aoProgredir: avisos.add);
+    final fases = avisos.map((aviso) => aviso.fase).toList();
+    expect(fases.toSet(), {FaseVelocidade.latencia, FaseVelocidade.download, FaseVelocidade.upload});
+    expect(fases.lastIndexOf(FaseVelocidade.latencia), lessThan(fases.indexOf(FaseVelocidade.download)));
+    expect(fases.lastIndexOf(FaseVelocidade.download), lessThan(fases.indexOf(FaseVelocidade.upload)));
+    expect(avisos.every((aviso) => aviso.valor >= 0), isTrue);
+  });
+
   test('em dados móveis confirmados, o resultado registra a confirmação', () async {
     final json = await _medir(_endereco(await _servidor()), uso: UsoDadosMoveis.confirmado);
     expect((json['dados']! as Map)['rede_movel_confirmada'], true);

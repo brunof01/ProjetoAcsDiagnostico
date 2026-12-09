@@ -13,8 +13,6 @@ class TelaTermoDeUso extends StatelessWidget {
     final tema = Theme.of(context);
     return EstruturaOrbita(
       voltar: true,
-      alturaTopo: 190,
-      sobretitulo: 'ACS Diagnóstico',
       titulo: 'Termo de uso',
       corpo: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

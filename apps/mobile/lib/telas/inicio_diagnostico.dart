@@ -86,13 +86,11 @@ class _TelaInicioDiagnosticoState extends State<TelaInicioDiagnostico> {
 
   @override
   Widget build(BuildContext context) {
-    final tema = Theme.of(context);
     return PopScope(
       canPop: !_iniciando,
       child: EstruturaOrbita(
         voltar: !_iniciando,
-        alturaTopo: 290,
-        destaque: const SimboloOrbita(icone: Icons.wifi_rounded),
+        titulo: 'Pronto para começar',
         rodape: SizedBox(
           width: double.infinity,
           child: BotaoCarregando(rotulo: 'Iniciar', aoTocar: _iniciar, carregando: _iniciando),
@@ -100,8 +98,6 @@ class _TelaInicioDiagnosticoState extends State<TelaInicioDiagnostico> {
         corpo: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Pronto para começar', style: tema.textTheme.headlineSmall),
-            const SizedBox(height: 10),
             const _Item(
               icone: Icons.wifi,
               texto: 'O app vai medir a sua conexão (Wi-Fi, internet e velocidade) e enviar os resultados '

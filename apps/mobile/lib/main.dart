@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'componentes/abertura.dart';
 import 'core/aparencia.dart';
 import 'core/env.dart';
 import 'core/supabase.dart';
@@ -9,6 +10,7 @@ import 'telas/entrada.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  aberturaPendente = true;
   await carregarAparencia();
   final configurado = Env.supabaseUrlPreenchida && Env.supabasePublishableKeyPreenchida;
   if (configurado) {
@@ -31,17 +33,14 @@ class AcsApp extends StatelessWidget {
         theme: temaClaro,
         darkTheme: temaEscuro,
         themeMode: modo,
-        builder: (context, tela) {
-          final escuro = Theme.of(context).brightness == Brightness.dark;
-          return AnnotatedRegion<SystemUiOverlayStyle>(
-            value: SystemUiOverlayStyle(
-              statusBarColor: Colors.transparent,
-              statusBarIconBrightness: escuro ? Brightness.light : Brightness.dark,
-              statusBarBrightness: escuro ? Brightness.dark : Brightness.light,
-            ),
-            child: tela!,
-          );
-        },
+        builder: (context, tela) => AnnotatedRegion<SystemUiOverlayStyle>(
+          value: const SystemUiOverlayStyle(
+            statusBarColor: Colors.transparent,
+            statusBarIconBrightness: Brightness.light,
+            statusBarBrightness: Brightness.dark,
+          ),
+          child: tela!,
+        ),
         home: configurado ? const Entrada() : const _SemConfiguracao(),
       ),
     );
