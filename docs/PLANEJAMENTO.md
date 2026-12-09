@@ -1,6 +1,6 @@
 # Planejamento — Diagnóstico de Conectividade de Host
 
-> Documento de planejamento (sem código de aplicação). Versão 2.13 — 03/12/2026, com as decisões D1 a D50, o Supabase de desenvolvimento configurado (seção 11) e o fluxo de trabalho em equipe (seção 12).
+> Documento de planejamento (sem código de aplicação). Versão 2.14 — 08/12/2026, com as decisões D1 a D50, o Supabase de desenvolvimento configurado (seção 11) e o fluxo de trabalho em equipe (seção 12).
 > **Este arquivo é versionado em `docs/PLANEJAMENTO.md` e é a fonte da verdade do projeto.** Mudanças entram por Pull Request, como qualquer código.
 > Limites de planos gratuitos foram consultados em outubro/2026 e **mudam com frequência**: confira sempre a página oficial antes de usar.
 
@@ -66,7 +66,7 @@ O suporte técnico de um provedor de internet enxerga o roteador do cliente (via
 | D40 | Alvo da latência até a internet | 8.8.8.8 (Google) + 1.1.1.1 (Cloudflare) |
 | D41 | Repositório existente | Transformar `ProjetoAcsDiagnosticoMobile` no monorepo, movendo o Flutter para `apps/mobile` (seção 8.1) |
 | D42 | Componentes do painel | Mantine: formulários, tabelas, janelas e avisos prontos, sem Tailwind e sem copiar componentes para o repositório |
-| D43 | Visual do app e do painel | Visual "Órbita" com as cores "Oceano" (escolhidas pela equipe em 06/12/2026), o mesmo no app e no painel: degradê do azul (`#1F6FEB`) ao turquesa (`#12B5A5`) no topo das telas e na doca do painel, com anéis decorativos, azul nas ações, cartões e botões bem arredondados, temas claro (fundo azulado com um tom de cinza) e escuro. A marca é o Wi-Fi branco sobre o degradê no ícone do app e do painel; nas telas, o quadrado branco com o Wi-Fi azul. Fonte do sistema (Roboto) no app e Sora no painel |
+| D43 | Visual do app e do painel | Visual "Órbita" com as cores "Oceano" (escolhidas pela equipe em 06/12/2026), o mesmo no app e no painel: degradê do azul (`#1F6FEB`) ao turquesa (`#12B5A5`) no topo das telas e na doca do painel, com anéis decorativos, azul nas ações, cartões e botões bem arredondados, temas claro (fundo azulado com um tom de cinza) e escuro. A marca é o Wi-Fi branco sobre o degradê no ícone do app e do painel; nas telas, o quadrado branco com o Wi-Fi azul. Fonte do sistema (Roboto) no app e Sora no painel. No app, o topo é compacto e recolhe quando o teclado abre, para o formulário caber inteiro na tela; ao abrir o app, o ícone da abertura do Android sobe até a marca do topo e o cartão entra por baixo |
 | D44 | Tema claro e escuro | No app e no painel: começa igual ao tema do sistema; a pessoa escolhe Claro ou Escuro, e a escolha fica guardada no aparelho ou no navegador |
 | D45 | Fim do diagnóstico no app | Só a confirmação de que terminou e de que o provedor recebeu os resultados; sem resumo nem interpretação para o cliente (a interpretação fica no painel, D32) |
 | D46 | Contrato no app | Modelo Dart do resultado escrito à mão e conferido por testes automáticos contra `contracts/examples/`, sem validar JSON Schema dentro do app; o banco recusa tipo, status e tamanho fora do contrato |
@@ -204,8 +204,10 @@ sequenceDiagram
   AU-->>A: sessão
   A->>DB: rpc meu_status()
   DB-->>A: deve trocar senha + termo pendente
-  A->>C: Termo de uso + nova senha
-  C->>A: Aceita o termo e cria a nova senha
+  A->>C: Termo de uso (passo 1 de 2)
+  C->>A: Aceita o termo
+  A->>C: Nova senha (passo 2 de 2)
+  C->>A: Cria a nova senha
   A->>EF: trocar-senha(nova senha)
   EF->>AU: atualiza a senha
   EF->>DB: desliga a marca e registra o aceite do termo
@@ -297,7 +299,7 @@ sequenceDiagram
   DB-->>W: código 482913, expira em 10 min
   W->>R: escuta as mudanças da sessão
   Op->>C: Abra o app e digite 482913
-  C->>A: Diagnóstico com código → 482913
+  C->>A: Diagnóstico com código → digita ou cola 482913 (o app conecta sozinho no 6º dígito)
   A->>DB: rpc resgatar_codigo(482913, dados do aparelho)
   alt código certo, do próprio cliente, dentro do prazo
     DB-->>A: sessao_id + lista de testes
@@ -350,6 +352,8 @@ Celular → Wi-Fi → roteador → rede do provedor → internet → servidor do
 **Consumo de dados:** depende da velocidade. Numa conexão de 400 Mbit/s, o teste completo gasta perto de 650 MB; a 50 Mbit/s, de 60 a 100 MB, conforme o upload. Em rede móvel, o app avisa e pede confirmação, com opção de pular (D28).
 
 **A medição roda fora da linha de execução da tela** (um *isolate* do Dart). Contar centenas de megabits por segundo ocupa bastante o processador do celular; dividindo a linha com as animações da tela, o resultado saía menor que a rede de verdade, e a latência pegava atrasos do desenho da tela.
+
+**Velocímetro ao vivo no teste rápido:** enquanto mede, o *isolate* manda à tela uma medida parcial a cada 250 ms: o tempo de cada conexão na latência e a taxa do último segundo no download e no upload. A tela move o ponteiro de um velocímetro de 0 a 1000 Mbit/s em escala não linear (0, 5, 10, 50, 100, 250, 500 e 1000, com a mesma fatia do arco entre duas marcas, para as velocidades baixas não ficarem espremidas). As parciais servem só para a tela; o resultado final e o contrato não mudam.
 
 **Use a versão release para testes reais:** a versão de debug do app é mais lenta e pode distorcer a medição (num teste em 29/11/2026, o mesmo celular mediu cerca de 110 Mbit/s em debug e 200 Mbit/s em release).
 
@@ -1022,7 +1026,7 @@ O `docs/PLANEJAMENTO.md` no repositório é a versão oficial. O artifact e o do
 
 **Mobile**
 
-- [x] **Teste rápido** (latência, download, upload via Cloudflare) com resultado na tela e os 10 últimos resultados guardados no aparelho
+- [x] **Teste rápido** (latência, download, upload via Cloudflare) com velocímetro ao vivo, resultado na tela e os 10 últimos resultados guardados no aparelho
 - [x] Aviso e confirmação em rede móvel, no diagnóstico e no teste rápido
 - [x] Tela de andamento do diagnóstico, com os testes na ordem mandada pelo banco e a tela acesa até o fim
 - [x] Envio de cada resultado assim que termina, com nova tentativa se a rede falhar
@@ -1064,6 +1068,7 @@ O `docs/PLANEJAMENTO.md` no repositório é a versão oficial. O artifact e o do
 **Mobile**
 
 - [ ] Texto final do termo e das explicações de permissão
+- [x] Ajustes visuais antes dos testes com usuários: topo compacto que recolhe com o teclado, abertura animada a partir do ícone, primeiro acesso em dois passos (termo e senha), código que conecta sozinho e velocímetro ao vivo no teste rápido
 - [x] Trocar o identificador do app (`com.example.acsmobile`, padrão do Flutter e recusado pela Play Store) pelo definitivo, `dev.acsdiag.app`. Adiantado para antes dos testes em vários aparelhos da Etapa 3: depois de instalar nos celulares dos testadores, uma troca vira um app novo
 - [ ] Chave de assinatura própria para o APK release, guardada fora do git (hoje ele sai assinado com a chave de debug, e uma atualização só instala por cima se vier com a mesma chave)
 - [ ] APK release para testadores

@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import '../componentes/aviso.dart';
 import '../componentes/botao_carregando.dart';
 import '../componentes/estrutura_orbita.dart';
-import '../componentes/logo.dart';
 import '../core/conta.dart';
 import '../core/cpf.dart';
 import 'esqueci_senha.dart';
@@ -51,15 +50,7 @@ class _TelaLoginState extends State<TelaLogin> {
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
     return EstruturaOrbita(
-      alturaTopo: 270,
-      destaque: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Logo(tamanho: 52),
-          const SizedBox(height: 14),
-          Text('ACS Diagnóstico', style: tema.textTheme.headlineMedium?.copyWith(color: Colors.white)),
-        ],
-      ),
+      marca: MarcaNoTopo.titulo,
       corpo: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
