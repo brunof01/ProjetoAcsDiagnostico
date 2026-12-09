@@ -70,6 +70,14 @@ export function IconeBusca(props: Props) {
   )
 }
 
+export function IconeFiltro(props: Props) {
+  return (
+    <Icone {...props}>
+      <path d="M3 5h18l-7 8.5V19l-4 2v-7.5z" />
+    </Icone>
+  )
+}
+
 export function IconeSair(props: Props) {
   return (
     <Icone {...props}>
@@ -91,6 +99,14 @@ export function IconeSeta(props: Props) {
   return (
     <Icone {...props}>
       <path d="m9 6 6 6-6 6" />
+    </Icone>
+  )
+}
+
+export function IconeAnterior(props: Props) {
+  return (
+    <Icone {...props}>
+      <path d="m15 6-6 6 6 6" />
     </Icone>
   )
 }
