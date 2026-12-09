@@ -1,60 +1,56 @@
-// Diagnósticos de todos os clientes: os em andamento, ao vivo, e o histórico do período escolhido, com a velocidade medida.
+// Diagnósticos de todos os clientes ou de um só: os em andamento, ao vivo, e o histórico do período escolhido no Filtro, com a velocidade medida.
 
-import { Alert, Anchor, Badge, Center, Group, Loader, Paper, SegmentedControl, Stack, Text, Title } from '@mantine/core'
-import { useCallback, useRef, useState, type ReactNode } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Alert, Anchor, Badge, Center, Group, Loader, Paper, Stack, Text, Title } from '@mantine/core'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Link } from 'react-router'
 import BotaoVoltar from '../componentes/BotaoVoltar'
+import Filtro from '../componentes/Filtro'
+import { useFiltro } from '../componentes/useFiltro'
 import { IconeSeta } from '../componentes/Icones'
 import { LIMITE_LISTA, buscarDiagnosticos, useDiagnosticosAoVivo, type ItemDiagnostico } from '../lib/diagnosticos'
+import { listarClientesDoFiltro, type OpcaoCliente } from '../lib/dashboard'
 import { numero, quando } from '../lib/formato'
+import { nomeDoPeriodo, noPeriodo } from '../lib/periodo'
 import { ATIVAS, STATUS } from '../lib/sessoes'
 
-const PERIODOS = [
-  { value: 'hoje', label: 'Hoje', dias: 1, vazio: 'Nenhum diagnóstico feito hoje.' },
-  { value: '7', label: '7 dias', dias: 7, vazio: 'Nenhum diagnóstico nos últimos 7 dias.' },
-  { value: '30', label: '30 dias', dias: 30, vazio: 'Nenhum diagnóstico nos últimos 30 dias.' },
-]
-
-type Periodo = (typeof PERIODOS)[number]
-
-function inicioDoPeriodo(dias: number): Date {
-  const inicio = new Date()
-  inicio.setHours(0, 0, 0, 0)
-  inicio.setDate(inicio.getDate() - (dias - 1))
-  return inicio
-}
+const PERIODO_PADRAO = 'hoje'
 
 export default function Diagnosticos() {
-  const [parametros, setParametros] = useSearchParams()
-  const periodo = PERIODOS.find((opcao) => opcao.value === parametros.get('periodo')) ?? PERIODOS[0]
-  const [lista, setLista] = useState<{ periodo: string; itens: ItemDiagnostico[] } | null>(null)
+  const filtro = useFiltro(PERIODO_PADRAO)
+  const { periodo, clienteId, chave } = filtro
+  const [clientes, setClientes] = useState<OpcaoCliente[]>([])
+  const [lista, setLista] = useState<{ chave: string; itens: ItemDiagnostico[] } | null>(null)
   const [erro, setErro] = useState<string | null>(null)
+  const [versao, setVersao] = useState(0)
   const ultimoPedido = useRef(0)
 
-  const carregar = useCallback(async (opcao: Periodo) => {
-    const pedido = ++ultimoPedido.current
-    try {
-      const itens = await buscarDiagnosticos(inicioDoPeriodo(opcao.dias))
-      if (pedido !== ultimoPedido.current) return
-      setLista({ periodo: opcao.value, itens })
-      setErro(null)
-    } catch (falha) {
-      if (pedido !== ultimoPedido.current) return
-      setErro((falha as Error).message)
-      setLista((atual) => atual ?? { periodo: opcao.value, itens: [] })
-    }
+  useEffect(() => {
+    listarClientesDoFiltro()
+      .then(setClientes)
+      .catch(() => setClientes([]))
   }, [])
 
-  useDiagnosticosAoVivo(() => carregar(periodo))
+  useEffect(() => {
+    const pedido = ++ultimoPedido.current
+    buscarDiagnosticos(periodo, clienteId)
+      .then((itens) => {
+        if (pedido !== ultimoPedido.current) return
+        setLista({ chave, itens })
+        setErro(null)
+      })
+      .catch((falha: Error) => {
+        if (pedido !== ultimoPedido.current) return
+        setErro(falha.message)
+        setLista((atual) => atual ?? { chave, itens: [] })
+      })
+  }, [periodo, clienteId, chave, versao])
 
-  function escolher(valor: string) {
-    setParametros(valor === 'hoje' ? {} : { periodo: valor }, { replace: true })
-    void carregar(PERIODOS.find((opcao) => opcao.value === valor) ?? PERIODOS[0])
-  }
+  useDiagnosticosAoVivo(() => setVersao((atual) => atual + 1))
 
   const todos = lista?.itens ?? []
   const emAndamento = todos.filter((item) => ATIVAS.includes(item.status))
   const historico = todos.filter((item) => !ATIVAS.includes(item.status))
+  const nomeDoCliente = clientes.find((cliente) => cliente.id === clienteId)?.nome
 
   return (
     <Stack gap="lg">
@@ -68,9 +64,17 @@ export default function Diagnosticos() {
         </Text>
       </Group>
 
-      <Title order={1} fz={32}>
-        Diagnósticos
-      </Title>
+      <Group justify="space-between" align="flex-end" gap="md">
+        <div>
+          <Title order={1} fz={32}>
+            Diagnósticos
+          </Title>
+          <Text c="dimmed" size="sm">
+            {clienteId ? (nomeDoCliente ?? 'Cliente escolhido') : 'Todos os clientes'} · {nomeDoPeriodo(periodo)}
+          </Text>
+        </div>
+        <Filtro filtro={filtro} clientes={clientes} comHoje />
+      </Group>
 
       {erro && <Alert color="red">{erro}</Alert>}
 
@@ -83,20 +87,8 @@ export default function Diagnosticos() {
           <Secao titulo="Em andamento">
             <Lista itens={emAndamento} vazio="Nenhum atendimento em andamento agora." />
           </Secao>
-          <Secao
-            titulo="Histórico"
-            carregando={lista.periodo !== periodo.value}
-            acao={
-              <SegmentedControl
-                aria-label="Período do histórico"
-                radius="xl"
-                data={PERIODOS.map(({ value, label }) => ({ value, label }))}
-                value={periodo.value}
-                onChange={escolher}
-              />
-            }
-          >
-            <Lista itens={historico} vazio={periodo.vazio} />
+          <Secao titulo="Histórico" carregando={lista.chave !== chave}>
+            <Lista itens={historico} vazio={`Nenhum diagnóstico ${noPeriodo(periodo)}.`} />
           </Secao>
           {todos.length === LIMITE_LISTA && (
             <Text size="sm" c="dimmed">
@@ -109,19 +101,16 @@ export default function Diagnosticos() {
   )
 }
 
-type PropsSecao = { titulo: string; acao?: ReactNode; carregando?: boolean; children: ReactNode }
+type PropsSecao = { titulo: string; carregando?: boolean; children: ReactNode }
 
-function Secao({ titulo, acao, carregando = false, children }: PropsSecao) {
+function Secao({ titulo, carregando = false, children }: PropsSecao) {
   return (
     <Stack gap="sm">
-      <Group justify="space-between" gap="sm">
-        <Group gap="sm">
-          <Title order={2} fz={20}>
-            {titulo}
-          </Title>
-          {carregando && <Loader size="sm" />}
-        </Group>
-        {acao}
+      <Group gap="sm">
+        <Title order={2} fz={20}>
+          {titulo}
+        </Title>
+        {carregando && <Loader size="sm" />}
       </Group>
       {children}
     </Stack>

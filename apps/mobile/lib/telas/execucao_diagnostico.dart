@@ -33,6 +33,7 @@ class TelaExecucaoDiagnostico extends StatefulWidget {
 
 class _TelaExecucaoDiagnosticoState extends State<TelaExecucaoDiagnostico> {
   late final List<EstadoTeste> _estados = List.filled(widget.testes.length, EstadoTeste.aguardando);
+  late final List<GlobalKey> _linhas = List.generate(widget.testes.length, (_) => GlobalKey());
   bool _concluido = false;
   String? _erro;
 
@@ -57,7 +58,9 @@ class _TelaExecucaoDiagnosticoState extends State<TelaExecucaoDiagnostico> {
         enviar: (resultado) => widget.enviar(widget.sessaoId, resultado),
         finalizar: () => widget.finalizar(widget.sessaoId),
         aoMudar: (indice, estado) {
-          if (mounted) setState(() => _estados[indice] = estado);
+          if (!mounted) return;
+          setState(() => _estados[indice] = estado);
+          if (estado == EstadoTeste.executando) _mostrarLinha(indice);
         },
       );
     } on FalhaConta catch (falha) {
@@ -76,6 +79,14 @@ class _TelaExecucaoDiagnosticoState extends State<TelaExecucaoDiagnostico> {
     }
   }
 
+  void _mostrarLinha(int indice) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final linha = _linhas[indice].currentContext;
+      if (linha == null || !linha.mounted) return;
+      Scrollable.ensureVisible(linha, alignment: 0.4, duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return PopScope(
@@ -87,52 +98,37 @@ class _TelaExecucaoDiagnosticoState extends State<TelaExecucaoDiagnostico> {
   Widget _andamento(ThemeData tema) {
     final feitos = _estados.where((estado) => estado == EstadoTeste.concluido || estado == EstadoTeste.falhou).length;
     final total = _estados.length;
+    final estiloDoTopo = tema.textTheme.bodyMedium?.copyWith(color: corTextoNoTopo);
     return EstruturaOrbita(
-      alturaTopo: 250,
-      destaque: Row(
+      titulo: _erro == null ? 'Testando sua conexão' : 'Diagnóstico interrompido',
+      alturaTopo: 158,
+      abaixoDoTitulo: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SizedBox.square(
-            dimension: 100,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                SizedBox.square(
-                  dimension: 100,
-                  child: CircularProgressIndicator(
-                    value: total == 0 ? 0 : feitos / total,
-                    strokeWidth: 7,
-                    strokeCap: StrokeCap.round,
-                    color: _erro == null ? corTurquesaClaro : const Color(0xFFFFB36B),
-                    backgroundColor: const Color(0x1FFFFFFF),
-                    semanticsLabel: 'Andamento do diagnóstico',
-                  ),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  _erro == null ? 'Não feche o app até terminar.' : 'Os testes pararam antes do fim.',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: estiloDoTopo,
                 ),
-                ExcludeSemantics(
-                  child: Text(
-                    '$feitos/$total',
-                    style: tema.textTheme.headlineSmall?.copyWith(color: Colors.white),
-                  ),
-                ),
-              ],
-            ),
+              ),
+              const SizedBox(width: 12),
+              ExcludeSemantics(child: Text('$feitos de $total', style: estiloDoTopo?.copyWith(fontWeight: FontWeight.w700))),
+            ],
           ),
-          const SizedBox(width: 18),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  _erro == null ? 'Testando sua conexão' : 'Diagnóstico interrompido',
-                  style: tema.textTheme.headlineSmall?.copyWith(color: Colors.white, height: 1.15),
-                ),
-                if (_erro == null) ...[
-                  const SizedBox(height: 6),
-                  Text(
-                    'Não feche o app até terminar.',
-                    style: tema.textTheme.bodyMedium?.copyWith(color: corTextoNoTopo),
-                  ),
-                ],
-              ],
+          const SizedBox(height: 10),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(3),
+            child: LinearProgressIndicator(
+              value: total == 0 ? 0 : feitos / total,
+              minHeight: 6,
+              color: _erro == null ? corTurquesaClaro : const Color(0xFFFFB36B),
+              backgroundColor: const Color(0x2EFFFFFF),
+              semanticsLabel: 'Andamento do diagnóstico',
             ),
           ),
         ],
@@ -151,7 +147,7 @@ class _TelaExecucaoDiagnosticoState extends State<TelaExecucaoDiagnostico> {
             const SizedBox(height: 14),
           ],
           for (final (indice, teste) in widget.testes.indexed)
-            _Linha(rotulo: teste.rotulo, estado: _estados[indice]),
+            _Linha(key: _linhas[indice], rotulo: teste.rotulo, estado: _estados[indice]),
         ],
       ),
     );
@@ -159,7 +155,7 @@ class _TelaExecucaoDiagnosticoState extends State<TelaExecucaoDiagnostico> {
 }
 
 class _Linha extends StatelessWidget {
-  const _Linha({required this.rotulo, required this.estado});
+  const _Linha({super.key, required this.rotulo, required this.estado});
 
   final String rotulo;
   final EstadoTeste estado;
@@ -178,13 +174,16 @@ class _Linha extends StatelessWidget {
       EstadoTeste.falhou => (Icon(Icons.error_outline_rounded, color: cores.alerta.cor), 'Não foi possível'),
     };
     final destacada = estado == EstadoTeste.executando || estado == EstadoTeste.falhou;
-    return Container(
-      margin: const EdgeInsets.only(bottom: 4),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-      decoration: BoxDecoration(
-        color: destacada ? cores.alerta.fundo : null,
-        borderRadius: BorderRadius.circular(16),
-      ),
+    final fundo = switch (estado) {
+      EstadoTeste.executando => corAzul.withValues(alpha: 0.12),
+      EstadoTeste.falhou => cores.alerta.fundo,
+      _ => null,
+    };
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      margin: const EdgeInsets.only(bottom: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(color: fundo, borderRadius: BorderRadius.circular(14)),
       child: Row(
         children: [
           SizedBox.square(dimension: 24, child: Center(child: icone)),

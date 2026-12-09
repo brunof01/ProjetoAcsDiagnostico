@@ -24,6 +24,11 @@ typedef MedicaoVelocidade = ({
   bool servidorLimitou,
 });
 
+enum FaseVelocidade { latencia, download, upload }
+
+/// Medida parcial enviada durante o teste: o tempo de resposta (ms) na latência e a taxa do último segundo (Mbps) no download e no upload.
+typedef ProgressoVelocidade = ({FaseVelocidade fase, double valor});
+
 typedef _Fase = ({double? mbps, int bytes, bool limitado});
 
 final _cloudflare = Uri.https('speed.cloudflare.com');
@@ -37,12 +42,14 @@ const _tamanhoDoPedaco = 64 * 1024;
 const _medidasDeLatencia = 10;
 const _limiteDaLatencia = Duration(seconds: 5);
 const _limiteDeConexao = Duration(seconds: 5);
+const _intervaloDoProgresso = Duration(milliseconds: 250);
 final _pedacoDeZeros = Uint8List(_tamanhoDoPedaco);
 
 Future<ResultadoTeste> testarVelocidade({
   UsoDadosMoveis uso = UsoDadosMoveis.semRedeMovel,
   Uri? servidor,
   Duration duracaoPorFase = _duracaoPorFase,
+  void Function(ProgressoVelocidade progresso)? aoProgredir,
 }) async {
   final iniciadoEm = DateTime.now();
   if (!Plataforma.ehAndroid && !Plataforma.ehIos) {
@@ -57,14 +64,35 @@ Future<ResultadoTeste> testarVelocidade({
     return ResultadoTeste.falha(TipoTeste.velocidade, iniciadoEm, 'recusado_rede_movel');
   }
   final alvo = servidor ?? _cloudflare;
-  final medicao = await Isolate.run(() => _medir(alvo, duracaoPorFase));
+  final medicao = await _medirAvisando(alvo, duracaoPorFase, aoProgredir);
   return resultadoDaVelocidade(alvo.host, medicao, uso == UsoDadosMoveis.confirmado, iniciadoEm, DateTime.now());
 }
 
-Future<MedicaoVelocidade> _medir(Uri alvo, Duration duracaoPorFase) async {
-  final latencia = await _medirLatencia(alvo);
-  final download = await _medirDownload(alvo, duracaoPorFase);
-  final upload = await _medirUpload(alvo, duracaoPorFase);
+Future<MedicaoVelocidade> _medirAvisando(
+  Uri alvo,
+  Duration duracaoPorFase,
+  void Function(ProgressoVelocidade progresso)? aoProgredir,
+) async {
+  if (aoProgredir == null) return _medirEmOutraLinha(alvo, duracaoPorFase, null);
+  final porta = ReceivePort();
+  porta.listen((mensagem) => aoProgredir(mensagem as ProgressoVelocidade));
+  try {
+    return await _medirEmOutraLinha(alvo, duracaoPorFase, porta.sendPort);
+  } finally {
+    porta.close();
+  }
+}
+
+/// Função à parte para o isolate levar só o alvo, a duração e a porta, e não o retorno de chamada da tela.
+Future<MedicaoVelocidade> _medirEmOutraLinha(Uri alvo, Duration duracaoPorFase, SendPort? aviso) =>
+    Isolate.run(() => _medir(alvo, duracaoPorFase, aviso));
+
+Future<MedicaoVelocidade> _medir(Uri alvo, Duration duracaoPorFase, SendPort? aviso) async {
+  void Function(double valor) avisar(FaseVelocidade fase) =>
+      (valor) => aviso?.send((fase: fase, valor: valor));
+  final latencia = await _medirLatencia(alvo, avisar(FaseVelocidade.latencia));
+  final download = await _medirDownload(alvo, duracaoPorFase, avisar(FaseVelocidade.download));
+  final upload = await _medirUpload(alvo, duracaoPorFase, avisar(FaseVelocidade.upload));
   return (
     downloadMbps: download.mbps,
     uploadMbps: upload.mbps,
@@ -132,7 +160,7 @@ ResultadoTeste resultadoDaVelocidade(
   return (latencia: umaCasa(mediana), jitter: umaCasa(variacao / (tempos.length - 1)));
 }
 
-Future<({double latencia, double? jitter})?> _medirLatencia(Uri servidor) async {
+Future<({double latencia, double? jitter})?> _medirLatencia(Uri servidor, void Function(double ms) aoMedir) async {
   final total = Stopwatch()..start();
   try {
     final enderecos = await InternetAddress.lookup(servidor.host).timeout(_limiteDaLatencia);
@@ -143,6 +171,7 @@ Future<({double latencia, double? jitter})?> _medirLatencia(Uri servidor) async 
       try {
         final conexao = await Socket.connect(enderecos.first, servidor.port, timeout: _limiteDaLatencia - total.elapsed);
         tempos.add(cronometro.elapsedMicroseconds / 1000);
+        aoMedir(tempos.last);
         conexao.destroy();
       } on Exception {
         break;
@@ -154,7 +183,7 @@ Future<({double latencia, double? jitter})?> _medirLatencia(Uri servidor) async 
   }
 }
 
-Future<_Fase> _medirDownload(Uri servidor, Duration duracao) async {
+Future<_Fase> _medirDownload(Uri servidor, Duration duracao, void Function(double mbps) aoMedir) async {
   final cliente = _novoCliente();
   final abertos = <HttpClientRequest>{};
   final cronometro = Stopwatch()..start();
@@ -188,9 +217,11 @@ Future<_Fase> _medirDownload(Uri servidor, Duration duracao) async {
     }
   }
 
+  final progresso = _avisarTaxa(cronometro, () => bytes, aoMedir);
   final trabalhos = Future.wait([for (var i = 0; i < _conexoes; i++) _semFalha(baixar())]);
   await Future.any([Future<void>.delayed(duracao), trabalhos]);
   acabou = true;
+  progresso.cancel();
   aquecimento.cancel();
   final tempo = cronometro.elapsed - fimDoAquecimento;
   final medidos = bytes - bytesNoAquecimento;
@@ -201,7 +232,7 @@ Future<_Fase> _medirDownload(Uri servidor, Duration duracao) async {
   return (mbps: umaCasa(medidos * 8 / (tempo.inMicroseconds / 1e6) / 1e6), bytes: total, limitado: limitado);
 }
 
-Future<_Fase> _medirUpload(Uri servidor, Duration duracao) async {
+Future<_Fase> _medirUpload(Uri servidor, Duration duracao, void Function(double mbps) aoMedir) async {
   final cliente = _novoCliente();
   final abertos = <HttpClientRequest>{};
   final cronometro = Stopwatch()..start();
@@ -246,14 +277,28 @@ Future<_Fase> _medirUpload(Uri servidor, Duration duracao) async {
     }
   }
 
+  final progresso = _avisarTaxa(cronometro, () => enviados, aoMedir);
   final trabalhos = Future.wait([for (var i = 0; i < _conexoes; i++) _semFalha(enviar())]);
   await Future.any([Future<void>.delayed(duracao), trabalhos]);
   acabou = true;
+  progresso.cancel();
   _encerrar(cliente, abertos);
   await trabalhos;
   final total = enviados;
   if (taxas.isEmpty) return (mbps: null, bytes: total, limitado: limitado);
   return (mbps: umaCasa(taxas.reduce((a, b) => a + b) / 1e6), bytes: total, limitado: limitado);
+}
+
+Timer _avisarTaxa(Stopwatch cronometro, int Function() bytes, void Function(double mbps) aoMedir) {
+  final amostras = [(cronometro.elapsed, bytes())];
+  return Timer.periodic(_intervaloDoProgresso, (_) {
+    final agora = (cronometro.elapsed, bytes());
+    amostras.add(agora);
+    if (amostras.length > 5) amostras.removeAt(0);
+    final (desde, base) = amostras.first;
+    final segundos = (agora.$1 - desde).inMicroseconds / 1e6;
+    if (segundos > 0) aoMedir((agora.$2 - base) * 8 / segundos / 1e6);
+  });
 }
 
 HttpClient _novoCliente() => HttpClient()

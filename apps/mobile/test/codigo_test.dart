@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:acsmobile/core/conta.dart';
 import 'package:acsmobile/telas/codigo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -12,8 +15,18 @@ void _simularCopiado(WidgetTester tester, String texto) {
 }
 
 void main() {
-  testWidgets('Conectar só ativa com 6 dígitos e o campo aceita só números', (tester) async {
-    await tester.pumpWidget(const MaterialApp(home: TelaCodigo()));
+  testWidgets('o campo aceita só números e, no 6º dígito, conecta sozinho', (tester) async {
+    final enviados = <String>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TelaCodigo(
+          resgatar: (codigo) async {
+            enviados.add(codigo);
+            throw const FalhaConta('Código inválido ou expirado.');
+          },
+        ),
+      ),
+    );
     FilledButton botao() => tester.widget<FilledButton>(find.byType(FilledButton));
 
     expect(botao().onPressed, isNull);
@@ -22,11 +35,13 @@ void main() {
     await tester.pump();
     expect(find.text('1234'), findsOneWidget);
     expect(botao().onPressed, isNull);
+    expect(enviados, isEmpty);
 
     await tester.enterText(find.byType(TextField), '12345678');
     await tester.pump();
-    expect(find.text('123456'), findsOneWidget);
-    expect(botao().onPressed, isNotNull);
+    expect(enviados, ['123456']);
+    expect(find.text('Código inválido ou expirado.'), findsOneWidget);
+    expect(botao().onPressed, isNull);
   });
 
   test('acha o código de 6 dígitos no texto copiado', () {
@@ -39,15 +54,27 @@ void main() {
     expect(codigoDoTexto('olá'), isNull);
   });
 
-  testWidgets('Colar código preenche as caixas e libera o Conectar', (tester) async {
+  testWidgets('Colar código preenche as caixas e já conecta', (tester) async {
     _simularCopiado(tester, 'Seu código é 123 456');
-    await tester.pumpWidget(const MaterialApp(home: TelaCodigo()));
+    final enviados = <String>[];
+    final resposta = Completer<({String sessaoId, List<String> testes})>();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TelaCodigo(
+          resgatar: (codigo) {
+            enviados.add(codigo);
+            return resposta.future;
+          },
+        ),
+      ),
+    );
 
     await tester.tap(find.text('Colar código'));
     await tester.pump();
 
     expect(find.text('123456'), findsOneWidget);
-    expect(tester.widget<FilledButton>(find.byType(FilledButton)).onPressed, isNotNull);
+    expect(enviados, ['123456']);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
   });
 
   testWidgets('Colar sem código mostra o aviso e mantém o Conectar desativado', (tester) async {

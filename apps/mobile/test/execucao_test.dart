@@ -46,6 +46,7 @@ void main() {
     expect(find.text('Testando sua conexão'), findsOneWidget);
     expect(find.text('Informações do celular'), findsOneWidget);
     expect(find.text('Testando'), findsOneWidget);
+    expect(find.text('0 de 1'), findsOneWidget);
     expect(_podeVoltar(tester), isFalse);
 
     liberar.complete();
