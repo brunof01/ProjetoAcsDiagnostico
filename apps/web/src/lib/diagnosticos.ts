@@ -1,6 +1,5 @@
 // Diagnósticos como o painel lê do banco: a sessão com o cliente, os resultados de cada teste e as listas da página Diagnósticos e do histórico da ficha, com atualização ao vivo.
 
-import { limitesDoPeriodo, type Periodo } from './periodo'
 import { ATIVAS, type Aparelho, type StatusSessao } from './sessoes'
 import { supabase } from './supabase'
 import { useTempoReal } from './useTempoReal'
@@ -129,21 +128,15 @@ export async function buscarHistorico(clienteId: string): Promise<ItemHistorico[
   }))
 }
 
-/** Os em andamento, de qualquer data, e os que começaram dentro do período, mais novos primeiro e com a velocidade medida; com clienteId, só os desse cliente. */
-export async function buscarDiagnosticos(periodo: Periodo, clienteId: string | null): Promise<ItemDiagnostico[]> {
-  const { inicio, fim } = limitesDoPeriodo(periodo)
-  const doPeriodo = [
-    inicio && `criado_em.gte.${inicio.toISOString()}`,
-    fim && `criado_em.lt.${fim.toISOString()}`,
-    'iniciado_em.not.is.null',
-  ].filter(Boolean)
-  let consulta = supabase
+/** Os em andamento, de qualquer data, e os que começaram a partir de `desde`, mais novos primeiro e com a velocidade medida. */
+export async function buscarDiagnosticos(desde: Date): Promise<ItemDiagnostico[]> {
+  const { data, error } = await supabase
     .from('sessoes_diagnostico')
     .select('id, status, criado_em, iniciado_em, cliente:clientes(id, nome), resultados_teste(dados)')
-    .or(`status.in.(${ATIVAS.join(',')}),and(${doPeriodo.join(',')})`)
+    .or(`status.in.(${ATIVAS.join(',')}),and(criado_em.gte.${desde.toISOString()},iniciado_em.not.is.null)`)
     .eq('resultados_teste.tipo', 'velocidade')
-  if (clienteId) consulta = consulta.eq('cliente_id', clienteId)
-  const { data, error } = await consulta.order('criado_em', { ascending: false }).limit(LIMITE_LISTA)
+    .order('criado_em', { ascending: false })
+    .limit(LIMITE_LISTA)
   if (error) throw new Error('Não foi possível carregar os diagnósticos.')
   type Linha = Omit<ItemDiagnostico, 'velocidade'> & { resultados_teste: { dados: DadosVelocidade | null }[] }
   return (data as unknown as Linha[]).map(({ resultados_teste, ...sessao }) => ({

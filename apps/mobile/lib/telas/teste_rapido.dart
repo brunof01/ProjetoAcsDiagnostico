@@ -1,11 +1,11 @@
-// Teste rápido: mede a velocidade na hora com o velocímetro ao vivo, mostra o resultado e os últimos testes, que ficam só no aparelho.
+// Teste rápido: mede a velocidade na hora, mostra o resultado e os últimos testes, que ficam só no aparelho.
 
 import 'package:flutter/material.dart';
 
 import '../componentes/aviso.dart';
 import '../componentes/aviso_dados_moveis.dart';
+import '../componentes/botao_carregando.dart';
 import '../componentes/estrutura_orbita.dart';
-import '../componentes/velocimetro.dart';
 import '../contrato/resultado.dart';
 import '../core/historico_rapido.dart';
 import '../core/tela_acesa.dart';
@@ -22,8 +22,7 @@ class TelaTesteRapido extends StatefulWidget {
     this.guardar = guardarTesteRapido,
   });
 
-  final Future<ResultadoTeste> Function(UsoDadosMoveis uso, void Function(ProgressoVelocidade progresso) aoProgredir)
-  medir;
+  final Future<ResultadoTeste> Function(UsoDadosMoveis uso) medir;
   final Future<bool> Function() emDadosMoveis;
   final Future<List<TesteRapido>> Function() lerHistorico;
   final Future<List<TesteRapido>> Function(TesteRapido teste) guardar;
@@ -32,8 +31,7 @@ class TelaTesteRapido extends StatefulWidget {
   State<TelaTesteRapido> createState() => _TelaTesteRapidoState();
 }
 
-Future<ResultadoTeste> _medirVelocidade(UsoDadosMoveis uso, void Function(ProgressoVelocidade progresso) aoProgredir) =>
-    testarVelocidade(uso: uso, aoProgredir: aoProgredir);
+Future<ResultadoTeste> _medirVelocidade(UsoDadosMoveis uso) => testarVelocidade(uso: uso);
 
 const _servidorLimitou =
     'O servidor do teste limitou as medições da sua rede por um tempo, depois de muitos testes seguidos. '
@@ -44,10 +42,6 @@ class _TelaTesteRapidoState extends State<TelaTesteRapido> {
   TesteRapido? _atual;
   bool _medindo = false;
   String? _erro;
-  FaseVelocidade? _fase;
-  double _aoVivo = 0;
-  double? _downloadAoVivo;
-  final _pings = <double>[];
 
   /// Aviso que não é falha da internet do cliente, como o limite de testes do servidor.
   String? _aviso;
@@ -82,15 +76,11 @@ class _TelaTesteRapidoState extends State<TelaTesteRapido> {
       _medindo = true;
       _erro = null;
       _aviso = null;
-      _fase = null;
-      _aoVivo = 0;
-      _downloadAoVivo = null;
-      _pings.clear();
     });
     manterTelaAcesa(true);
     ResultadoTeste? resultado;
     try {
-      resultado = await widget.medir(uso, _aoProgredir);
+      resultado = await widget.medir(uso);
     } catch (_) {
       resultado = null;
     }
@@ -123,150 +113,47 @@ class _TelaTesteRapidoState extends State<TelaTesteRapido> {
     }
   }
 
-  void _aoProgredir(ProgressoVelocidade progresso) {
-    if (!mounted || !_medindo) return;
-    setState(() {
-      _fase = progresso.fase;
-      _aoVivo = progresso.valor;
-      switch (progresso.fase) {
-        case FaseVelocidade.latencia:
-          _pings.add(progresso.valor);
-        case FaseVelocidade.download:
-          _downloadAoVivo = progresso.valor;
-        case FaseVelocidade.upload:
-          break;
-      }
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
     final atual = _atual;
     final anteriores = atual == null ? _historico : _historico.skip(1).toList();
-
-    final ({String valor, String unidade, String? rotulo, double ponteiro}) mostrador;
-    final List<_Chip>? chips;
-    if (_medindo) {
-      final fase = _fase;
-      final latencia = fase == FaseVelocidade.latencia || _pings.isEmpty ? null : estatisticasDeLatencia(_pings);
-      mostrador = switch (fase) {
-        null => (valor: '—', unidade: 'Mbps', rotulo: 'Conectando', ponteiro: 0),
-        FaseVelocidade.latencia => (valor: _numero(_aoVivo), unidade: 'ms', rotulo: 'Ping', ponteiro: 0),
-        FaseVelocidade.download => (valor: _numero(_aoVivo), unidade: 'Mbps', rotulo: 'Download', ponteiro: _aoVivo),
-        FaseVelocidade.upload => (valor: _numero(_aoVivo), unidade: 'Mbps', rotulo: 'Upload', ponteiro: _aoVivo),
-      };
-      chips = [
-        _Chip('Ping', _numero(latencia?.latencia), 'ms', ativo: fase == FaseVelocidade.latencia),
-        _Chip('Variação', _numero(latencia?.jitter), 'ms'),
-        _Chip(
-          'Download',
-          _numero(fase == FaseVelocidade.upload ? _downloadAoVivo : null),
-          'Mbps',
-          ativo: fase == FaseVelocidade.download,
-        ),
-        _Chip('Upload', '—', 'Mbps', ativo: fase == FaseVelocidade.upload),
-      ];
-    } else if (atual != null) {
-      final principal = atual.downloadMbps != null;
-      final mbps = principal ? atual.downloadMbps : atual.uploadMbps;
-      mostrador = (
-        valor: _numero(mbps),
-        unidade: 'Mbps',
-        rotulo: principal ? 'Download' : 'Upload',
-        ponteiro: mbps ?? 0,
-      );
-      chips = [
-        _Chip('Ping', _numero(atual.latenciaMs), 'ms'),
-        _Chip('Variação', _numero(atual.jitterMs), 'ms'),
-        _Chip('Download', _numero(atual.downloadMbps), 'Mbps'),
-        _Chip('Upload', _numero(atual.uploadMbps), 'Mbps'),
-      ];
-    } else {
-      mostrador = (valor: '—', unidade: 'Mbps', rotulo: null, ponteiro: 0);
-      chips = null;
-    }
-
     return PopScope(
       canPop: !_medindo,
       child: EstruturaOrbita(
         voltar: !_medindo,
+        sobretitulo: 'Teste rápido',
         titulo: _medindo ? 'Medindo a velocidade' : 'Velocidade da internet',
-        rodape: _medindo
-            ? SizedBox(
-                height: 54,
-                child: Center(
-                  child: Text(
-                    'Não feche o app até terminar.',
-                    style: tema.textTheme.bodyMedium?.copyWith(color: tema.colorScheme.onSurfaceVariant),
-                  ),
-                ),
-              )
-            : FilledButton(onPressed: _testar, child: Text(atual == null ? 'Iniciar teste' : 'Testar de novo')),
+        rodape: SizedBox(
+          width: double.infinity,
+          child: BotaoCarregando(
+            rotulo: atual == null ? 'Iniciar teste' : 'Testar de novo',
+            aoTocar: _testar,
+            carregando: _medindo,
+          ),
+        ),
         corpo: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (_erro != null) ...[Aviso(_erro!), const SizedBox(height: 16)],
             if (_aviso != null) ...[Aviso(_aviso!, tipo: TipoAviso.dica), const SizedBox(height: 16)],
-            Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 300),
-                child: Velocimetro(mbps: mostrador.ponteiro),
-              ),
-            ),
-            Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(
-                    text: mostrador.valor,
-                    style: tema.textTheme.headlineMedium?.copyWith(
-                      fontSize: 48,
-                      height: 52 / 48,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -1,
-                    ),
-                  ),
-                  TextSpan(
-                    text: ' ${mostrador.unidade}',
-                    style: tema.textTheme.bodyLarge?.copyWith(color: tema.colorScheme.onSurfaceVariant),
-                  ),
-                ],
-              ),
-              textAlign: TextAlign.center,
-            ),
-            if (mostrador.rotulo != null)
+            if (_medindo)
               Text(
-                mostrador.rotulo!,
-                textAlign: TextAlign.center,
-                style: tema.textTheme.bodyMedium?.copyWith(
-                  color: CoresAcs.de(context).acentoTexto,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            if (chips != null) ...[
-              const SizedBox(height: 16),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (final (indice, chip) in chips.indexed) ...[
-                    if (indice > 0) const SizedBox(width: 8),
-                    Expanded(child: chip),
-                  ],
-                ],
-              ),
-            ] else ...[
-              const SizedBox(height: 12),
+                'Leva cerca de 20 segundos. Não feche o app até terminar.',
+                style: tema.textTheme.bodyLarge?.copyWith(height: 1.5),
+              )
+            else if (atual != null)
+              _Resultado(atual)
+            else
               Text(
                 'Mede o download, o upload e o tempo de resposta da sua internet. Leva cerca de 20 segundos, '
                 'e o resultado fica só no seu celular.',
-                textAlign: TextAlign.center,
-                style: tema.textTheme.bodyMedium?.copyWith(color: tema.colorScheme.onSurfaceVariant, height: 1.5),
+                style: tema.textTheme.bodyLarge?.copyWith(height: 1.5),
               ),
-            ],
             if (anteriores.isNotEmpty) ...[
-              const SizedBox(height: 22),
+              const SizedBox(height: 24),
               Text(atual == null ? 'Últimos testes' : 'Testes anteriores', style: tema.textTheme.titleMedium),
-              const SizedBox(height: 2),
+              const SizedBox(height: 4),
               for (final teste in anteriores) _LinhaHistorico(teste),
             ],
           ],
@@ -300,46 +187,62 @@ String _numero(double? valor) {
 
 String _dois(int valor) => valor.toString().padLeft(2, '0');
 
-/// Uma das quatro medidas embaixo do velocímetro; com contorno azul enquanto a fase dela está sendo medida.
-class _Chip extends StatelessWidget {
-  const _Chip(this.rotulo, this.valor, this.unidade, {this.ativo = false});
+class _Resultado extends StatelessWidget {
+  const _Resultado(this.teste);
+
+  final TesteRapido teste;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Row(
+          children: [
+            Expanded(child: _Medida(rotulo: 'Download', valor: _numero(teste.downloadMbps), unidade: 'Mbps')),
+            const SizedBox(width: 10),
+            Expanded(child: _Medida(rotulo: 'Upload', valor: _numero(teste.uploadMbps), unidade: 'Mbps')),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            Expanded(child: _Medida(rotulo: 'Latência', valor: _numero(teste.latenciaMs), unidade: 'ms')),
+            const SizedBox(width: 10),
+            Expanded(child: _Medida(rotulo: 'Variação', valor: _numero(teste.jitterMs), unidade: 'ms')),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _Medida extends StatelessWidget {
+  const _Medida({required this.rotulo, required this.valor, required this.unidade});
 
   final String rotulo;
   final String valor;
   final String unidade;
-  final bool ativo;
 
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
-    final pequeno = tema.textTheme.labelSmall?.copyWith(
-      color: tema.colorScheme.onSurfaceVariant,
-      fontSize: 11,
-      letterSpacing: 0,
-    );
-    return Semantics(
-      label: '$rotulo: $valor $unidade',
-      excludeSemantics: true,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          color: CoresAcs.de(context).campo,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: ativo ? corAzul : Colors.transparent, width: 1.5),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(rotulo, style: pequeno, maxLines: 1, overflow: TextOverflow.ellipsis),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Text(valor, style: tema.textTheme.titleLarge?.copyWith(fontSize: 20, fontWeight: FontWeight.w800)),
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(color: CoresAcs.de(context).campo, borderRadius: BorderRadius.circular(18)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(rotulo, style: tema.textTheme.bodySmall?.copyWith(color: tema.colorScheme.onSurfaceVariant)),
+          const SizedBox(height: 4),
+          Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(text: valor, style: tema.textTheme.headlineSmall),
+                TextSpan(text: ' $unidade', style: tema.textTheme.bodyMedium),
+              ],
             ),
-            Text(unidade, style: pequeno),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

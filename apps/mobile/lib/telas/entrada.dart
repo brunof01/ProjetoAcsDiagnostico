@@ -2,7 +2,6 @@
 
 import 'package:flutter/material.dart';
 
-import '../componentes/abertura.dart';
 import '../componentes/estrutura_orbita.dart';
 import '../core/conta.dart';
 import '../tema.dart';
@@ -42,11 +41,7 @@ class _ContaLogadaState extends State<_ContaLogada> {
       future: _status,
       builder: (context, resultado) {
         if (resultado.connectionState != ConnectionState.done) {
-          if (aberturaPendente) return const TelaAbertura();
-          return const EstruturaOrbita(
-            marca: MarcaNoTopo.linha,
-            corpo: Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator())),
-          );
+          return const Scaffold(body: Center(child: CircularProgressIndicator()));
         }
         if (resultado.hasError) {
           final erro = resultado.error;
@@ -99,36 +94,22 @@ class _TelaAviso extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cores = CoresAcs.de(context);
-    final (cor, fundo, icone) = switch (tipo) {
-      _TipoAviso.erro => (cores.erro.cor, cores.erro.fundo, Icons.block_rounded),
-      _TipoAviso.alerta => (cores.alerta.cor, cores.alerta.fundo, Icons.schedule_rounded),
-      _TipoAviso.neutro => (corAzul, corAzul.withValues(alpha: 0.12), Icons.priority_high_rounded),
+    final destaque = switch (tipo) {
+      _TipoAviso.erro => const Color(0xFFFF9A9A),
+      _TipoAviso.alerta => const Color(0xFFFFB36B),
+      _TipoAviso.neutro => corTextoNoTopo,
     };
     final voltar = rotulo == 'Voltar';
     return EstruturaOrbita(
-      marca: MarcaNoTopo.linha,
+      alturaTopo: 320,
+      destaque: SimboloOrbita(icone: Icons.priority_high_rounded, corFundo: destaque),
       rodape: SizedBox(
         width: double.infinity,
         child: voltar
             ? OutlinedButton(onPressed: aoTocar, child: Text(rotulo))
             : FilledButton(onPressed: aoTocar, child: Text(rotulo)),
       ),
-      corpo: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ExcludeSemantics(
-            child: Container(
-              width: 56,
-              height: 56,
-              decoration: BoxDecoration(color: fundo, borderRadius: BorderRadius.circular(18)),
-              child: Icon(icone, color: cor, size: 28),
-            ),
-          ),
-          const SizedBox(height: 18),
-          Text(mensagem, style: Theme.of(context).textTheme.titleLarge?.copyWith(height: 1.35)),
-        ],
-      ),
+      corpo: Text(mensagem, style: Theme.of(context).textTheme.titleLarge?.copyWith(height: 1.35)),
     );
   }
 }

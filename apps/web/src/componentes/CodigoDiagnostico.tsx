@@ -209,7 +209,7 @@ export default function CodigoDiagnostico({ clienteId }: { clienteId: string }) 
         titulo={confirmar === 'gerar' ? 'Gerar novo código' : 'Cancelar diagnóstico'}
         texto="O cliente já está com o diagnóstico aberto no app. Continuar vai encerrar esse atendimento."
         rotulo={confirmar === 'gerar' ? 'Gerar novo código' : 'Cancelar diagnóstico'}
-        cor={confirmar === 'cancelar' ? 'red' : undefined}
+        cor="orange"
         aoFechar={() => setConfirmar(null)}
         aoConfirmar={() => (confirmar ? executar(confirmar) : Promise.resolve())}
       />
