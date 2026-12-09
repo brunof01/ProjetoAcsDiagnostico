@@ -358,6 +358,25 @@ body {
   min-width: 0;
 }
 
+.acs-indicador[data-link] {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  transition:
+    transform 0.15s,
+    filter 0.15s;
+}
+
+.acs-indicador[data-link]:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+}
+
+.acs-indicador[data-link]:focus-visible {
+  outline: 2px solid var(--acs-acento);
+  outline-offset: 3px;
+}
+
 .acs-indicador[data-destaque='true'] {
   background: var(--acs-degrade-forte);
   color: #fff;
@@ -427,4 +446,93 @@ body {
   .acs-cabecalho-clientes {
     display: none;
   }
+}
+
+.acs-calendario-grade {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  row-gap: 4px;
+}
+
+.acs-calendario-semana {
+  padding-bottom: 4px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mantine-color-dimmed);
+}
+
+.acs-dia {
+  height: 36px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.acs-dia:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--acs-acento) 18%, transparent);
+}
+
+.acs-dia[data-dentro] {
+  border-radius: 0;
+  background: color-mix(in srgb, var(--acs-acento) 16%, transparent);
+}
+
+.acs-dia[data-inicio],
+.acs-dia[data-fim],
+.acs-dia[data-inicio]:hover,
+.acs-dia[data-fim]:hover {
+  background: var(--acs-azul);
+  color: #fff;
+  font-weight: 700;
+}
+
+.acs-dia[data-inicio]:not([data-fim]) {
+  border-radius: 999px 0 0 999px;
+}
+
+.acs-dia[data-fim]:not([data-inicio]) {
+  border-radius: 0 999px 999px 0;
+}
+
+.acs-dia[data-hoje]:not([data-inicio], [data-fim]) {
+  box-shadow: inset 0 0 0 1px var(--acs-acento);
+}
+
+.acs-dia:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.acs-dia:focus-visible {
+  outline: 2px solid var(--acs-acento);
+  outline-offset: -2px;
+}
+
+.acs-saida-icone {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--acs-degrade-forte);
+  color: #fff;
+  box-shadow: 0 0 0 8px color-mix(in srgb, var(--acs-acento) 14%, transparent);
+}
+
+/* Classe dobrada para passar na frente do estilo do botão do Mantine. */
+.acs-botao-filtro.acs-botao-filtro {
+  border: 0;
+  background: var(--acs-degrade-forte);
+  color: #fff;
+  transition: filter 0.15s;
+}
+
+.acs-botao-filtro.acs-botao-filtro:hover {
+  background: var(--acs-degrade-forte);
+  filter: brightness(1.12);
 }

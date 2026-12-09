@@ -1,4 +1,4 @@
-// Diagnóstico com código: o cliente digita o código de 6 dígitos que o atendente passou.
+// Diagnóstico com código: o cliente digita ou cola o código de 6 dígitos que o atendente passou e o app conecta sozinho.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -19,7 +19,9 @@ String? codigoDoTexto(String texto) {
 }
 
 class TelaCodigo extends StatefulWidget {
-  const TelaCodigo({super.key});
+  const TelaCodigo({super.key, this.resgatar = resgatarCodigo});
+
+  final Future<({String sessaoId, List<String> testes})> Function(String codigo) resgatar;
 
   @override
   State<TelaCodigo> createState() => _TelaCodigoState();
@@ -50,6 +52,7 @@ class _TelaCodigoState extends State<TelaCodigo> {
         _codigo.value = TextEditingValue(text: codigo, selection: TextSelection.collapsed(offset: codigo.length));
       }
     });
+    if (_podeContinuar) await _continuar();
   }
 
   Future<void> _continuar() async {
@@ -58,7 +61,7 @@ class _TelaCodigoState extends State<TelaCodigo> {
       _enviando = true;
     });
     try {
-      final sessao = await resgatarCodigo(_codigo.text);
+      final sessao = await widget.resgatar(_codigo.text);
       if (!mounted) return;
       Navigator.of(context).pushReplacement(
         MaterialPageRoute<void>(
@@ -80,16 +83,7 @@ class _TelaCodigoState extends State<TelaCodigo> {
     final tema = Theme.of(context);
     return EstruturaOrbita(
       voltar: true,
-      sobretitulo: 'Diagnóstico com código',
-      titulo: 'Conectar à sessão de suporte',
-      rodape: SizedBox(
-        width: double.infinity,
-        child: BotaoCarregando(
-          rotulo: 'Conectar',
-          aoTocar: _podeContinuar ? _continuar : null,
-          carregando: _enviando,
-        ),
-      ),
+      titulo: 'Diagnóstico com código',
       corpo: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -97,16 +91,19 @@ class _TelaCodigoState extends State<TelaCodigo> {
             'Digite o código de 6 dígitos que o atendente do seu provedor passou.',
             style: tema.textTheme.bodyLarge?.copyWith(color: tema.colorScheme.onSurfaceVariant, height: 1.5),
           ),
-          const SizedBox(height: 22),
+          const SizedBox(height: 20),
           CampoCodigo(
             controlador: _codigo,
             erro: _erro != null,
-            aoMudar: (_) => setState(() => _erro = null),
+            aoMudar: (_) {
+              setState(() => _erro = null);
+              if (_podeContinuar) _continuar();
+            },
             aoConcluir: () {
               if (_podeContinuar) _continuar();
             },
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           Center(
             child: TextButton.icon(
               onPressed: _enviando ? null : _colar,
@@ -115,12 +112,14 @@ class _TelaCodigoState extends State<TelaCodigo> {
             ),
           ),
           if (_erro != null) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: 8),
             Aviso(_erro!),
           ],
           const SizedBox(height: 16),
+          BotaoCarregando(rotulo: 'Conectar', aoTocar: _podeContinuar ? _continuar : null, carregando: _enviando),
+          const SizedBox(height: 16),
           const Aviso(
-            'O atendente passa o código por telefone ou chat. Ele vale por 10 minutos.',
+            'O atendente passa o código por telefone ou WhatsApp. Ele vale por 10 minutos.',
             tipo: TipoAviso.dica,
           ),
         ],

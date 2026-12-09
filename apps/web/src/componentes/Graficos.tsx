@@ -3,15 +3,18 @@
 import { Group, Stack, Text } from '@mantine/core'
 import { useElementSize } from '@mantine/hooks'
 import { useState, type ReactNode } from 'react'
+import { Link } from 'react-router'
 import { numero } from '../lib/formato'
 import type { Item } from '../lib/indicadores'
 import Barra from './Barra'
+import { IconeSeta } from './Icones'
 
 export type Serie = { nome: string; cor: string; valores: (number | null)[] }
 
 const ALTURA = 220
 const MARGEM = { topo: 26, direita: 14, base: 30, esquerda: 46 }
 const MAX_ROTULOS_X = 7
+const MAX_MARCADORES = 31
 
 function marcasDoEixo(maximo: number, inteiro = false): number[] {
   if (maximo <= 0) return [0, 1]
@@ -64,14 +67,24 @@ export function Quadro({
   )
 }
 
-type PropsIndicador = { rotulo: string; valor: string; detalhe?: string; destaque?: boolean }
+type PropsIndicador = {
+  rotulo: string
+  valor: string
+  detalhe?: string
+  destaque?: boolean
+  /** Se vier, o quadro vira um link para essa página. */
+  para?: string
+}
 
-export function Indicador({ rotulo, valor, detalhe, destaque = false }: PropsIndicador) {
-  return (
-    <div className="acs-indicador" data-destaque={destaque}>
-      <Text size="sm" c="dimmed" fw={500}>
-        {rotulo}
-      </Text>
+export function Indicador({ rotulo, valor, detalhe, destaque = false, para }: PropsIndicador) {
+  const conteudo = (
+    <>
+      <Group justify="space-between" wrap="nowrap" gap="xs">
+        <Text size="sm" c="dimmed" fw={500}>
+          {rotulo}
+        </Text>
+        {para && <IconeSeta tamanho={18} />}
+      </Group>
       <Text fz={28} fw={800} lh={1.2} mt={4}>
         {valor}
       </Text>
@@ -80,6 +93,15 @@ export function Indicador({ rotulo, valor, detalhe, destaque = false }: PropsInd
           {detalhe}
         </Text>
       )}
+    </>
+  )
+  return para ? (
+    <Link to={para} className="acs-indicador" data-destaque={destaque} data-link>
+      {conteudo}
+    </Link>
+  ) : (
+    <div className="acs-indicador" data-destaque={destaque}>
+      {conteudo}
     </div>
   )
 }
@@ -179,22 +201,30 @@ export function GraficoLinhas({
   const y = (valor: number) => MARGEM.topo + areaA - (valor / topo) * areaA
   const faixa = n <= 1 ? areaL : areaL / (n - 1)
 
+  // Os dias sem medição não cortam a linha: ela liga direto as medições que existem no período.
   function caminho(valoresDaSerie: (number | null)[]) {
     let d = ''
-    let anterior = false
     valoresDaSerie.forEach((valor, indice) => {
-      if (!temValor(valor)) {
-        anterior = false
-        return
-      }
-      d += `${anterior ? 'L' : 'M'}${x(indice).toFixed(1)},${y(valor).toFixed(1)}`
-      anterior = true
+      if (temValor(valor)) d += `${d ? 'L' : 'M'}${x(indice).toFixed(1)},${y(valor).toFixed(1)}`
     })
     return d
   }
 
-  const isolado = (lista: (number | null)[], indice: number) =>
-    temValor(lista[indice]) && !temValor(lista[indice - 1] ?? null) && !temValor(lista[indice + 1] ?? null)
+  // Antes da primeira e depois da última medição a linha segue tracejada até as pontas do período, no mesmo valor.
+  function pontas(valoresDaSerie: (number | null)[]) {
+    const medidos = valoresDaSerie.flatMap((valor, indice) => (temValor(valor) ? [{ valor, indice }] : []))
+    if (n <= 1 || medidos.length === 0) return ''
+    const primeiro = medidos[0]
+    const ultimo = medidos[medidos.length - 1]
+    let d = ''
+    if (primeiro.indice > 0) d += `M${x(0).toFixed(1)},${y(primeiro.valor).toFixed(1)}H${x(primeiro.indice).toFixed(1)}`
+    if (ultimo.indice < n - 1) d += `M${x(ultimo.indice).toFixed(1)},${y(ultimo.valor).toFixed(1)}H${x(n - 1).toFixed(1)}`
+    return d
+  }
+
+  const temPontas = series.some((serie) => pontas(serie.valores) !== '')
+
+  const comMarcadores = (lista: (number | null)[]) => lista.filter(temValor).length <= MAX_MARCADORES
 
   return (
     <Stack gap="sm">
@@ -220,9 +250,10 @@ export function GraficoLinhas({
             )}
             {series.map((serie) => (
               <g key={serie.nome}>
+                <path d={pontas(serie.valores)} fill="none" stroke={serie.cor} strokeWidth={2} strokeDasharray="4 5" opacity={0.6} />
                 <path d={caminho(serie.valores)} fill="none" stroke={serie.cor} strokeWidth={2} strokeLinejoin="round" />
                 {serie.valores.map((valor, indice) =>
-                  temValor(valor) && (n <= 16 || isolado(serie.valores, indice) || foco === indice) ? (
+                  temValor(valor) && (comMarcadores(serie.valores) || foco === indice) ? (
                     <circle
                       key={indice}
                       cx={x(indice)}
@@ -261,6 +292,16 @@ export function GraficoLinhas({
           </Dica>
         )}
       </div>
+      {temPontas && (
+        <Group gap={6} wrap="nowrap">
+          <svg width={22} height={6} aria-hidden="true">
+            <line x1={1} x2={21} y1={3} y2={3} stroke="var(--mantine-color-dimmed)" strokeWidth={2} strokeDasharray="4 5" />
+          </svg>
+          <Text size="xs" c="dimmed">
+            Sem medição nesses dias: a linha repete a medição mais próxima
+          </Text>
+        </Group>
+      )}
     </Stack>
   )
 }
