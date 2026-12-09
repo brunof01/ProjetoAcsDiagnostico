@@ -1,4 +1,4 @@
-// Contas do dashboard sobre a lista de diagnósticos: totais, médias, agrupamento por dia ou mês e contagens para os gráficos.
+// Contas do dashboard sobre a lista de diagnósticos: totais, médias, agrupamento por dia e contagens para os gráficos.
 
 import type { DiagnosticoDoPainel, Medidas } from './dashboard'
 import { REGRAS, type Regra } from './interpretacao'
@@ -16,10 +16,7 @@ export function formatarDuracao(segundos: number | undefined): string {
 const DIA = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit' })
 const DIA_HORA = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
 
-const MES = new Intl.DateTimeFormat('pt-BR', { month: 'short', year: '2-digit' })
-
 export const formatarDia = (data: Date) => DIA.format(data)
-export const formatarMes = (data: Date) => MES.format(data).replace('. de ', '/').replace(' de ', '/')
 export const formatarDiaHora = (data: Date) => DIA_HORA.format(data)
 
 function media(valores: (number | undefined)[]): number | undefined {
@@ -54,42 +51,28 @@ function chaveDoDia(data: Date) {
   return `${data.getFullYear()}-${data.getMonth()}-${data.getDate()}`
 }
 
-function chaveDoMes(data: Date) {
-  return `${data.getFullYear()}-${data.getMonth()}`
-}
-
 const ouNulo = (valor: number | undefined) => valor ?? null
 
-// Acima disso as colunas ficam finas demais para ler; o gráfico passa a juntar os diagnósticos por mês.
-const MAX_DIAS_NO_GRAFICO = 92
-
-/** Diagnósticos de cada dia entre primeiro e ultimo (inclusos), ou de cada mês se o intervalo for longo. */
-export function porDia(diagnosticos: Diagnostico[], primeiro: Date, ultimo: Date) {
-  const inicio = new Date(primeiro)
-  inicio.setHours(0, 0, 0, 0)
-  const fim = new Date(ultimo)
-  fim.setHours(0, 0, 0, 0)
-  const porMes = Math.round((fim.getTime() - inicio.getTime()) / 86400000) + 1 > MAX_DIAS_NO_GRAFICO
-  const chave = porMes ? chaveDoMes : chaveDoDia
-  const datas: Date[] = []
-  for (const data = porMes ? new Date(inicio.getFullYear(), inicio.getMonth(), 1) : new Date(inicio); data <= fim; ) {
-    datas.push(new Date(data))
-    if (porMes) data.setMonth(data.getMonth() + 1)
-    else data.setDate(data.getDate() + 1)
-  }
+export function porDia(diagnosticos: Diagnostico[], dias: number) {
+  const hoje = new Date()
+  hoje.setHours(0, 0, 0, 0)
+  const datas = Array.from({ length: dias }, (_, indice) => {
+    const data = new Date(hoje)
+    data.setDate(hoje.getDate() - (dias - 1 - indice))
+    return data
+  })
   const grupos = new Map<string, Diagnostico[]>()
-  for (const d of diagnosticos) grupos.set(chave(d.criadoEm), [...(grupos.get(chave(d.criadoEm)) ?? []), d])
-  const doGrupo = datas.map((data) => grupos.get(chave(data)) ?? [])
-  const mediaDoGrupo = (campo: keyof Medidas) => doGrupo.map((lista) => ouNulo(media(numeros(lista, campo))))
+  for (const d of diagnosticos) grupos.set(chaveDoDia(d.criadoEm), [...(grupos.get(chaveDoDia(d.criadoEm)) ?? []), d])
+  const doDia = datas.map((data) => grupos.get(chaveDoDia(data)) ?? [])
+  const mediaDoDia = (campo: keyof Medidas) => doDia.map((lista) => ouNulo(media(numeros(lista, campo))))
   return {
-    porMes,
-    rotulos: datas.map(porMes ? formatarMes : formatarDia),
-    concluidos: doGrupo.map((lista) => lista.filter((d) => d.status === 'concluido').length),
-    outros: doGrupo.map((lista) => lista.filter((d) => d.status !== 'concluido').length),
-    download: mediaDoGrupo('downloadMbps'),
-    upload: mediaDoGrupo('uploadMbps'),
-    latenciaRoteador: mediaDoGrupo('latenciaRoteadorMs'),
-    latenciaInternet: mediaDoGrupo('latenciaInternetMs'),
+    rotulos: datas.map(formatarDia),
+    concluidos: doDia.map((lista) => lista.filter((d) => d.status === 'concluido').length),
+    outros: doDia.map((lista) => lista.filter((d) => d.status !== 'concluido').length),
+    download: mediaDoDia('downloadMbps'),
+    upload: mediaDoDia('uploadMbps'),
+    latenciaRoteador: mediaDoDia('latenciaRoteadorMs'),
+    latenciaInternet: mediaDoDia('latenciaInternetMs'),
   }
 }
 

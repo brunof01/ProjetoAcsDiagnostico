@@ -1,5 +1,3 @@
-// Dados do dashboard do Início e da lista de clientes: os diagnósticos do período (de todos os clientes ou de um só) e o último de cada cliente, com as medidas e os pontos de atenção de cada um, e a situação dos clientes.
-
 import { situacaoDe, type Cliente } from './clientes'
 import type {
   DadosConexao,
@@ -10,10 +8,12 @@ import type {
   Resultado,
 } from './diagnosticos'
 import { avaliar, contextoDe, type Achado, type Regra } from './interpretacao'
-import { limitesDoPeriodo, type Periodo } from './periodo'
 import { descreverAparelho, type Aparelho, type StatusSessao } from './sessoes'
 import { supabase } from './supabase'
 import { useTempoReal } from './useTempoReal'
+
+export const PERIODOS = [7, 30, 90] as const
+export type Periodo = (typeof PERIODOS)[number]
 
 export type Medidas = {
   downloadMbps?: number
@@ -35,7 +35,6 @@ export type DiagnosticoDoPainel = {
   aparelho?: string
   medidas: Medidas
   achados: Achado[]
-  /** Regras que apareceram, sem repetir, para contar os pontos de atenção mais comuns. */
   regras: Regra[]
 }
 
@@ -43,10 +42,8 @@ export type OpcaoCliente = { id: string; nome: string }
 
 export type DadosDashboard = {
   diagnosticos: DiagnosticoDoPainel[]
-  /** Contagem por situação; só vem na visão de todos os clientes. */
   situacaoClientes: { texto: string; quantidade: number }[] | null
   totalClientes: number | null
-  /** Verdadeiro se o período tinha mais linhas do que o painel carrega de uma vez. */
   cortado: boolean
 }
 
@@ -56,10 +53,7 @@ const FALHA = 'Não foi possível carregar o dashboard. Tente recarregar a pági
 const SITUACOES = ['Ativo', 'Aguardando troca de senha', 'Senha temporária expirada', 'Bloqueado']
 const COLUNAS_SESSAO = 'id, status, aparelho, criado_em, iniciado_em, finalizado_em, cliente:clientes(id, nome)'
 const COLUNAS_RESULTADO = 'id, sessao_id, tipo, status, dados, erro, iniciado_em, concluido_em'
-// Um diagnóstico aberto no último dia do intervalo pode mandar resultados depois da meia-noite.
-const FOLGA_RESULTADOS_MS = 24 * 60 * 60 * 1000
 
-// O tipo que o Supabase deduz das consultas com o cliente junto não bate com o formato real das linhas; quem chama diz o formato em T.
 type Pagina = PromiseLike<{ data: unknown; error: unknown }>
 
 async function todasAsLinhas<T>(pedir: (de: number, ate: number) => Pagina) {
@@ -86,6 +80,13 @@ type LinhaSessao = {
 
 type LinhaResultado = Resultado & { sessao_id: string }
 
+function inicioDoPeriodo(dias: Periodo): Date {
+  const inicio = new Date()
+  inicio.setHours(0, 0, 0, 0)
+  inicio.setDate(inicio.getDate() - (dias - 1))
+  return inicio
+}
+
 export async function listarClientesDoFiltro(): Promise<OpcaoCliente[]> {
   const { linhas } = await todasAsLinhas<OpcaoCliente>((de, ate) =>
     supabase.from('clientes').select('id, nome').order('nome').range(de, ate),
@@ -93,13 +94,14 @@ export async function listarClientesDoFiltro(): Promise<OpcaoCliente[]> {
   return linhas
 }
 
-export async function carregarDashboard(periodo: Periodo, clienteId: string | null): Promise<DadosDashboard> {
-  const { inicio, fim } = limitesDoPeriodo(periodo)
+export async function carregarDashboard(dias: Periodo, clienteId: string | null): Promise<DadosDashboard> {
+  const inicio = inicioDoPeriodo(dias).toISOString()
 
   const sessoes = await todasAsLinhas<LinhaSessao>((de, ate) => {
-    let consulta = supabase.from('sessoes_diagnostico').select(COLUNAS_SESSAO)
-    if (inicio) consulta = consulta.gte('criado_em', inicio.toISOString())
-    if (fim) consulta = consulta.lt('criado_em', fim.toISOString())
+    let consulta = supabase
+      .from('sessoes_diagnostico')
+      .select(COLUNAS_SESSAO)
+      .gte('criado_em', inicio)
     if (clienteId) consulta = consulta.eq('cliente_id', clienteId)
     return consulta.order('criado_em', { ascending: false }).range(de, ate)
   })
@@ -108,8 +110,7 @@ export async function carregarDashboard(periodo: Periodo, clienteId: string | nu
     let consulta = supabase
       .from('resultados_teste')
       .select(clienteId ? `${COLUNAS_RESULTADO}, sessoes_diagnostico!inner(cliente_id)` : COLUNAS_RESULTADO)
-    if (inicio) consulta = consulta.gte('recebido_em', inicio.toISOString())
-    if (fim) consulta = consulta.lt('recebido_em', new Date(fim.getTime() + FOLGA_RESULTADOS_MS).toISOString())
+      .gte('recebido_em', inicio)
     if (clienteId) consulta = consulta.eq('sessoes_diagnostico.cliente_id', clienteId)
     return consulta.order('iniciado_em').range(de, ate)
   })
@@ -137,7 +138,6 @@ export async function carregarDashboard(periodo: Periodo, clienteId: string | nu
   return { diagnosticos, situacaoClientes, totalClientes, cortado: sessoes.cortado || resultados.cortado }
 }
 
-/** O diagnóstico mais recente de cada cliente da lista; quem nunca fez um fica de fora do mapa. */
 export async function buscarUltimosDiagnosticos(clienteIds: string[]): Promise<Map<string, DiagnosticoDoPainel>> {
   const ultimos = new Map<string, DiagnosticoDoPainel>()
   if (clienteIds.length === 0) return ultimos

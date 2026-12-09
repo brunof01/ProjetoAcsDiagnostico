@@ -32,7 +32,8 @@ class TelaInicio extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return EstruturaOrbita(
-      marca: MarcaNoTopo.linha,
+      alturaTopo: 260,
+      sobretitulo: 'ACS Diagnóstico',
       titulo: 'Olá, ${nome.split(' ').first}',
       acoes: [
         BotaoNoTopo(icone: Icons.logout_rounded, dica: 'Sair', aoTocar: () => _confirmarSaida(context)),

@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Abertura do app até o Android 11: azul do topo das telas com o ícone no centro. -->
+<!-- Abertura do app: fundo do tema com o ícone no centro; no Android 12 em diante o sistema usa o ícone e só tira daqui a cor do fundo. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="@color/fundo_abertura" />
     <item
-        android:width="288dp"
-        android:height="288dp"
-        android:drawable="@drawable/icone_abertura"
+        android:width="96dp"
+        android:height="96dp"
+        android:drawable="@mipmap/ic_launcher"
         android:gravity="center" />
 </layer-list>

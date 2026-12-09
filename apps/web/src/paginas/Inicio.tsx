@@ -1,4 +1,4 @@
-// Tela inicial do operador: o dashboard, com a visão de todos os clientes ou, escolhido um cliente, o histórico dele.
+// Tela inicial do operador: a busca de cliente e o dashboard, com a visão de todos os clientes ou, escolhido um cliente, o histórico dele.
 
 import {
   Alert,
@@ -7,28 +7,32 @@ import {
   Center,
   Group,
   Loader,
+  SegmentedControl,
+  Select,
   SimpleGrid,
   Stack,
   Table,
   Text,
+  TextInput,
   Title,
 } from '@mantine/core'
-import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { BarraSegmentada, GraficoColunas, GraficoLinhas, Indicador, ListaDeBarras, Quadro } from '../componentes/Graficos'
-import Filtro from '../componentes/Filtro'
-import { useFiltro } from '../componentes/useFiltro'
+import BotaoVoltar from '../componentes/BotaoVoltar'
+import { IconeBusca } from '../componentes/Icones'
 import Iniciais from '../componentes/Iniciais'
 import {
+  PERIODOS,
   carregarDashboard,
   listarClientesDoFiltro,
   useDashboardAoVivo,
   type DadosDashboard,
   type DiagnosticoDoPainel,
   type OpcaoCliente,
+  type Periodo,
 } from '../lib/dashboard'
 import { numero } from '../lib/formato'
-import { limitesDoPeriodo, nomeDoPeriodo, type Periodo } from '../lib/periodo'
 import {
   aparelhosMaisUsados,
   distribuicaoDoSinal,
@@ -54,20 +58,18 @@ const COR = {
 }
 
 const ESPERA_AO_VIVO_MS = 1500
-const PERIODO_PADRAO = '30'
 
-/** Primeiro e último dia que os gráficos por dia mostram; em todos os períodos, começa no diagnóstico mais antigo. */
-function diasDoGrafico(periodo: Periodo, diagnosticos: DiagnosticoDoPainel[]): [Date, Date] {
-  if (periodo.tipo === 'intervalo') return [periodo.de, periodo.ate]
-  const hoje = new Date()
-  const { inicio } = limitesDoPeriodo(periodo)
-  const maisAntigo = diagnosticos.reduce<Date | null>((menor, d) => (!menor || d.criadoEm < menor ? d.criadoEm : menor), null)
-  return [inicio ?? maisAntigo ?? hoje, hoje]
+function lerPeriodo(valor: string | null): Periodo {
+  return PERIODOS.find((periodo) => periodo === Number(valor)) ?? 30
 }
 
 export default function Inicio() {
-  const filtro = useFiltro(PERIODO_PADRAO)
-  const { periodo, clienteId, chave } = filtro
+  const navegar = useNavigate()
+  const [busca, setBusca] = useState('')
+  const [parametros, setParametros] = useSearchParams()
+  const dias = lerPeriodo(parametros.get('dias'))
+  const clienteId = parametros.get('cliente')
+  const chave = `${dias}|${clienteId ?? ''}`
 
   const [clientes, setClientes] = useState<OpcaoCliente[]>([])
   const [dados, setDados] = useState<(DadosDashboard & { chave: string }) | null>(null)
@@ -83,11 +85,11 @@ export default function Inicio() {
 
   useEffect(() => {
     let atual = true
-    carregarDashboard(periodo, clienteId)
+    carregarDashboard(dias, clienteId)
       .then((carregados) => {
         if (!atual) return
         setErro(null)
-        setDados({ ...carregados, chave })
+        setDados({ ...carregados, chave: `${dias}|${clienteId ?? ''}` })
       })
       .catch((falha: Error) => {
         if (atual) setErro(falha.message)
@@ -95,7 +97,7 @@ export default function Inicio() {
     return () => {
       atual = false
     }
-  }, [periodo, clienteId, chave, versao])
+  }, [dias, clienteId, versao])
 
   useDashboardAoVivo(() => {
     clearTimeout(espera.current)
@@ -104,31 +106,82 @@ export default function Inicio() {
 
   useEffect(() => () => clearTimeout(espera.current), [])
 
+  function buscar(evento: FormEvent<HTMLFormElement>) {
+    evento.preventDefault()
+    const texto = busca.trim()
+    navegar(texto ? `/clientes?busca=${encodeURIComponent(texto)}` : '/clientes')
+  }
+
+  function trocar(campo: 'dias' | 'cliente', valor: string | null) {
+    const novos = new URLSearchParams(parametros)
+    if (valor) novos.set(campo, valor)
+    else novos.delete(campo)
+    setParametros(novos, { replace: true })
+  }
+
   const nomeDoCliente = clientes.find((cliente) => cliente.id === clienteId)?.nome
   const atualizando = dados !== null && dados.chave !== chave
 
   return (
-    <Stack gap="lg" mt={-12}>
-      <Stack gap={4}>
-        <Title order={1} fz={32} lh={1.15}>
+    <Stack gap="lg">
+      <Group gap={8}>
+        <BotaoVoltar />
+        <Text c="dimmed" size="sm" ml={4}>
           Início
-        </Title>
+        </Text>
+      </Group>
 
-        <Group justify="space-between" align="flex-end" gap="md">
-          <div>
-            <Group gap="sm">
-              <Title order={2} fz={24}>
-                Dashboard
-              </Title>
-              {atualizando && <Loader size="sm" />}
-            </Group>
-            <Text c="dimmed" size="sm">
-              {clienteId ? (nomeDoCliente ?? 'Cliente escolhido') : 'Todos os clientes'} · {nomeDoPeriodo(periodo)}
-            </Text>
-          </div>
-          <Filtro filtro={filtro} clientes={clientes} />
+      <Title order={1} fz={32}>
+        Início
+      </Title>
+
+      <form onSubmit={buscar}>
+        <TextInput
+          placeholder="Buscar cliente por nome ou CPF"
+          aria-label="Buscar cliente por nome ou CPF"
+          leftSection={<IconeBusca tamanho={18} />}
+          size="md"
+          radius="xl"
+          maw={520}
+          value={busca}
+          onChange={(evento) => setBusca(evento.currentTarget.value)}
+        />
+      </form>
+
+      <Group justify="space-between" align="flex-end" gap="md" mt="sm">
+        <div>
+          <Group gap="sm">
+            <Title order={2} fz={24}>
+              Dashboard
+            </Title>
+            {atualizando && <Loader size="sm" />}
+          </Group>
+          <Text c="dimmed" size="sm">
+            {clienteId ? 'Histórico do cliente escolhido' : 'Todos os clientes'} nos últimos {dias} dias
+          </Text>
+        </div>
+        <Group gap="sm">
+          <Select
+            aria-label="Cliente do dashboard"
+            placeholder="Todos os clientes"
+            data={clientes.map((cliente) => ({ value: cliente.id, label: cliente.nome }))}
+            value={clienteId}
+            onChange={(valor) => trocar('cliente', valor)}
+            searchable
+            clearable
+            nothingFoundMessage="Nenhum cliente encontrado"
+            radius="xl"
+            w={280}
+          />
+          <SegmentedControl
+            aria-label="Período do dashboard"
+            radius="xl"
+            data={PERIODOS.map((periodo) => ({ value: String(periodo), label: `${periodo} dias` }))}
+            value={String(dias)}
+            onChange={(valor) => trocar('dias', valor)}
+          />
         </Group>
-      </Stack>
+      </Group>
 
       {erro && <Alert color="red">{erro}</Alert>}
 
@@ -151,10 +204,9 @@ export default function Inicio() {
               clienteId={clienteId}
               nome={nomeDoCliente ?? dados.diagnosticos[0]?.clienteNome ?? 'Cliente'}
               diagnosticos={dados.diagnosticos}
-              endereco={filtro.endereco}
             />
           ) : (
-            <VisaoGeral dados={dados} periodo={periodo} endereco={filtro.endereco} />
+            <VisaoGeral dados={dados} dias={dias} />
           )}
         </>
       )}
@@ -167,21 +219,19 @@ function comCores(itens: Item[]) {
   return itens.map((item, indice) => ({ ...item, cor: cores[indice] }))
 }
 
-function VisaoGeral({ dados, periodo, endereco }: { dados: DadosDashboard; periodo: Periodo; endereco: string }) {
+function VisaoGeral({ dados, dias }: { dados: DadosDashboard; dias: Periodo }) {
   const { diagnosticos } = dados
   const r = resumo(diagnosticos)
-  const diario = porDia(diagnosticos, ...diasDoGrafico(periodo, diagnosticos))
-  const cada = diario.porMes ? 'mês' : 'dia'
+  const diario = porDia(diagnosticos, dias)
 
   return (
     <Stack gap="lg">
       <SimpleGrid cols={{ base: 2, md: 4 }} spacing="md">
         <Indicador
           destaque
-          rotulo="Sessões de diagnóstico"
+          rotulo="Diagnósticos"
           valor={numero(r.total)}
           detalhe={r.emAndamento ? `${r.emAndamento} em andamento agora` : 'Nenhum em andamento agora'}
-          para={`/diagnosticos?${endereco}`}
         />
         <Indicador
           rotulo="Concluídos"
@@ -209,7 +259,7 @@ function VisaoGeral({ dados, periodo, endereco }: { dados: DadosDashboard; perio
       </SimpleGrid>
 
       <div className="acs-quadros">
-        <Quadro titulo={`Diagnósticos por ${cada}`} descricao={`Diagnósticos abertos em cada ${cada} e quantos foram concluídos`} largo>
+        <Quadro titulo="Diagnósticos por dia" descricao="Diagnósticos abertos em cada dia e quantos foram concluídos" largo>
           <GraficoColunas
             rotulos={diario.rotulos}
             unidade="qtd"
@@ -224,7 +274,7 @@ function VisaoGeral({ dados, periodo, endereco }: { dados: DadosDashboard; perio
           <ListaDeBarras itens={resultadoDosDiagnosticos(diagnosticos)} vazio="Nenhum diagnóstico no período." />
         </Quadro>
 
-        <Quadro titulo="Velocidade da internet" descricao={`Média por ${cada} dos testes de velocidade`} largo>
+        <Quadro titulo="Velocidade da internet" descricao="Média por dia dos testes de velocidade" largo>
           <GraficoLinhas
             rotulos={diario.rotulos}
             unidade="Mbps"
@@ -239,7 +289,7 @@ function VisaoGeral({ dados, periodo, endereco }: { dados: DadosDashboard; perio
           <ListaDeBarras itens={pontosDeAtencao(diagnosticos)} vazio="Nenhum ponto de atenção no período." />
         </Quadro>
 
-        <Quadro titulo="Latência" descricao={`Tempo médio de resposta por ${cada}`} largo>
+        <Quadro titulo="Latência" descricao="Tempo médio de resposta por dia" largo>
           <GraficoLinhas
             rotulos={diario.rotulos}
             unidade="ms"
@@ -278,9 +328,9 @@ function VisaoGeral({ dados, periodo, endereco }: { dados: DadosDashboard; perio
   )
 }
 
-type PropsCliente = { clienteId: string; nome: string; diagnosticos: DiagnosticoDoPainel[]; endereco: string }
+type PropsCliente = { clienteId: string; nome: string; diagnosticos: DiagnosticoDoPainel[] }
 
-function VisaoDoCliente({ clienteId, nome, diagnosticos, endereco }: PropsCliente) {
+function VisaoDoCliente({ clienteId, nome, diagnosticos }: PropsCliente) {
   const r = resumo(diagnosticos)
   const historico = porDiagnostico(diagnosticos)
   const ultimo = diagnosticos.find(temMedidas)
@@ -302,10 +352,9 @@ function VisaoDoCliente({ clienteId, nome, diagnosticos, endereco }: PropsClient
       <SimpleGrid cols={{ base: 2, md: 4 }} spacing="md">
         <Indicador
           destaque
-          rotulo="Sessões de diagnóstico"
+          rotulo="Diagnósticos"
           valor={numero(r.total)}
           detalhe={`${r.concluidos} concluídos${r.emAndamento ? `, ${r.emAndamento} em andamento` : ''}`}
-          para={`/diagnosticos?${endereco}`}
         />
         <Indicador
           rotulo="Último diagnóstico"

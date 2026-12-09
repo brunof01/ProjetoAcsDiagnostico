@@ -36,14 +36,19 @@ export default function Login() {
         <span className="acs-orbita" style={{ width: 340, height: 340, right: -110, top: -70, border: '1px solid rgba(94,230,214,.55)' }} />
         <span className="acs-orbita" style={{ width: 14, height: 14, right: 216, top: 96, background: '#5ee6d6' }} />
         <span className="acs-orbita" style={{ width: 180, height: 180, left: -60, bottom: -60, border: '1px solid rgba(132,176,244,.45)' }} />
-        <Flex align="center" justify="center" h="100%" pos="relative">
-          <Stack align="flex-start" gap="md">
-            <Marca tamanho={96} />
-            <Text fw={800} fz={60} lh={1.05} c="white">
+        <Stack justify="space-between" h="100%" pos="relative" gap="xl">
+          <Flex align="center" gap="sm">
+            <Marca />
+            <Text fw={700} size="lg" c="white">
               ACS Diagnóstico
             </Text>
+          </Flex>
+          <Stack gap="xs" maw={440}>
+            <Title order={1} c="white" fz={46} lh={1.05}>
+              Painel do operador
+            </Title>
           </Stack>
-        </Flex>
+        </Stack>
       </Box>
 
       <Flex direction="column" style={{ flex: '1 1 440px' }}>

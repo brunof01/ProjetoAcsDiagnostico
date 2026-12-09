@@ -68,13 +68,13 @@ export default function FichaCliente() {
   async function alternarBloqueio(bloquear: boolean) {
     await definirBloqueio(id, bloquear)
     fechar()
-    notifications.show({ color: 'turquesa', message: bloquear ? 'Cliente bloqueado.' : 'Cliente desbloqueado.' })
+    notifications.show({ color: 'teal', message: bloquear ? 'Cliente bloqueado.' : 'Cliente desbloqueado.' })
     recarregar()
   }
 
   async function excluir() {
     await excluirCliente(id)
-    notifications.show({ color: 'turquesa', message: 'Cliente excluído.' })
+    notifications.show({ color: 'teal', message: 'Cliente excluído.' })
     navegar('/clientes', { replace: true })
   }
 
@@ -141,7 +141,7 @@ export default function FichaCliente() {
         </Button>
         <Button
           variant="default"
-          c={cliente.ativo ? 'red.8' : undefined}
+          c={cliente.ativo ? 'orange.8' : 'teal.8'}
           onClick={() => setAcao('bloqueio')}
         >
           {cliente.ativo ? 'Bloquear' : 'Desbloquear'}
@@ -187,7 +187,7 @@ export default function FichaCliente() {
             : 'O cliente volta a conseguir entrar no app com a senha que já tinha.'
         }
         rotulo={cliente.ativo ? 'Bloquear' : 'Desbloquear'}
-        cor={cliente.ativo ? 'red' : undefined}
+        cor={cliente.ativo ? 'orange' : 'teal'}
         aoFechar={fechar}
         aoConfirmar={() => alternarBloqueio(cliente.ativo)}
       />
@@ -229,7 +229,7 @@ function EditarNome({ cliente, aoFechar, aoSalvar }: PropsEditarNome) {
     setSalvando(true)
     try {
       await alterarNome(cliente.id, nomeNovo)
-      notifications.show({ color: 'turquesa', message: 'Nome atualizado.' })
+      notifications.show({ color: 'teal', message: 'Nome atualizado.' })
       aoSalvar()
     } catch (falha) {
       setErro((falha as Error).message)

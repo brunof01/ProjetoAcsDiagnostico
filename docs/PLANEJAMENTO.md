@@ -56,7 +56,7 @@ O suporte técnico de um provedor de internet enxerga o roteador do cliente (via
 | D30 | Envio dos resultados | Um teste por vez, assim que termina, com nova tentativa se falhar |
 | D31 | Tempo real | Supabase Realtime (Postgres Changes) |
 | D32 | Interpretação | Regras simples no painel web |
-| D33 | Dashboard | Início (o dashboard, com todos os clientes ou um só, em todos os períodos, nos últimos 7, 30 ou 90 dias ou nos dias escolhidos no calendário) + Diagnósticos (em andamento e histórico, com o mesmo filtro de período e cliente do Início) + lista de clientes com o último diagnóstico de cada um + ficha do cliente com histórico + sessão ao vivo |
+| D33 | Dashboard | Início (busca de cliente e o dashboard, com todos os clientes ou um só, em 7, 30 ou 90 dias) + Diagnósticos (em andamento e histórico por período) + lista de clientes com o último diagnóstico de cada um + ficha do cliente com histórico + sessão ao vivo |
 | D34 | Comparar diagnósticos | Fora do MVP |
 | D35 | Hospedagem do painel | Cloudflare desde o início, conectada ao repositório |
 | D36 | Distribuição do app | Cabo para desenvolver + APK direto para testadores |
@@ -481,8 +481,8 @@ Gera um site estático (HTML, JS, CSS), sem servidor próprio. Os componentes de
 | Tela | Conteúdo |
 |---|---|
 | **Login** | E-mail e senha do operador. Qualquer recusa, inclusive de uma conta de cliente, mostra a mesma mensagem ("E-mail ou senha incorretos"), para não revelar quais contas existem |
-| **Início** | O dashboard, com um botão Filtro para o período (todos, últimos 7, 30 ou 90 dias, ou dias escolhidos no calendário) e o cliente: diagnósticos por dia (por mês em períodos longos), resultado dos diagnósticos, velocidade, latência, pontos de atenção mais comuns, sinal do Wi-Fi, rede usada, aparelhos e situação dos clientes; escolhendo um cliente, o histórico e o último diagnóstico dele |
-| **Diagnósticos** | Os em andamento, ao vivo, e o histórico no período escolhido, com status e a velocidade medida; o mesmo botão Filtro do Início escolhe o período (hoje, todos, últimos 7, 30 ou 90 dias, ou dias no calendário) e o cliente |
+| **Início** | Busca de cliente por CPF ou nome e o dashboard: diagnósticos por dia, resultado dos diagnósticos, velocidade, latência, pontos de atenção mais comuns, sinal do Wi-Fi, rede usada, aparelhos e situação dos clientes; escolhendo um cliente, o histórico e o último diagnóstico dele |
+| **Diagnósticos** | Os em andamento, ao vivo, e o histórico de todos os clientes no período escolhido (hoje, 7 ou 30 dias), com status e a velocidade medida |
 | **Clientes** | Lista com CPF mascarado (`***.456.789-**`) e nome; botão "Cadastrar cliente" |
 | **Ficha do cliente** | Nome, CPF mascarado, situação (ativo, bloqueado, aguardando troca de senha); ações (resetar senha, bloquear, editar nome, excluir); botão **Gerar código**; histórico de diagnósticos |
 | **Código ativo** | Código grande, visível até o cliente tocar em Iniciar; contagem regressiva do prazo atual (10 min para digitar, 5 min para iniciar) e status ao vivo (aguardando → conectado → em execução → concluído) |

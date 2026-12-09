@@ -1,10 +1,8 @@
-// Moldura das telas do operador: exige operador logado e mostra a doca (marca, Início, Diagnósticos, Clientes, tema e Sair, que pede confirmação) e o painel do conteúdo.
+// Moldura das telas do operador: exige operador logado e mostra a doca (marca, Início, Diagnósticos, Clientes, tema e Sair) e o painel do conteúdo.
 
 import { Center, Loader } from '@mantine/core'
-import { useState } from 'react'
 import { Link, Navigate, Outlet, useLocation } from 'react-router'
-import { useOperador } from '../lib/conta'
-import ConfirmarSaida from './ConfirmarSaida'
+import { sair, useOperador } from '../lib/conta'
 import { IconeClientes, IconeDiagnosticos, IconeInicio, IconeSair } from './Icones'
 import Marca from './Marca'
 import SeletorTema from './SeletorTema'
@@ -12,7 +10,6 @@ import SeletorTema from './SeletorTema'
 export default function Layout() {
   const { operador, carregando } = useOperador()
   const { pathname } = useLocation()
-  const [confirmarSaida, setConfirmarSaida] = useState(false)
 
   if (carregando) {
     return (
@@ -63,7 +60,7 @@ export default function Layout() {
           className="acs-doca-item"
           aria-label={`Sair (${operador.email})`}
           title={`Sair (${operador.email})`}
-          onClick={() => setConfirmarSaida(true)}
+          onClick={() => sair()}
           style={{ border: 'none', background: 'transparent', cursor: 'pointer' }}
         >
           <IconeSair tamanho={22} />
@@ -72,7 +69,6 @@ export default function Layout() {
       <main className="acs-painel">
         <Outlet />
       </main>
-      <ConfirmarSaida aberto={confirmarSaida} email={operador.email} aoFechar={() => setConfirmarSaida(false)} />
     </div>
   )
 }
