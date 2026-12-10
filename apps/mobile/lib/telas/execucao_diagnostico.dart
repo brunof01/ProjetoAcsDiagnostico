@@ -246,10 +246,8 @@ class _Concluido extends StatelessWidget {
                     ),
                   ),
                 ),
-                Container(
-                  margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                  padding: const EdgeInsets.all(18),
-                  decoration: BoxDecoration(color: tema.colorScheme.surface, borderRadius: BorderRadius.circular(28)),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                   child: FilledButton(
                     onPressed: () => Navigator.of(context).pop(),
                     child: const Text('Voltar ao início'),
