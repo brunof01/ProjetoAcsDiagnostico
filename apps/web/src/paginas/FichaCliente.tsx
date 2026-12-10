@@ -1,13 +1,14 @@
 // Ficha do cliente: dados, situação, as ações do operador (editar nome, resetar senha, bloquear e excluir), o atalho para o dashboard dele e o histórico de diagnósticos.
 
-import { Alert, Anchor, Badge, Button, Center, Group, Loader, Modal, Stack, Text, TextInput, Title } from '@mantine/core'
+import { Alert, Anchor, Badge, Button, Center, Group, Loader, Menu, Modal, Stack, Text, TextInput, Title } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import BotaoVoltar from '../componentes/BotaoVoltar'
 import CodigoDiagnostico from '../componentes/CodigoDiagnostico'
 import Confirmacao from '../componentes/Confirmacao'
 import HistoricoDiagnosticos from '../componentes/HistoricoDiagnosticos'
+import { IconeSetaBaixo } from '../componentes/Icones'
 import Iniciais from '../componentes/Iniciais'
 import SenhaTemporaria from '../componentes/SenhaTemporaria'
 import {
@@ -24,6 +25,8 @@ import { mascararCpf } from '../lib/cpf'
 
 type Acao = 'nome' | 'senha' | 'bloqueio' | 'exclusao'
 
+const VERMELHO = 'light-dark(var(--mantine-color-red-8), var(--mantine-color-red-6))'
+
 export default function FichaCliente() {
   const { id = '' } = useParams()
   const navegar = useNavigate()
@@ -33,6 +36,7 @@ export default function FichaCliente() {
   const [versao, setVersao] = useState(0)
   const [acao, setAcao] = useState<Acao | null>(null)
   const [senha, setSenha] = useState<string | null>(null)
+  const botaoAcoes = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     let atual = true
@@ -52,6 +56,12 @@ export default function FichaCliente() {
       atual = false
     }
   }, [id, versao])
+
+  // O foco vai para o botão antes da janela abrir, porque é para ele que volta quando ela fecha.
+  function abrir(nova: Acao) {
+    botaoAcoes.current?.focus()
+    setAcao(nova)
+  }
 
   const fechar = () => setAcao(null)
   const recarregar = () => setVersao((atual) => atual + 1)
@@ -116,42 +126,47 @@ export default function FichaCliente() {
       {caminho}
 
       <Group justify="space-between" align="center">
-        <Group gap="md" wrap="nowrap">
+        <Group gap="md" wrap="nowrap" flex="1 1 280px">
           <Iniciais nome={cliente.nome} tamanho={68} />
           <Stack gap={4}>
-            <Title order={1} fz={30}>
-              {cliente.nome}
-            </Title>
+            <Group gap="xs">
+              <Title order={1} fz={30}>
+                {cliente.nome}
+              </Title>
+              <Badge color={situacao.cor} variant="light">
+                {situacao.texto}
+              </Badge>
+            </Group>
             <Text ff="monospace" c="dimmed" size="sm">
               CPF {mascararCpf(cliente.cpf)}
             </Text>
           </Stack>
         </Group>
-        <Badge color={situacao.cor} variant="light">
-          {situacao.texto}
-        </Badge>
-      </Group>
-
-      <Group gap="sm">
-        <Button variant="default" onClick={() => setAcao('nome')}>
-          Editar nome
-        </Button>
-        <Button variant="default" onClick={() => setAcao('senha')}>
-          Resetar senha
-        </Button>
-        <Button
-          variant="default"
-          c={cliente.ativo ? 'red.8' : undefined}
-          onClick={() => setAcao('bloqueio')}
-        >
-          {cliente.ativo ? 'Bloquear' : 'Desbloquear'}
-        </Button>
-        <Button variant="default" c="red.8" onClick={() => setAcao('exclusao')}>
-          Excluir
-        </Button>
-        <Button variant="default" component={Link} to={`/?cliente=${cliente.id}`}>
-          Ver no dashboard
-        </Button>
+        <Menu position="bottom-end" width={220}>
+          <Menu.Target>
+            <Button ref={botaoAcoes} variant="default" rightSection={<IconeSetaBaixo tamanho={18} />}>
+              Ações
+            </Button>
+          </Menu.Target>
+          <Menu.Dropdown>
+            <Menu.Item component={Link} to={`/?cliente=${cliente.id}`}>
+              Ver no dashboard
+            </Menu.Item>
+            <Menu.Item onClick={() => abrir('nome')}>Editar nome</Menu.Item>
+            <Menu.Item onClick={() => abrir('senha')}>Resetar senha</Menu.Item>
+            <Menu.Divider />
+            <Menu.Item
+              color={cliente.ativo ? 'red' : undefined}
+              c={cliente.ativo ? VERMELHO : undefined}
+              onClick={() => abrir('bloqueio')}
+            >
+              {cliente.ativo ? 'Bloquear' : 'Desbloquear'}
+            </Menu.Item>
+            <Menu.Item color="red" c={VERMELHO} onClick={() => abrir('exclusao')}>
+              Excluir
+            </Menu.Item>
+          </Menu.Dropdown>
+        </Menu>
       </Group>
 
       {cliente.ativo && <CodigoDiagnostico clienteId={cliente.id} />}

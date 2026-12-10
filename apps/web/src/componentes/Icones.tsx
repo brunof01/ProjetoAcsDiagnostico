@@ -103,6 +103,14 @@ export function IconeSeta(props: Props) {
   )
 }
 
+export function IconeSetaBaixo(props: Props) {
+  return (
+    <Icone {...props}>
+      <path d="m6 9 6 6 6-6" />
+    </Icone>
+  )
+}
+
 export function IconeAnterior(props: Props) {
   return (
     <Icone {...props}>
