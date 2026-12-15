@@ -1,5 +1,9 @@
 # ACS: Diagnóstico de Conectividade
 
+> [!NOTE]
+> **Projeto acadêmico** de autoria de **Bruno Eduardo Fortes**, desenvolvido em colaboração com colegas de equipe.
+> O repositório era privado e passou a ser público em **14/12/2026**.
+
 Sistema para ajudar o **suporte técnico de provedores de internet** a diagnosticar problemas de rede dos clientes. São duas partes que trabalham juntas:
 
 - **App Android (Flutter):** o cliente entra com CPF e senha, faz um **teste rápido** de velocidade ou um **diagnóstico com código** de 6 dígitos, que envia os resultados ao suporte.
@@ -123,7 +127,7 @@ cd ACS
 ```
 
 > [!NOTE]
-> O repositório é privado: você precisa ter sido convidado como colaborador. Se o nome do repositório mudar, o GitHub redireciona o endereço antigo.
+> O repositório é público: qualquer pessoa pode clonar, mas só colaboradores convidados conseguem enviar alterações. Se o nome do repositório mudar, o GitHub redireciona o endereço antigo.
 
 ### 3. Entre na branch `dev`
 
